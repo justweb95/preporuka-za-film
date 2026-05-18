@@ -69,7 +69,7 @@ function initCategorySortFilter() {
     if (!paginationLink) return;
 
     event.preventDefault();
-    loadCategoryList(paginationLink.href, true);
+    loadCategoryList(paginationLink.href, true, true);
   });
 }
 
@@ -104,7 +104,7 @@ function updateSortUi(sortValue) {
   }
 }
 
-async function loadCategoryList(url, pushHistory = false) {
+async function loadCategoryList(url, pushHistory = false, scrollToTop = false) {
   const currentList = document.querySelector('.category-list');
   if (!currentList) {
     window.location.href = url;
@@ -138,6 +138,14 @@ async function loadCategoryList(url, pushHistory = false) {
 
     if (pushHistory) {
       window.history.pushState({}, '', url);
+    }
+
+    if (scrollToTop) {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: 'auto',
+      });
     }
   } catch (error) {
     console.error('Category list update failed:', error);
