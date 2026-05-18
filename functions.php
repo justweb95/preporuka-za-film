@@ -382,3 +382,30 @@ add_action('publish_post', function($post_id) {
         }
     }
 });
+
+// ========================================
+// AUTOMATSKI ALT TEXT ZA FEATURED IMAGES
+// ========================================
+function auto_image_alt_text($attr, $attachment, $size) {
+    if (!empty($attr['alt'])) {
+        return $attr;
+    }
+
+    $parent_post = get_post($attachment->post_parent);
+    if ($parent_post) {
+        $post_title = $parent_post->post_title;
+        $categories = get_the_category($parent_post->ID);
+
+        if (!empty($categories)) {
+            $category_name = $categories[0]->name;
+            $attr['alt'] = $post_title . ' - ' . $category_name . ' film preporuka';
+        } else {
+            $attr['alt'] = $post_title . ' - Film preporuka';
+        }
+    } else {
+        $attr['alt'] = get_the_title($attachment->ID);
+    }
+
+    return $attr;
+}
+add_filter('wp_get_attachment_image_attributes', 'auto_image_alt_text', 10, 3);

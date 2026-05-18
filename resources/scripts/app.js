@@ -7,6 +7,7 @@ import { enableUserProfile } from './profile/profile-main.js';
 domReady(async () => {
   // Dynamically import the burger menu script
   await import('./partials/burger.js');
+  await import('./partials/mega-header.js');
   await import('./partials/search.js');
 
   // Define routes and their corresponding scripts
@@ -56,6 +57,7 @@ domReady(async () => {
 
     '/category': async () => {
       await import('./partials/single-movie-card.js');
+      await import('./pages/category-page.js');
     },
 
     '/ili': async () => {

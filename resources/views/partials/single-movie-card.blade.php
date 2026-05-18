@@ -4,7 +4,8 @@
   data-category="{{ $genres }}" 
   data-year="{{ $release_year }}"
   data-movie-id="{{ $movie_ID }}"
-  data-rating="{{ $vote_average }}">
+  data-rating="{{ $vote_average }}"
+  data-imdb-rating="{{ $imdb_rating ?? '' }}">
   
   <a href="{{ get_permalink($movie_ID) }}">
     <img 
