@@ -42,7 +42,7 @@
         height: 1px;
       }
     }
-    padding: 18px 0px;
+    padding: 12px 0px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -60,9 +60,10 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      position: relative;
       .link-item {
         position: relative;
-        padding: 12px 10px;
+        padding: 12px 14px;
         a {
           text-decoration: none;
           color: #FFF;
@@ -74,7 +75,7 @@
           transition: .3s ease;
         }
         .category-icon {
-          margin-left: 10px;
+          margin-left: 5px;
           transition: .3s ease;
         }
         .link-drop-down {
@@ -157,6 +158,185 @@
             top: -20px;
           }
         }
+        &.has-mega-dropdown {
+          position: static;
+          &::before {
+            content: '';
+            position: absolute;
+            left: -60px;
+            right: -60px;
+            top: 100%;
+            height: 24px;
+            display: none;
+            background: transparent;
+            z-index: 10;
+          }
+
+          .link-drop-down.mega-drop-down {
+            width: calc(100% + 250px);
+            height: 300px;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0;
+            border-radius: 16px;
+            background: #172938;
+            display: none;
+            grid-template-columns: 40% 60%;
+            gap: 0;
+
+            &::after {
+              display: none;
+            }
+
+            .mega-drop-down-preview {
+              position: relative;
+              width: 100%;
+              height: 300px;
+              border-radius: 16px 0 0 16px;
+              overflow: hidden;
+              border-right: 1px solid #22374A;
+              background: #0F1E2B;
+
+              .mega-preview-image {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                opacity: 1;
+                transition: opacity .2s ease;
+
+                &.mega-fade-out {
+                  opacity: 0;
+                }
+
+                &.mega-fade-in {
+                  opacity: 1;
+                }
+              }
+
+              .mega-preview-overlay {
+                position: absolute;
+                inset: auto 0 0 0;
+                padding: 16px;
+                background: linear-gradient(180deg, rgba(6, 19, 30, 0) 0%, rgba(6, 19, 30, 0.92) 70%);
+
+                .mega-preview-title {
+                  margin: 0;
+                  color: #FFF;
+                  font-family: "Red Hat Display", sans-serif;
+                  font-size: 20px;
+                  font-weight: 700;
+                  line-height: 1.2;
+                }
+
+                .mega-preview-subtitle {
+                  margin: 6px 0 0;
+                  color: #CDD0D2;
+                  font-family: "Red Hat Display", sans-serif;
+                  font-size: 14px;
+                  font-weight: 500;
+                  line-height: 1.3;
+                }
+              }
+            }
+
+            .mega-drop-down-options {
+              list-style: none;
+              margin: 0;
+              padding: 0;
+              display: flex;
+              flex-direction: column;
+              gap: 0;
+              height: 300px;
+              overflow: hidden;
+
+              .drop-down-item {
+                width: 100%;
+                border-radius: 0;
+                flex: 1 1 auto;
+                border-bottom: 1px solid #22374A;
+                
+                
+                &:first-of-type {
+                  /* border-bottom: none; */
+                  border-top-right-radius: 16px;
+                }
+
+                &:last-of-type {
+                  border-bottom: none; 
+                  border-bottom-right-radius: 16px;
+                }
+
+                a {
+                  height: 100%;
+                  padding: 0 18px;
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  gap: 14px;
+
+                  .mega-item-text {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+                    min-width: 0;
+                  }
+
+                  .mega-item-title {
+                    color: #FFF;
+                    font-family: "Red Hat Display", sans-serif;
+                    font-size: 18px;
+                    font-weight: 700;
+                    line-height: 1.2;
+                  }
+
+                  .mega-item-subtitle {
+                    color: #A6ABAE;
+                    font-family: "Red Hat Display", sans-serif;
+                    font-size: 13px;
+                    font-weight: 500;
+                    line-height: 1.3;
+                  }
+
+                  svg {
+                    display: block;
+                    flex-shrink: 0;
+                    opacity: 0;
+                    transition: opacity .2s ease;
+                  }
+                }
+
+                &:hover,
+                &:focus-within {
+                  background: #22374A;
+
+                  a svg {
+                    opacity: 1;
+                  }
+                }
+              }
+            }
+
+            &.mega-drop-down-title-only {
+              .mega-drop-down-options {
+                .mega-item-subtitle {
+                  display: none;
+                }
+              }
+            }
+          }
+
+          &:hover {
+            &::before {
+              display: block;
+            }
+
+            .link-drop-down.mega-drop-down {
+              display: grid;
+            }
+          }
+        }
         &:hover {
           cursor: pointer;
           border-radius: 48px;
@@ -172,7 +352,7 @@
         }
       }
       .search {
-        padding: 16px 18px;
+        padding: 12px 14px;
         border-radius: 40px;
         background: var(--Grey, #22374A);
         width: auto;
@@ -238,7 +418,7 @@
         }
       }
       .login {
-        padding: 16px 18px;
+        padding: 12px 14px;
         border-radius: 40px;
         background: var(--Grey, #22374A);
         a {

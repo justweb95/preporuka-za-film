@@ -31,128 +31,190 @@
     </a>   
     <nav class="main-nav-desktop">
       <ul class="nav-link">
-        <li class="link-item">
+        <li class="link-item has-mega-dropdown">
           <a href="#">Preporuke</a>
           <svg class="category-icon" width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 1L6.49999 6L12 1ZM6.49999 6L1 1L6.49999 6Z" fill="#EDFEEC"/>
             <path d="M12 1L6.49999 6L1 1" stroke="#18BF7C" stroke-width="2"/>
           </svg>          
-          <ul class="link-drop-down">
-
+          <div class="link-drop-down mega-drop-down" data-default-image="@asset('images/home/hero-background-full.webp')" data-default-title="Preporuke" data-default-subtitle="Izaberite tip preporuke i pronađite sledeći film.">
+            <div class="mega-drop-down-preview">
+              <img class="mega-preview-image" src="@asset('images/home/hero-background-full.webp')" alt="Preporuke preview">
+              <div class="mega-preview-overlay">
+                <p class="mega-preview-title">Preporuke</p>
+                <p class="mega-preview-subtitle">Pronađi film za sledeće gledanje.</p>
+              </div>
+            </div>
+            <ul class="mega-drop-down-options">
               <li class="drop-down-item">
-                  <a href="{{ url('/anketa') }}">
-                      Brza preporuka
-                      <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                          <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-                      </svg>
-                  </a>
+                <a href="{{ url('/anketa') }}" data-preview-image="@asset('images/home/brza_preporuka.webp')" data-preview-title="Brza preporuka" data-preview-subtitle="Kratka pitanja, rezultat za manje od minuta.">
+                  <span class="mega-item-text">
+                    <span class="mega-item-title">Brza preporuka</span>
+                    <span class="mega-item-subtitle">Nekoliko pitanja do idealnog filma.</span>
+                  </span>
+                  <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                    <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                  </svg>
+                </a>
               </li>
               <li class="drop-down-item">
-                  <a class="{{ $disabledClass }}" href="{{ url('/moj-profil/?tab=napredna_pretraga') }}">
-                      Napredna preporuka
-                      <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                          <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-                      </svg>
-                  </a>
+                <a class="{{ $disabledClass }}" href="{{ url('/moj-profil/?tab=napredna_pretraga') }}" data-preview-image="@asset('images/profile/profile-tab-bg-img.webp')" data-preview-title="Napredna preporuka" data-preview-subtitle="Više parametara i precizniji izbor po ukusu.">
+                  <span class="mega-item-text">
+                    <span class="mega-item-title">Napredna preporuka</span>
+                    <span class="mega-item-subtitle">Preciznije preporuke prema tvom ukusu.</span>
+                  </span>
+                  <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                    <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                  </svg>
+                </a>
               </li>
               <li class="drop-down-item">
-                  <a href="{{ url('/ili') }}">
-                      Ili Ili
-                      <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                          <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-                      </svg>
-                  </a>
+                <a href="{{ url('/ili') }}" data-preview-image="@asset('images/home/ili_ili.webp')" data-preview-title="Ili Ili" data-preview-subtitle="Biraj između dva filma i otkrij favorit.">
+                  <span class="mega-item-text">
+                    <span class="mega-item-title">Ili Ili</span>
+                    <span class="mega-item-subtitle">Uporedi dva filma i izaberi favorita.</span>
+                  </span>
+                  <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                    <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                  </svg>
+                </a>
               </li>
               <li class="drop-down-item">
-                  <a href="{{ url('/tocak-srece') }}">
-                      Točak sreće
-                      <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                          <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-                      </svg>
-                  </a>
+                <a href="{{ url('/tocak-srece') }}" data-preview-image="@asset('images/home/tocak_srece.webp')" data-preview-title="Točak sreće" data-preview-subtitle="Prepusti izbor sreći i osvoji novu preporuku.">
+                  <span class="mega-item-text">
+                    <span class="mega-item-title">Točak sreće</span>
+                    <span class="mega-item-subtitle">Prepusti izbor sreći i osvoji novu preporuku.</span>
+                  </span>
+                  <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                    <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                  </svg>
+                </a>
               </li>
-          </ul>
+            </ul>
+          </div>
 
         </li>
-        <li class="link-item">
-          <a href="#">Kategorije</a>
-          <svg class="category-icon" width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 1L6.49999 6L12 1ZM6.49999 6L1 1L6.49999 6Z" fill="#EDFEEC"/>
-            <path d="M12 1L6.49999 6L1 1" stroke="#18BF7C" stroke-width="2"/>
-          </svg>          
-          <ul class="link-drop-down">
-            <li class="drop-down-item"><a href="{{ url('/category/akcioni') }}">
-              Akcija
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>              
-            </a></li>
-            <li class="drop-down-item"><a href="{{ url('/category/komedija') }}">
-              Komedija
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>              
-            </a></li>
-            <li class="drop-down-item"><a href="{{ url('/category/drama') }}">
-              Drama
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>              
-            </a></li>
-            <li class="drop-down-item"><a href="{{ url('/category/avanturisticki') }}">
-              Avantura
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>              
-            </a></li>
-            <li class="drop-down-item"><a href="{{ url('/category/triler') }}">
-              Triler
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>
-            </a></li>
-            <li class="drop-down-item"><a href="{{ url('/category/horor') }}">
-              Horor
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>              
-            </a></li>
-          </ul>
-        </li>
-        <li class="link-item blog"><a href="{{ home_url() }}/blog">Blog</a></li>
-        <li class="link-item">
+        <li class="link-item has-mega-dropdown">
           <a href="#">Igre</a>
           <svg class="category-icon" width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 1L6.49999 6L12 1ZM6.49999 6L1 1L6.49999 6Z" fill="#EDFEEC"/>
             <path d="M12 1L6.49999 6L1 1" stroke="#18BF7C" stroke-width="2"/>
           </svg>
-          <ul class="link-drop-down">
-            <li class="drop-down-item"><a href="{{ home_url() }}/vise-manje">
-              Više ili manje
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>
-            </a></li>
-            <li class="drop-down-item"><a href="{{ home_url() }}/filmski-kviz">
-              Filmski kviz
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>
-            </a></li>
-          </ul>
+          <div class="link-drop-down mega-drop-down" data-default-image="@asset('images/home/hero-background-full.webp')" data-default-title="Igre" data-default-subtitle="Interaktivni sadržaj i filmski izazovi.">
+            <div class="mega-drop-down-preview">
+              <img class="mega-preview-image" src="@asset('images/home/hero-background-full.webp')" alt="Igre preview">
+              <div class="mega-preview-overlay">
+                <p class="mega-preview-title">Igre</p>
+                <p class="mega-preview-subtitle">Filmske igre i izazovi za pravo binge raspoloženje.</p>
+              </div>
+            </div>
+            <ul class="mega-drop-down-options">
+              <li class="drop-down-item"><a href="{{ home_url() }}/vise-manje" data-preview-image="@asset('images/home/vise_manje.webp')" data-preview-title="Više ili manje" data-preview-subtitle="Pogađaj koje ostvarenje ima bolji rezultat.">
+                <span class="mega-item-text">
+                  <span class="mega-item-title">Više ili manje</span>
+                  <span class="mega-item-subtitle">Pogodi koji film ima bolji rezultatm.</span>
+                </span>
+                <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                  <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                </svg>
+              </a></li>
+              <li class="drop-down-item"><a href="{{ home_url() }}/filmski-kviz" data-preview-image="@asset('images/home/filmski_kviz.webp')" data-preview-title="Filmski kviz" data-preview-subtitle="Testiraj znanje i osvoji filmski bragging rights.">
+                <span class="mega-item-text">
+                  <span class="mega-item-title">Filmski kviz</span>
+                  <span class="mega-item-subtitle">Koliko dobro poznaješ filmske klasike?</span>
+                </span>
+                <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                  <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                </svg>
+              </a></li>
+            </ul>
+          </div>
         </li>
+        <li class="link-item has-mega-dropdown">
+          <a href="#">Kategorije</a>
+          <svg class="category-icon" width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 1L6.49999 6L12 1ZM6.49999 6L1 1L6.49999 6Z" fill="#EDFEEC"/>
+            <path d="M12 1L6.49999 6L1 1" stroke="#18BF7C" stroke-width="2"/>
+          </svg>          
+          <div class="link-drop-down mega-drop-down mega-drop-down-title-only" data-default-image="@asset('images/home/hero-background.webp')" data-default-title="Kategorije" data-default-subtitle="Odaberi žanr i istraži top preporuke.">
+            <div class="mega-drop-down-preview">
+              <img class="mega-preview-image" src="@asset('images/home/hero-background.webp')" alt="Kategorije preview">
+              <div class="mega-preview-overlay">
+                <p class="mega-preview-title">Kategorije</p>
+                <p class="mega-preview-subtitle">Istraži filmove po omiljenom žanru.</p>
+              </div>
+            </div>
+            <ul class="mega-drop-down-options">
+              <li class="drop-down-item"><a href="{{ url('/category/akcioni') }}" data-preview-image="@asset('images/home/akcioni.webp')" data-preview-title="Akcija" data-preview-subtitle="Eksplozije, potere i adrenalin bez pauze.">
+                <span class="mega-item-text">
+                  <span class="mega-item-title">Akcija</span>
+                  <span class="mega-item-subtitle">Eksplozije, potere i adrenalin bez pauze.</span>
+                </span>
+                <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                  <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                </svg>
+              </a></li>
+              <li class="drop-down-item"><a href="{{ url('/category/komedija') }}" data-preview-image="@asset('images/home/comedy.webp')" data-preview-title="Komedija" data-preview-subtitle="Lagane i zabavne priče za dobro raspoloženje.">
+                <span class="mega-item-text">
+                  <span class="mega-item-title">Komedija</span>
+                  <span class="mega-item-subtitle">Lagane i zabavne priče za dobro raspoloženje.</span>
+                </span>
+                <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                  <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                </svg>
+              </a></li>
+              <li class="drop-down-item"><a href="{{ url('/category/drama') }}" data-preview-image="@asset('images/home/drama.webp')" data-preview-title="Drama" data-preview-subtitle="Emotivne priče i snažni karakteri.">
+                <span class="mega-item-text">
+                  <span class="mega-item-title">Drama</span>
+                  <span class="mega-item-subtitle">Emotivne priče i snažni karakteri.</span>
+                </span>
+                <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                  <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                </svg>
+              </a></li>
+              <li class="drop-down-item"><a href="{{ url('/category/avanturisticki') }}" data-preview-image="@asset('images/home/avant.webp')" data-preview-title="Avantura" data-preview-subtitle="Velike ekspedicije i nepoznati svetovi.">
+                <span class="mega-item-text">
+                  <span class="mega-item-title">Avantura</span>
+                  <span class="mega-item-subtitle">Velike ekspedicije i nepoznati svetovi.</span>
+                </span>
+                <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                  <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                </svg>
+              </a></li>
+              <li class="drop-down-item"><a href="{{ url('/category/triler') }}" data-preview-image="@asset('images/home/triler.webp')" data-preview-title="Triler" data-preview-subtitle="Napetost i obrti do poslednje scene.">
+                <span class="mega-item-text">
+                  <span class="mega-item-title">Triler</span>
+                  <span class="mega-item-subtitle">Napetost i obrti do poslednje scene.</span>
+                </span>
+                <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                  <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                </svg>
+              </a></li>
+              <li class="drop-down-item"><a href="{{ url('/category/horor') }}" data-preview-image="@asset('images/home/horor.webp')" data-preview-title="Horor" data-preview-subtitle="Jezive scene i mračna atmosfera.">
+                <span class="mega-item-text">
+                  <span class="mega-item-title">Horor</span>
+                  <span class="mega-item-subtitle">Jezive scene i mračna atmosfera.</span>
+                </span>
+                <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                  <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                </svg>
+              </a></li>
+            </ul>
+          </div>
+        </li>
+        <li class="link-item blog"><a href="{{ home_url() }}/blog">Blog</a></li>
       </ul>
     </nav>
 
@@ -240,7 +302,29 @@
             </a></li>
           </ul>
         </li>
-
+        <li class="burger-link-item burger-open-dropdown">
+          <a href="#">Igre</a>
+           <svg class="burger-category-icon" width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 1L6.49999 6L12 1ZM6.49999 6L1 1L6.49999 6Z" fill="#EDFEEC"/>
+            <path d="M12 1L6.49999 6L1 1" stroke="#18BF7C" stroke-width="2"/>
+          </svg>
+          <ul class="link-drop-down burger-dropdown-content">
+            <li class="drop-down-item"><a href="{{ home_url() }}/vise-manje">
+              Više ili manje
+              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+              </svg>
+            </a></li>
+            <li class="drop-down-item"><a href="{{ home_url() }}/filmski-kviz">
+              Filmski kviz
+              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+              </svg>
+            </a></li>
+          </ul>
+        </li>
         <li class="burger-link-item burger-open-dropdown">
           <a href="#">Kategorije</a>
            <svg class="burger-category-icon" width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -278,31 +362,7 @@
             </a></li>
           </ul>
         </li>
-        <li class="burger-link-item"><a href="{{ home_url() }}/blog">Blog</a></li>
-        <li class="burger-link-item burger-open-dropdown">
-          <a href="#">Igre</a>
-           <svg class="burger-category-icon" width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 1L6.49999 6L12 1ZM6.49999 6L1 1L6.49999 6Z" fill="#EDFEEC"/>
-            <path d="M12 1L6.49999 6L1 1" stroke="#18BF7C" stroke-width="2"/>
-          </svg>
-          <ul class="link-drop-down burger-dropdown-content">
-            <li class="drop-down-item"><a href="{{ home_url() }}/vise-manje">
-              Više ili manje
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>
-            </a></li>
-            <li class="drop-down-item"><a href="{{ home_url() }}/filmski-kviz">
-              Filmski kviz
-              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
-                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
-              </svg>
-            </a></li>
-          </ul>
-        </li>
-        
+        <li class="burger-link-item"><a href="{{ home_url() }}/blog">Blog</a></li>        
         <?php if (is_user_logged_in()): ?>
           <li class="burger-link-item login-mobile">
             <a href="<?php echo home_url('/moj-profil'); ?>">

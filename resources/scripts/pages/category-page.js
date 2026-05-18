@@ -1,4 +1,8 @@
 window.handleCategoryDropdown = handleCategoryDropdown;
+window.handleCategorySortDropdown = handleCategorySortDropdown;
+window.handleCategorySort = handleCategorySort;
+
+const allowedSortValues = ['imdb-rating-desc', 'year-desc', 'year-asc'];
 
 export function handleCategoryDropdown() {
   const categoryDropdownList = document.querySelector('.category-drop-down-list');
@@ -13,4 +17,142 @@ export function handleCategoryDropdown() {
     categoryDropdownList.style.display = 'none';
     categorySVG.style.transform = 'rotate(0deg)';
   }
+}
+
+export function handleCategorySort() {
+  const sortValue = arguments[0];
+  if (!allowedSortValues.includes(sortValue)) return;
+
+  const url = new URL(window.location.href);
+  url.searchParams.set('sort', sortValue);
+
+  updateSortUi(sortValue);
+  loadCategoryList(url.toString(), true);
+}
+
+export function handleCategorySortDropdown() {
+  const sortDropdown = document.querySelector('.sort-drop-down');
+  if (!sortDropdown) return;
+
+  const holder = sortDropdown.querySelector('.sort-drop-down-holder');
+  const isOpen = sortDropdown.classList.toggle('is-open');
+  if (holder) {
+    holder.setAttribute('aria-expanded', String(isOpen));
+  }
+}
+
+function initCategorySortFilter() {
+  const sortDropdown = document.querySelector('.sort-drop-down');
+  if (!sortDropdown) return;
+
+  const optionButtons = sortDropdown.querySelectorAll('.sort-option-btn');
+  const holder = sortDropdown.querySelector('.sort-drop-down-holder');
+
+  optionButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const sortValue = button.dataset.sortValue;
+      handleCategorySort(sortValue);
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!sortDropdown.contains(event.target)) {
+      sortDropdown.classList.remove('is-open');
+      if (holder) {
+        holder.setAttribute('aria-expanded', 'false');
+      }
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    const paginationLink = event.target.closest('.category-list .pagination a');
+    if (!paginationLink) return;
+
+    event.preventDefault();
+    loadCategoryList(paginationLink.href, true);
+  });
+}
+
+function setCategoryLoadingState(isLoading) {
+  const categoryList = document.querySelector('.category-list');
+  if (!categoryList) return;
+
+  categoryList.classList.toggle('is-loading', isLoading);
+}
+
+function updateSortUi(sortValue) {
+  const sortDropdown = document.querySelector('.sort-drop-down');
+  if (!sortDropdown) return;
+
+  const currentLabel = sortDropdown.querySelector('.js-sort-current');
+  const currentOption = sortDropdown.querySelector(`.sort-option-btn[data-sort-value="${sortValue}"]`);
+
+  if (currentLabel && currentOption) {
+    currentLabel.textContent = currentOption.textContent.trim();
+    currentLabel.dataset.currentSort = sortValue;
+  }
+
+  sortDropdown.querySelectorAll('.sort-drop-down-item').forEach((item) => {
+    const optionBtn = item.querySelector('.sort-option-btn');
+    item.classList.toggle('is-active', optionBtn && optionBtn.dataset.sortValue === sortValue);
+  });
+
+  sortDropdown.classList.remove('is-open');
+  const holder = sortDropdown.querySelector('.sort-drop-down-holder');
+  if (holder) {
+    holder.setAttribute('aria-expanded', 'false');
+  }
+}
+
+async function loadCategoryList(url, pushHistory = false) {
+  const currentList = document.querySelector('.category-list');
+  if (!currentList) {
+    window.location.href = url;
+    return;
+  }
+
+  try {
+    setCategoryLoadingState(true);
+
+    const response = await fetch(url, {
+      credentials: 'same-origin',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to load category list');
+    }
+
+    const html = await response.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    const nextList = doc.querySelector('.category-list');
+
+    if (!nextList) {
+      throw new Error('Category list not found in response');
+    }
+
+    currentList.replaceWith(nextList);
+
+    if (pushHistory) {
+      window.history.pushState({}, '', url);
+    }
+  } catch (error) {
+    console.error('Category list update failed:', error);
+    window.location.href = url;
+  } finally {
+    setCategoryLoadingState(false);
+  }
+}
+
+window.addEventListener('popstate', () => {
+  loadCategoryList(window.location.href, false);
+});
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCategorySortFilter);
+} else {
+  initCategorySortFilter();
 }

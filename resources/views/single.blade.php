@@ -13,6 +13,7 @@
     @include('pages.single-blog.single-blog-content')  
     @include('pages.single-blog.single-blog-comment')  
     @include('components.comment-list')
+    @include('pages.single-blog.single-blog-related-posts')
   @endif
 
   
