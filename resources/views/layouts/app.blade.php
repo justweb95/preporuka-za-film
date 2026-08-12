@@ -239,8 +239,42 @@
 			} elseif (is_search()) {
 				$meta_title = 'Pretraga Filmova - ' . get_bloginfo('name');
 				$meta_description = 'Pretrazite filmove, glumce i tekstove na sajtu Preporuka Za Film.';
+			} elseif (is_page(['vise-manje', 'ili', 'tocak-srece', 'filmski-kviz', 'pogodi-film'])) {
+				// ✅ FIX: Svaka igra ima jedinstven title/description (ranije su sve padale na isti
+				// default kao ostatak sajta, sto je verovatno spreicavalo indeksiranje/rangiranje).
+				$game_seo = [
+					'vise-manje' => [
+						'title' => 'Više ili Manje – Pogodi Koji Film Ima Bolju Ocenu | Preporuka Za Film',
+						'description' => 'Igraj besplatnu filmsku igru Više ili manje – pogađaj koji film ima veću ocenu i popni se na top listu. Zabava za sve ljubitelje filma!',
+					],
+					'ili' => [
+						'title' => 'Ili Ili – Biraj Bolji Film i Pronađi Savršenu Preporuku | Preporuka Za Film',
+						'description' => 'Uporedi dva filma i biraj favorita u svakoj rundi. Nakon 5 eliminacija dobijaš savršenu preporuku za večerašnje gledanje – potpuno besplatno.',
+					],
+					'tocak-srece' => [
+						'title' => 'Točak Sreće – Nasumična Preporuka za Film u Sekundi | Preporuka Za Film',
+						'description' => 'Ne možeš da se odlučiš? Zavrti Točak sreće i prepusti izbor filma slučaju – brzo, zabavno i besplatno na Preporuka Za Film.',
+					],
+					'filmski-kviz' => [
+						'title' => 'Filmski Kviz – Testiraj Svoje Filmsko Znanje | Preporuka Za Film',
+						'description' => 'Koliko dobro poznaješ filmove i glumce? Odigraj filmski kviz, osvoji bodove i popni se na top listu najboljih filmofila.',
+					],
+					'pogodi-film' => [
+						'title' => 'Pogodi Film Dana – Nova Filmska Zagonetka Svaki Dan | Preporuka Za Film',
+						'description' => 'Pogodi naslov filma iz zamućenog kadra pre nego što ti ponestane pokušaja. Nova zagonetka svaki dan – izazovi prijatelje i osvoji mesto na top listi.',
+					],
+				];
+
+				$current_page_object = get_queried_object();
+				$current_page_slug = ($current_page_object instanceof WP_Post) ? $current_page_object->post_name : '';
+
+				if (isset($game_seo[$current_page_slug])) {
+					$meta_title = $game_seo[$current_page_slug]['title'];
+					$meta_description = $game_seo[$current_page_slug]['description'];
+					$og_title = $meta_title;
+				}
 			}
- 
+
 			if (empty($og_image)) {
 				$og_image = asset('images/home/hero-background.webp');
 			}

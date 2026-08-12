@@ -68,7 +68,8 @@
       }
 
       #hl-save-score,
-      #movie-quiz-save-score {
+      #movie-quiz-save-score,
+      #pf-save-score {
         background: #18BF7C;
 
         &:hover {
@@ -79,7 +80,8 @@
       }
 
       #hl-cancel-score,
-      #movie-quiz-cancel-score {
+      #movie-quiz-cancel-score,
+      #pf-cancel-score {
         background: #EF8D53;
 
         &:hover {

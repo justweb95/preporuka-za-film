@@ -723,3 +723,20 @@
     transform: translateX(0px);
   }
 }
+
+/* "Novo" bedz za tek dodate stavke u meniju (npr. nova igra). Ukloni rucno iz markupa kad vise
+   nije novo - ovo je namerno privremen vizuelni akcenat, ne treba mu poseban flag/logika. */
+.badge-new {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 20px;
+  background: var(--Orange, #F57C36);
+  color: #fff;
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  vertical-align: middle;
+}

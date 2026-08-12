@@ -339,17 +339,35 @@ add_action('wp_enqueue_scripts', 'pzfilm_enqueue_global_js_data');
 
 
 add_action('init', function() {
-    // Only for AJAX requests
-    if (isset($_SERVER['HTTP_ORIGIN'])) {
-        header("Access-Control-Allow-Origin: [http://localhost:4000, https://preporukazafilm.com, https://staging.preporukazafilm.com]");
-        header('Access-Control-Allow-Credentials: true');
-        header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
-        header('Access-Control-Allow-Headers: Content-Type, X-WP-Nonce');
+    if (!isset($_SERVER['HTTP_ORIGIN'])) {
+        return;
     }
 
-    // Handle preflight OPTIONS request
-    if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-        exit; // Stop here for preflight
+    $origin = wp_unslash($_SERVER['HTTP_ORIGIN']);
+    $allowed_origins = [
+        'http://localhost:4000',
+        'https://preporukazafilm.com',
+        'https://staging.preporukazafilm.com',
+    ];
+
+    if (!in_array($origin, $allowed_origins, true)) {
+        return;
+    }
+
+    header('Vary: Origin');
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Access-Control-Allow-Credentials: true');
+    header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, X-WP-Nonce, X-Requested-With');
+
+    $is_ajax_request = isset($_REQUEST['action']) || (
+        isset($_SERVER['REQUEST_URI'])
+        && strpos(wp_unslash($_SERVER['REQUEST_URI']), 'admin-ajax.php') !== false
+    );
+
+    if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS' && $is_ajax_request) {
+        status_header(200);
+        exit;
     }
 });
 
@@ -409,3 +427,109 @@ function auto_image_alt_text($attr, $attachment, $size) {
     return $attr;
 }
 add_filter('wp_get_attachment_image_attributes', 'auto_image_alt_text', 10, 3);
+
+
+
+add_action('wp_ajax_call_perplexity', 'pzfilm_call_perplexity');
+add_action('wp_ajax_nopriv_call_perplexity', 'pzfilm_call_perplexity');
+
+function pzfilm_call_perplexity() {
+
+    if (
+        !isset($_POST['nonce'])
+        || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'pzfilm_global_nonce')
+    ) {
+        wp_send_json_error('Invalid request', 403);
+    }
+
+    if (empty($_POST['prompt'])) {
+        wp_send_json_error('Prompt missing');
+    }
+
+    $prompt = wp_unslash($_POST['prompt']);
+    $is_advanced = isset($_POST['advanced']) && wp_unslash($_POST['advanced']) === '1';
+    $api_key = env('PERPLEXITY_API_KEY') ?: getenv('PERPLEXITY_API_KEY') ?: env('PUBLIC_PERPLEXITY_API_KEY');
+
+    if (empty($api_key)) {
+        wp_send_json_error('Perplexity API key missing on server');
+    }
+
+    $payload = [
+        'model' => 'sonar',
+        'messages' => [
+            [
+                'role' => 'system',
+                'content' => $is_advanced
+                    ? 'You are a helpful movie recommendation expert. Return ONLY valid JSON matching this exact format: an array of objects with keys "movie_title" (string) and "movie_year" (integer). No extra text.'
+                    : 'You are a helpful movie recommendation expert, skilled at understanding user preferences and using the TMDB API.',
+            ],
+            [
+                'role' => 'user',
+                'content' => $prompt,
+            ],
+        ],
+        'max_tokens' => $is_advanced ? 1700 : 150,
+        'temperature' => 0.4,
+        'top_p' => 0.9,
+    ];
+
+    if ($is_advanced) {
+        $payload['search_domain_filter'] = [
+            'themoviedb.org',
+            'imdb.com',
+            'rottentomatoes.com',
+            'metacritic.com',
+            'letterboxd.com',
+        ];
+
+        $payload['response_format'] = [
+            'type' => 'json_schema',
+            'json_schema' => [
+                'schema' => [
+                    'type' => 'array',
+                    'minItems' => 1,
+                    'maxItems' => 5,
+                    'items' => [
+                        'type' => 'object',
+                        'additionalProperties' => false,
+                        'required' => ['movie_title', 'movie_year'],
+                        'properties' => [
+                            'movie_title' => ['type' => 'string'],
+                            'movie_year' => ['type' => 'integer'],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    $response = wp_remote_post(
+        'https://api.perplexity.ai/chat/completions',
+        [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $api_key,
+                'Content-Type'  => 'application/json'
+            ],
+            'body' => wp_json_encode($payload),
+            'timeout' => 60
+        ]
+    );
+
+    if (is_wp_error($response)) {
+        wp_send_json_error($response->get_error_message());
+    }
+
+    $status_code = wp_remote_retrieve_response_code($response);
+    $body = wp_remote_retrieve_body($response);
+    $decoded_body = json_decode($body, true);
+
+    if ($status_code >= 400) {
+        $error_message = is_array($decoded_body) && isset($decoded_body['error']['message'])
+            ? $decoded_body['error']['message']
+            : $body;
+
+        wp_send_json_error($error_message, $status_code);
+    }
+
+    wp_send_json_success($decoded_body);
+}

@@ -1533,3 +1533,588 @@
     height: 82px;
   }
 }
+
+/* "Za koga je / Za koga nije ovaj film" - JEDAN zajednicki vraper (jedna neprekinuta pozadinska
+   povrsina - ne dve odvojene sekcije koje se "seku" na granici), sa zelenim orb-ovima gore i
+   narandzastim dole. Animacija: isti duh kao AI-loading animacija u anketi (circleAroundAI* /
+   global/animation.css), samo kontinuirana petlja. Sadrzajno i dalje DVA jasno odvojena bloka
+   (cik-cak: prvi tekst-levo/checklist-desno, drugi obrnuto). Bullet ikonice reciklirane iz
+   pages/home/home-pros.blade.php (zeleno = dobro, crveno = lose). */
+.sm-for-who-section {
+  position: relative;
+  padding: 110px 0px;
+  background-color: #06131E;
+  overflow: hidden;
+  isolation: isolate;
+
+  .sm-for-who-orbs {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+
+    .sm-for-who-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: .5;
+      animation: pzfilmOrbPulse 8s ease-in-out infinite, pzfilmOrbDrift 30s linear infinite;
+    }
+
+    .sm-for-who-orb--green { background: radial-gradient(circle, #18BF7C 0%, transparent 70%); }
+    .sm-for-who-orb--orange { background: radial-gradient(circle, #F57C36 0%, transparent 70%); }
+
+    /* Zeleni orb-ovi gore (uz "za koga je" blok) */
+    .sm-for-who-orb--1 {
+      width: 500px;
+      height: 500px;
+      top: -10%;
+      left: -8%;
+      animation-delay: 0s, 0s;
+    }
+    .sm-for-who-orb--2 {
+      width: 360px;
+      height: 360px;
+      top: 5%;
+      right: 5%;
+      animation-delay: 1.5s, -10s;
+    }
+
+    /* Narandzasti orb-ovi dole (uz "za koga nije" blok) */
+    .sm-for-who-orb--3 {
+      width: 500px;
+      height: 500px;
+      bottom: -12%;
+      right: -8%;
+      animation-delay: 3s, -18s;
+    }
+    .sm-for-who-orb--4 {
+      width: 340px;
+      height: 340px;
+      bottom: 8%;
+      left: 6%;
+      animation-delay: 4.5s, -24s;
+    }
+  }
+
+  .sm-for-who-holder {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 150px;
+  }
+
+  .sm-for-who-block {
+    h2 {
+      color: var(--White, #FFF);
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      text-align: center;
+      margin: 0 auto 72px;
+      max-width: 700px;
+    }
+
+    .sm-for-who-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .sm-for-who-text {
+      color: #EDFEEC;
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 16px;
+      line-height: 165%;
+    }
+
+    .sm-for-who-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background: rgba(6, 19, 30, .55);
+        border: 1px solid rgba(255, 255, 255, .08);
+        backdrop-filter: blur(6px);
+
+        .sm-for-who-icon {
+          flex-shrink: 0;
+        }
+        span {
+          color: var(--White, #FFF);
+          font-family: "Red Hat Display", sans-serif;
+          font-size: 15px;
+          font-weight: 500;
+          line-height: 145%;
+        }
+      }
+    }
+  }
+
+  .sm-for-who-block--yes {
+    h2 { color: var(--Green, #18BF7C); }
+    .sm-for-who-bullets li { border-color: rgba(24, 191, 124, .25); }
+  }
+
+  .sm-for-who-block--no {
+    h2 { color: var(--Orange, #F57C36); }
+    .sm-for-who-bullets li { border-color: rgba(245, 124, 54, .25); }
+
+    /* Cik-cak: "za koga je" ima tekst levo/checklistu desno, ovaj blok je obrnuto - checklista
+       levo, tekst desno - da se blokovi naizmenicno "mesaju" umesto da izgledaju identicno. */
+    .sm-for-who-grid {
+      direction: rtl;
+
+      .sm-for-who-text,
+      .sm-for-who-bullets {
+        direction: ltr;
+      }
+    }
+  }
+}
+
+@keyframes pzfilmOrbPulse {
+  0%, 100% { transform: scale(1); opacity: .35; }
+  50% { transform: scale(1.2); opacity: .65; }
+}
+
+@keyframes pzfilmOrbDrift {
+  from { transform: rotate(0deg) translateX(24px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(24px) rotate(-360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-for-who-orb {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .sm-for-who-section {
+    .sm-for-who-holder {
+      gap: 90px;
+    }
+    .sm-for-who-block .sm-for-who-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      direction: ltr;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .sm-for-who-section {
+    padding: 64px 0px;
+
+    .sm-for-who-block h2 { font-size: 26px; margin-bottom: 40px; }
+  }
+}
+
+/* Slicni filmovi - isti header/nav jezik kao single-blog-related (single-blog-page.css).
+   Pozadina: isti default asset kao ostatak sajta (footer-background.webp, koristi se i na
+   higher-lower/pogodi-film home ekranima). */
+.sm-similar-movies-section {
+  padding: 56px 0px 72px;
+  background-image: linear-gradient(180deg, rgba(6,19,30,.88) 0%, rgba(6,19,30,.96) 100%), url('../images/partials/footer-background.webp');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  .sm-similar-movies-header {
+    margin-bottom: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    .sm-similar-movies-header-text {
+      h2 {
+        color: var(--White, #FFF);
+        font-family: "Red Hat Display", sans-serif;
+        font-size: 32px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 132%;
+      }
+      p {
+        margin-top: 8px;
+        color: #C2D2DD;
+        font-family: "Red Hat Display", sans-serif;
+        font-size: 18px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 145%;
+      }
+    }
+
+    .sm-similar-movies-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+
+      .sm-similar-movies-nav-btn {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--Green, #18BF7C);
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: background-color .25s ease, transform .25s ease;
+        svg {
+          display: block;
+          pointer-events: none;
+        }
+        &:hover {
+          background: var(--Orange, #F57C36);
+          transform: scale(1.1);
+        }
+        &:active {
+          transform: scale(0.95);
+        }
+      }
+    }
+  }
+
+  .sm-similar-movies-carousel {
+    position: relative;
+
+    .sm-similar-movies-hidden-nav-prev,
+    .sm-similar-movies-hidden-nav-next {
+      display: none !important;
+    }
+
+      /* Povecan top padding (8px -> 28px) da bi tooltip dugmica (like/vec-gledano), koji
+         iskace NA GORE (top: -35px u single-movie-card.css), imao dovoljno prostora unutar
+         scrollport-a pre nego sto ga .slider-container (overflow-x: auto -> forsira i
+         overflow-y: auto) odseca. margin-bottom na .sm-similar-movies-header je smanjen na 0px
+         da ukupan razmak header-karusel ostane vizuelno isti. */
+    .slider-container {
+      padding: 28px 0px 10px;
+      align-items: flex-start;
+
+      /* Kartica (single-movie-card) ima fiksan max-width 226px, uzi od slot-a koji
+         slider-item-show* racuna - centriraj je u slotu da "visak" prostora bude ravnomeran
+         levo/desno umesto da izgleda kao veliki prazan razmak sa jedne strane. */
+      >* {
+        display: flex;
+        justify-content: center;
+      }
+    }
+
+    .sm-similar-movies-loader {
+      color: #C2D2DD;
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 16px;
+      padding: 24px 0px;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .sm-similar-movies-section {
+    padding: 16px 0px 48px;
+
+    .sm-similar-movies-header {
+      .sm-similar-movies-header-text h2 {
+        font-size: 24px;
+      }
+    }
+  }
+}
+
+/* "Koji bi radije gledao?" - A/B poredjenje, vizuelno po uzoru na Ili-Ili igru (hot-or-not.css
+   .hon-option-card/.hon-option-devider), samo jedno poredjenje bez turnira. */
+.sm-versus-section {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 110px 0px 56px;
+  text-align: center;
+  background-color: #06131E;
+
+  .sm-versus-orbs {
+    .sm-versus-orb--green { background: radial-gradient(circle, #18BF7C 0%, transparent 70%); }
+    .sm-versus-orb--orange { background: radial-gradient(circle, #F57C36 0%, transparent 70%); }
+  }
+
+  .sm-versus-holder {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+  }
+
+  .sm-versus-header {
+    margin-bottom: 24px;
+
+    h2 {
+      color: var(--White, #FFF);
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 28px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 132%;
+    }
+    p {
+      margin-top: 8px;
+      color: #C2D2DD;
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+    }
+  }
+
+  .sm-versus-game-holder {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+
+  .sm-versus-card {
+    flex: 1 1 45%;
+    max-width: 260px;
+    margin: 0 auto;
+
+    .sm-versus-card-inner {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: border-color .2s ease, transform .2s ease;
+
+      &:hover {
+        border-color: var(--Green, #18BF7C);
+        transform: translateY(-2px);
+      }
+    }
+
+    .sm-versus-card-poster {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--Grey, #22374A);
+      filter: drop-shadow(3px 4px 6px #18bf7c);
+    }
+
+    .sm-versus-card-title {
+      margin: 12px 0px 4px;
+      color: var(--White, #FFF);
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .sm-versus-card-year {
+      color: var(--Light, #EDFEEC);
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 14px;
+      opacity: .8;
+    }
+
+    .sm-versus-choose-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 10px 14px;
+      background: #18BF7C;
+      border: 1px solid #18BF7C;
+      border-radius: 40px;
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      text-align: center;
+      color: #FFFFFF;
+      transition: .2s ease;
+    }
+    .sm-versus-card-inner:hover .sm-versus-choose-btn {
+      background-color: transparent;
+      box-shadow: 0 0 10px #18BF7C;
+    }
+
+    .sm-versus-card-percent {
+      display: block;
+      margin-top: 12px;
+      position: relative;
+      height: 24px;
+      border-radius: 40px;
+      background: rgba(255, 255, 255, .08);
+      overflow: hidden;
+
+      .sm-versus-card-percent-bar {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: var(--Green, #18BF7C);
+        transition: width .5s ease;
+      }
+      .sm-versus-card-percent-text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #FFF;
+        font-family: "Red Hat Display", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+      }
+    }
+
+    .sm-versus-card-inner--voted {
+      cursor: default;
+      &:hover {
+        transform: none;
+      }
+    }
+    .sm-versus-card-inner--winner {
+      border-color: var(--Orange, #F57C36);
+      .sm-versus-card-percent-bar {
+        background: var(--Orange, #F57C36);
+      }
+    }
+  }
+
+  .sm-versus-devider {
+    flex-shrink: 0;
+    padding: 12px;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #06131E;
+    border: 6px solid rgba(0, 213, 220, 0.08);
+    border-radius: 100px;
+
+    span {
+      color: #EDFEEC;
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+  }
+
+  .sm-versus-cta {
+    margin-top: 24px;
+
+    .sm-versus-cta-btn {
+      display: inline-block;
+      padding: 12px 32px;
+      background: var(--Orange, #F57C36);
+      border-radius: 40px;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      transition: .2s ease;
+    }
+    .sm-versus-cta-btn:hover {
+      box-shadow: 0 0 10px var(--Orange, #F57C36);
+    }
+  }
+
+  .sm-versus-games-teaser {
+    margin-top: 40px;
+    padding: 32px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, rgba(24,191,124,.16) 0%, rgba(245,124,54,.16) 100%);
+    border: 1px solid rgba(255,255,255,.1);
+
+    .sm-versus-games-teaser-title {
+      color: #FFF;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 130%;
+    }
+
+    .sm-versus-games-teaser-text {
+      margin-top: 10px;
+      color: #C2D2DD;
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 15px;
+    }
+
+    .sm-versus-games-teaser-actions {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .sm-versus-games-teaser-btn {
+      display: inline-block;
+      padding: 14px 32px;
+      border-radius: 80px;
+      background: var(--Green, #18BF7C);
+      border: 2px solid var(--Green, #18BF7C);
+      color: #FFF;
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: .25s ease;
+
+      &:hover {
+        background: transparent;
+        box-shadow: 0 0 14px var(--Green, #18BF7C);
+      }
+
+      &.sm-versus-games-teaser-btn--alt {
+        background: var(--Orange, #F57C36);
+        border-color: var(--Orange, #F57C36);
+
+        &:hover {
+          background: transparent;
+          box-shadow: 0 0 14px var(--Orange, #F57C36);
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .sm-versus-section {
+    padding: 64px 0px 40px;
+
+    .sm-versus-game-holder {
+      align-items: stretch;
+    }
+    .sm-versus-card {
+      max-width: none;
+
+      .sm-versus-card-title {
+        font-size: 15px;
+      }
+      .sm-versus-choose-btn {
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+    }
+    .sm-versus-devider {
+      width: 40px;
+      height: 40px;
+      span {
+        font-size: 13px;
+      }
+    }
+  }
+}

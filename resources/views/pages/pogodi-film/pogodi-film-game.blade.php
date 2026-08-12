@@ -1,0 +1,34 @@
+<section class="pf-game" id="pf_game" hidden>
+  <div class="pf-game-layout container">
+
+    @include('placements.vertical-600-300')
+
+    <div class="pf-game-holder">
+
+      <div class="pf-top-actions">
+        <button class="pf-back-home-btn" type="button">
+          <svg width="20" height="16" viewBox="0 0 20 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 7L1 11M1 11L5 15M1 11H14C16.7614 11 19 8.76142 19 6C19 3.23858 16.7614 1 14 1H9" stroke="#F57C36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <p class="pf-attempts-counter">Pokušaj <strong id="pf-attempt-current">1</strong> / <span id="pf-attempt-max">6</span></p>
+      </div>
+
+      <div class="pf-image-holder" oncontextmenu="return false;">
+        <div id="pf-image" class="pf-image" role="img" aria-label="Zamućen kadar iz filma - pogodi naslov"></div>
+      </div>
+
+      <div class="pf-guess-holder">
+        <div class="pf-options-grid" id="pf-options-grid"></div>
+
+        <ul class="pf-hints-list" id="pf-hints-list"></ul>
+
+        <div class="pf-feedback" id="pf-feedback"></div>
+      </div>
+
+    </div>
+
+    @include('placements.vertical-600-300')
+
+  </div>
+</section>

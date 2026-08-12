@@ -186,3 +186,257 @@ function pzfilm_save_game_score_handler() {
         ),
     ]);
 }
+
+// ========================================
+// "POGODI FILM DANA" - dnevna igra pogadjanja (Framed/Wordle stil)
+// ========================================
+// Isti posetioci istog dana dobijaju isti film (deterministicki, po datumu). Identitet filma
+// nikad ne ide ka klijentu dok se pogodak ne potvrdi ili dok se ne potrose svi pokusaji - klijent
+// salje samo predlog (post_id jedne od 6 ponudjenih opcija), server proverava. Broj pokusaja i
+// proteklo vreme se prate server-side preko sesijskog transient-a (vidi pzfilm_daily_guess_start_handler).
+
+define('PZFILM_DAILY_GUESS_MAX_ATTEMPTS', 6);
+
+/**
+ * Bira film dana - deterministicki po datumu (isti film ceo dan, za sve posetioce), kesirano do
+ * ponoci preko transient-a. Bira samo iz filmova koji imaju backdrop/poster (potrebno za zamucenu
+ * sliku).
+ */
+function pzfilm_get_daily_guess_post_id() {
+    $date_key = current_time('Y-m-d');
+    $cache_key = 'pzfilm_daily_guess_' . $date_key;
+
+    $cached = get_transient($cache_key);
+    if ($cached) {
+        return (int) $cached;
+    }
+
+    $movie_ids = get_posts([
+        'post_type' => 'movie',
+        'post_status' => 'publish',
+        'posts_per_page' => -1,
+        'fields' => 'ids',
+        'orderby' => 'ID',
+        'order' => 'ASC',
+        'meta_query' => [
+            'relation' => 'OR',
+            [
+                'key' => 'backdrop_path',
+                'value' => '',
+                'compare' => '!=',
+            ],
+            [
+                'key' => 'poster_path',
+                'value' => '',
+                'compare' => '!=',
+            ],
+        ],
+    ]);
+
+    if (empty($movie_ids)) {
+        return 0;
+    }
+
+    // crc32 datuma kao seme - isti datum uvek daje isti (deterministicki) izbor bez potrebe za
+    // pamcenjem "vec koriscenih" filmova.
+    $index = crc32($date_key) % count($movie_ids);
+    $chosen_id = (int) $movie_ids[$index];
+
+    $seconds_until_midnight = strtotime('tomorrow', current_time('timestamp')) - current_time('timestamp');
+    set_transient($cache_key, $chosen_id, max($seconds_until_midnight, HOUR_IN_SECONDS));
+
+    return $chosen_id;
+}
+
+/**
+ * Gradi listu od najvise 5 progresivnih tragova (bez otkrivanja naslova), redosled od najmanje ka
+ * najvise otkrivajucem.
+ */
+function pzfilm_build_daily_guess_hints($post_id) {
+    $hints = [];
+
+    $release_date = get_post_meta($post_id, 'release_date', true);
+    if ($release_date) {
+        $hints[] = 'Godina izlaska: ' . date('Y', strtotime($release_date));
+    }
+
+    $categories = get_the_category($post_id);
+    if (!empty($categories)) {
+        $hints[] = 'Žanr: ' . $categories[0]->name;
+    }
+
+    $runtime = get_post_meta($post_id, 'runtime', true);
+    if ($runtime) {
+        $hints[] = 'Trajanje: ' . (int) $runtime . ' minuta';
+    }
+
+    $director = get_post_meta($post_id, 'director', true);
+    if (!empty($director) && is_array($director)) {
+        $hints[] = 'Režija: ' . sanitize_text_field($director[0]);
+    }
+
+    $tagline = get_post_meta($post_id, 'tagline', true);
+    if (!empty($tagline)) {
+        $hints[] = 'Slogan filma: "' . sanitize_text_field($tagline) . '"';
+    }
+
+    return array_slice($hints, 0, 5);
+}
+
+/**
+ * Bira ponudjene opcije za multiple-choice pogadjanje - tacan odgovor + distraktori.
+ * Distraktori se biraju prvo iz istog zanra (da budu "verovatni" i igra bude izazovna),
+ * a ako ih nema dovoljno popunjava se nasumicnim filmovima. Redosled se pomesa pre slanja
+ * klijentu tako da tacan odgovor ne bude uvek na istoj poziciji.
+ */
+function pzfilm_daily_guess_pick_options($answer_post_id, $count = 6) {
+    $categories = get_the_category($answer_post_id);
+    $genre_id = !empty($categories) ? (int) $categories[0]->term_id : 0;
+
+    $distractor_ids = [];
+
+    if ($genre_id) {
+        $distractor_ids = get_posts([
+            'post_type' => 'movie',
+            'post_status' => 'publish',
+            'posts_per_page' => $count - 1,
+            'fields' => 'ids',
+            'orderby' => 'rand',
+            'post__not_in' => [$answer_post_id],
+            'category__in' => [$genre_id],
+        ]);
+    }
+
+    if (count($distractor_ids) < $count - 1) {
+        $needed = ($count - 1) - count($distractor_ids);
+        $fallback_ids = get_posts([
+            'post_type' => 'movie',
+            'post_status' => 'publish',
+            'posts_per_page' => $needed,
+            'fields' => 'ids',
+            'orderby' => 'rand',
+            'post__not_in' => array_merge([$answer_post_id], $distractor_ids),
+        ]);
+        $distractor_ids = array_merge($distractor_ids, $fallback_ids);
+    }
+
+    $all_ids = array_merge([(int) $answer_post_id], array_map('intval', $distractor_ids));
+    shuffle($all_ids);
+
+    return array_map(
+        static function ($id) {
+            $release_date = get_post_meta($id, 'release_date', true);
+            return [
+                'post_id' => $id,
+                'title' => get_the_title($id),
+                'year' => $release_date ? date('Y', strtotime($release_date)) : '',
+            ];
+        },
+        $all_ids
+    );
+}
+
+/**
+ * Racuna bodove za tacan pogodak - baza po broju pokusaja (nagradjuje manje pokusaja) minus
+ * kazna po proteklom vremenu kao tie-breaker (nagradjuje brzinu), kapirano da igrac nikad
+ * ne izgubi sve poene za tacan pogodak.
+ */
+function pzfilm_daily_guess_calculate_score($attempts_used, $elapsed_minutes) {
+    $base = 70 - ($attempts_used * 10);
+    $penalty = min($elapsed_minutes, 50);
+
+    return max(5, $base - $penalty);
+}
+
+add_action('wp_ajax_pzfilm_daily_guess_start', 'pzfilm_daily_guess_start_handler');
+add_action('wp_ajax_nopriv_pzfilm_daily_guess_start', 'pzfilm_daily_guess_start_handler');
+
+function pzfilm_daily_guess_start_handler() {
+    check_ajax_referer('pzfilm_global_nonce', 'nonce');
+
+    $post_id = pzfilm_get_daily_guess_post_id();
+
+    if (!$post_id) {
+        wp_send_json_error(['message' => 'Nema dostupnih filmova za igru.'], 404);
+    }
+
+    $backdrop_path = get_post_meta($post_id, 'backdrop_path', true);
+    $poster_path = get_post_meta($post_id, 'poster_path', true);
+    $image_path = $backdrop_path ?: $poster_path;
+    $image_path = ltrim((string) $image_path, '/');
+    $image_size = $backdrop_path ? 'w1280' : 'w780';
+
+    // Sesijski token cuva koji je film u pitanju i kad je igrac krenuo - identitet filma i
+    // proteklo vreme se drze SAMO server-side (transient), klijent samo prosledjuje token
+    // nazad na verify. Ovo spurecava da klijent lazira attempt broj ili vreme radi vise poena.
+    $session_token = bin2hex(random_bytes(16));
+    set_transient('pzfilm_pf_sess_' . $session_token, [
+        'post_id' => $post_id,
+        'start' => time(),
+        'attempts' => 0,
+    ], 2 * HOUR_IN_SECONDS);
+
+    wp_send_json_success([
+        'date' => current_time('Y-m-d'),
+        'session_token' => $session_token,
+        'image_url' => $image_path ? "https://media.themoviedb.org/t/p/{$image_size}/{$image_path}" : '',
+        'max_attempts' => PZFILM_DAILY_GUESS_MAX_ATTEMPTS,
+        'hints' => pzfilm_build_daily_guess_hints($post_id),
+        'options' => pzfilm_daily_guess_pick_options($post_id, 6),
+    ]);
+}
+
+add_action('wp_ajax_pzfilm_daily_guess_verify', 'pzfilm_daily_guess_verify_handler');
+add_action('wp_ajax_nopriv_pzfilm_daily_guess_verify', 'pzfilm_daily_guess_verify_handler');
+
+function pzfilm_daily_guess_verify_handler() {
+    check_ajax_referer('pzfilm_global_nonce', 'nonce');
+
+    $session_token = isset($_POST['session_token']) ? sanitize_text_field(wp_unslash($_POST['session_token'])) : '';
+    $guess_post_id = isset($_POST['guess_post_id']) ? absint($_POST['guess_post_id']) : 0;
+
+    $session_key = 'pzfilm_pf_sess_' . $session_token;
+    $session = $session_token ? get_transient($session_key) : false;
+
+    if (empty($session) || empty($session['post_id'])) {
+        wp_send_json_error(['message' => 'Sesija je istekla, pokreni igru ponovo.'], 400);
+    }
+
+    $answer_post_id = (int) $session['post_id'];
+    $start_time = (int) $session['start'];
+    // Broj pokusaja se racuna server-side (ne veruje se klijentu) - sprecava manipulaciju skora.
+    $attempts_used = (int) ($session['attempts'] ?? 0) + 1;
+
+    $is_correct = $guess_post_id && $guess_post_id === $answer_post_id;
+    $attempts_exhausted = $attempts_used >= PZFILM_DAILY_GUESS_MAX_ATTEMPTS;
+    $game_over = $is_correct || $attempts_exhausted;
+
+    $response = [
+        'correct' => $is_correct,
+        'game_over' => $game_over,
+        'attempt' => $attempts_used,
+        'score' => 0,
+    ];
+
+    if ($is_correct) {
+        $elapsed_minutes = (int) floor(max(0, time() - $start_time) / 60);
+        $response['score'] = pzfilm_daily_guess_calculate_score($attempts_used, $elapsed_minutes);
+    }
+
+    // Otkrij odgovor SAMO kad je pogodjeno ili kad su pokusaji potroseni - ne ranije.
+    if ($game_over) {
+        $response['answer'] = [
+            'post_id' => $answer_post_id,
+            'title' => get_the_title($answer_post_id),
+        ];
+        delete_transient($session_key);
+    } else {
+        set_transient($session_key, [
+            'post_id' => $answer_post_id,
+            'start' => $start_time,
+            'attempts' => $attempts_used,
+        ], 2 * HOUR_IN_SECONDS);
+    }
+
+    wp_send_json_success($response);
+}

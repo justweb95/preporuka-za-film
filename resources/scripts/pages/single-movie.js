@@ -4,6 +4,7 @@ import 'toastify-js/src/toastify.css'; // Importing CSS for Toastify
 import { getLoggedInUserInfo } from '@scripts/profile/profile-main.js';
 import { scrolToTop } from '@scripts/helpers/scrool-to-top-helper';
 import { cyrillicFormat } from '@scripts/partials/textFormatingControler';
+import { getFavorites, getWatched } from '@scripts/partials/single-movie-card.js';
 
 // Toster
 function showToast(message) {
@@ -54,6 +55,7 @@ form_submit_button.addEventListener('click', handleFormSubmit);
 const FALLBACK_MOVIE_DESCRIPTION = 'Opis filma trenutno nije dostupan';
 const FALLBACK_MOVIE_DESCRIPTION_ALT = 'Trenutno nema opis za ovaj film';
 const MOVIE_REFRESH_LOADING_TEXT = 'Osvežavam podatke';
+const FOR_WHO_DEFAULT_TEXT = 'Trenutno nemamo podataka za ovaj film.';
 
 const LOADING_DOTS_STATES = ['.', '..', '...'];
 function appendAnimatedDots(parentEl) {
@@ -85,9 +87,12 @@ function setElementLoadingText(el, text) {
 }
 
 loadMissingMovieDescription();
+loadForWhoSections();
 loadMoviePeopleCarousels();
 initPeopleCarouselNav();
 initPeopleCardGlow();
+loadSimilarMovies();
+loadVersusWidget();
 
 async function handleFormSubmit(e) {
   // Prevent defult behavior
@@ -344,6 +349,293 @@ async function loadMissingMovieDescription() {
   }
 }
 
+// Iste ikonice kao pages/home/home-pros.blade.php (zeleno lice = dobro, crveno = lose) - moraju
+// biti ovde kao string jer se bullet-i mogu prvi put renderovati AJAX-om, kada u DOM-u jos ne
+// postoji nijedan <li> iz kog bi se ikonica mogla "pozajmiti".
+const FOR_WHO_ICON_YES = `
+  <svg class="sm-for-who-icon" width="28" height="29" viewBox="0 0 36 37" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="18" cy="18.1296" r="18" fill="#0DB571"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M8.48183 23.1963C8.16307 22.207 8 21.1724 8 20.1296L28 20.1296C28 21.1724 27.8369 22.207 27.5182 23.1963C27.4355 23.453 27.3423 23.7066 27.2388 23.9565C26.7362 25.1697 25.9997 26.2721 25.0711 27.2007C24.1425 28.1293 23.0401 28.8659 21.8268 29.3684C20.6136 29.871 19.3132 30.1296 18 30.1296C16.6868 30.1296 15.3864 29.871 14.1732 29.3684C12.9599 28.8659 11.8575 28.1293 10.9289 27.2007C10.0003 26.2721 9.26375 25.1697 8.7612 23.9565C8.65769 23.7066 8.56452 23.453 8.48183 23.1963Z" fill="white"/>
+    <path d="M14 13.1296C14 14.2342 13.1046 15.1296 12 15.1296C10.8954 15.1296 10 14.2342 10 13.1296C10 12.0251 10.8954 11.1296 12 11.1296C13.1046 11.1296 14 12.0251 14 13.1296Z" fill="#06131E"/>
+    <path d="M26 13.1296C26 14.2342 25.1046 15.1296 24 15.1296C22.8954 15.1296 22 14.2342 22 13.1296C22 12.0251 22.8954 11.1296 24 11.1296C25.1046 11.1296 26 12.0251 26 13.1296Z" fill="#06131E"/>
+  </svg>
+`;
+const FOR_WHO_ICON_NO = `
+  <svg class="sm-for-who-icon" width="28" height="29" viewBox="0 0 36 37" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="18" cy="18.1296" r="18" fill="#DB202C"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M24.7186 28.1296C23.8519 25.1262 21.0825 22.9296 17.8 22.9296C14.5175 22.9296 11.7481 25.1262 10.8814 28.1296H8C8.92654 23.5651 12.9621 20.1296 17.8 20.1296C22.6379 20.1296 26.6734 23.5651 27.6 28.1296H24.7186Z" fill="#06131E"/>
+    <path d="M14 14.1296C14 15.2342 13.1046 16.1296 12 16.1296C10.8954 16.1296 10 15.2342 10 14.1296C10 13.0251 10.8954 12.1296 12 12.1296C13.1046 12.1296 14 13.0251 14 14.1296Z" fill="#06131E"/>
+    <path d="M26 14.1296C26 15.2342 25.1046 16.1296 24 16.1296C22.8954 16.1296 22 15.2342 22 14.1296C22 13.0251 22.8954 12.1296 24 12.1296C25.1046 12.1296 26 13.0251 26 14.1296Z" fill="#06131E"/>
+  </svg>
+`;
+
+function renderForWhoBullets(listEl, bullets, iconTemplate) {
+  if (!listEl || !bullets || !bullets.length) return;
+  listEl.innerHTML = bullets.map((bullet) => `
+    <li>
+      ${iconTemplate}
+      <span>${bullet}</span>
+    </li>
+  `).join('');
+}
+
+async function loadForWhoSections() {
+  // "Za koga je" i "Za koga nije" su dve ODVOJENE <section> - ne trazimo ih kroz zajednicki
+  // roditelj, nego direktno po data-atributu svaki posebno.
+  const heroSection = document.querySelector('#sm_hero_section');
+  const forTextEl = document.querySelector('[data-for-who-text="for"]');
+  const notTextEl = document.querySelector('[data-for-who-text="not"]');
+
+  if (!heroSection || !forTextEl || !notTextEl || typeof pzfilm_globals === 'undefined') {
+    return;
+  }
+
+  const postId = heroSection.dataset.movieId;
+  const currentText = forTextEl.textContent.trim();
+
+  // Ako tekst vec nije default recenica, sadrzaj je vec u bazi i renderovan server-side - ne
+  // treba nista da se pozove (isti princip kao loadMissingMovieDescription).
+  if (currentText !== FOR_WHO_DEFAULT_TEXT || !postId) {
+    return;
+  }
+
+  setElementLoadingText(forTextEl, 'Pripremam preporuku');
+  setElementLoadingText(notTextEl, 'Pripremam preporuku');
+
+  const formData = new FormData();
+  formData.append('action', 'pzfilm_for_who');
+  formData.append('post_id', postId);
+  formData.append('nonce', pzfilm_globals.nonce);
+
+  try {
+    const response = await fetch(pzfilm_globals.ajaxurl, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+    const data = await response.json();
+
+    if (!data?.success || !data?.data?.ready) {
+      forTextEl.textContent = FOR_WHO_DEFAULT_TEXT;
+      notTextEl.textContent = FOR_WHO_DEFAULT_TEXT;
+      return;
+    }
+
+    const payload = data.data;
+    forTextEl.textContent = cyrillicFormat(payload.for_text.trim());
+    notTextEl.textContent = cyrillicFormat(payload.not_text.trim());
+
+    renderForWhoBullets(document.querySelector('[data-for-who-bullets="for"]'), payload.for_bullets, FOR_WHO_ICON_YES);
+    renderForWhoBullets(document.querySelector('[data-for-who-bullets="not"]'), payload.not_bullets, FOR_WHO_ICON_NO);
+  } catch (error) {
+    forTextEl.textContent = FOR_WHO_DEFAULT_TEXT;
+    notTextEl.textContent = FOR_WHO_DEFAULT_TEXT;
+    console.error('pzfilm_for_who error:', error);
+  }
+}
+
+async function loadSimilarMovies() {
+  const heroSection = document.querySelector('#sm_hero_section');
+  const section = document.querySelector('[data-similar-movies]');
+  const list = document.querySelector('[data-similar-movies-list]');
+
+  if (!heroSection || !section || !list || typeof pzfilm_globals === 'undefined') {
+    return;
+  }
+
+  const postId = heroSection.dataset.movieId;
+  const tmdbMovieId = heroSection.dataset.tmdbMovieId;
+
+  if (!postId) {
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('action', 'pzfilm_similar_movies');
+  formData.append('post_id', postId);
+  formData.append('tmdb_movie_id', tmdbMovieId || '');
+  formData.append('nonce', pzfilm_globals.nonce);
+
+  try {
+    const response = await fetch(pzfilm_globals.ajaxurl, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!data?.success || !data?.data?.html || !data.data.count) {
+      // Nema slicnih filmova (mali katalog / TMDB nedostupan) - sakrij celu sekciju, prazna
+      // kutija ne donosi nista.
+      section.remove();
+      return;
+    }
+
+    list.innerHTML = data.data.html;
+    section.hidden = false;
+
+    // Isti mehanizam kao za sve ostale kartice na sajtu - oboji like/watched dugmice na osnovu
+    // korisnikovih vec sacuvanih izbora.
+    getFavorites();
+    getWatched();
+
+    if (window.swiffyslider) {
+      window.swiffyslider.init(); // re-inicijalizuj slider posle ubacivanja novih slajdova
+    }
+  } catch (error) {
+    console.error('pzfilm_similar_movies error:', error);
+    section.remove();
+  }
+}
+
+// Gost glasac: opaque UUID token cuvan u localStorage, isti princip kao 'favorit' kljuc za
+// omiljene filmove gostiju (partials/single-movie-card.js). Ne identifikuje osobu, samo sprecava
+// duplo glasanje za isti par filmova sa istog uredjaja/browsera.
+const VERSUS_VOTER_TOKEN_KEY = 'pzfilm_voter_token';
+function getOrCreateVoterToken() {
+  try {
+    let token = localStorage.getItem(VERSUS_VOTER_TOKEN_KEY);
+    if (!token) {
+      token = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      localStorage.setItem(VERSUS_VOTER_TOKEN_KEY, token);
+    }
+    return token;
+  } catch (error) {
+    // localStorage blokiran (privatni mod i sl.) - server pada nazad na IP+UA hash.
+    return '';
+  }
+}
+
+function versusCardHTML(movie) {
+  const poster = movie.poster_url || '';
+  return `
+    <a class="sm-versus-card-inner" href="${movie.permalink}" data-vote-id="${movie.post_id}">
+      <img class="sm-versus-card-poster" src="${poster}" alt="${movie.title} Poster" loading="lazy"
+        onerror="this.onerror=null; this.style.visibility='hidden';">
+      <h3 class="sm-versus-card-title">${movie.title}</h3>
+      <p class="sm-versus-card-year">${movie.release_year || ''}</p>
+      <span class="sm-versus-card-percent" data-versus-percent hidden>
+        <span class="sm-versus-card-percent-bar" data-versus-percent-bar></span>
+        <span class="sm-versus-card-percent-text" data-versus-percent-text></span>
+      </span>
+      <span class="sm-versus-choose-btn" data-versus-choose-btn>Izaberi ovaj film</span>
+    </a>
+  `;
+}
+
+async function loadVersusWidget() {
+  const heroSection = document.querySelector('#sm_hero_section');
+  const section = document.querySelector('[data-versus-widget]');
+
+  if (!heroSection || !section || typeof pzfilm_globals === 'undefined') {
+    return;
+  }
+
+  const postId = heroSection.dataset.movieId;
+  const tmdbMovieId = heroSection.dataset.tmdbMovieId;
+
+  if (!postId) {
+    return;
+  }
+
+  const currentCard = section.querySelector('[data-versus-card="current"]');
+  const opponentCard = section.querySelector('[data-versus-card="opponent"]');
+  const cta = section.querySelector('[data-versus-cta]');
+  const ctaLink = section.querySelector('[data-versus-cta-link]');
+
+  const renderVoted = (current, opponent, winnerId, stats) => {
+    [
+      [currentCard, current, stats.movie_a_id === current.post_id ? stats.movie_a_percent : stats.movie_b_percent],
+      [opponentCard, opponent, stats.movie_a_id === opponent.post_id ? stats.movie_a_percent : stats.movie_b_percent],
+    ].forEach(([cardEl, movie, percent]) => {
+      const inner = cardEl.querySelector('.sm-versus-card-inner');
+      if (!inner) return;
+      inner.classList.add('sm-versus-card-inner--voted');
+      inner.classList.toggle('sm-versus-card-inner--winner', movie.post_id === winnerId);
+      inner.querySelector('[data-versus-percent]').hidden = false;
+      inner.querySelector('[data-versus-percent-bar]').style.width = `${percent}%`;
+      inner.querySelector('[data-versus-percent-text]').textContent = `${percent}%`;
+      const chooseBtn = inner.querySelector('[data-versus-choose-btn]');
+      if (chooseBtn) chooseBtn.remove();
+    });
+
+    const winnerMovie = winnerId === current.post_id ? current : opponent;
+    if (cta && ctaLink) {
+      ctaLink.href = winnerMovie.permalink;
+      cta.hidden = false;
+    }
+  };
+
+  const castVote = async (current, opponent, winnerId) => {
+    const formData = new FormData();
+    formData.append('action', 'pzfilm_versus_vote');
+    formData.append('movie_id', current.post_id);
+    formData.append('opponent_id', opponent.post_id);
+    formData.append('winner_id', winnerId);
+    formData.append('voter_token', getOrCreateVoterToken());
+    formData.append('nonce', pzfilm_globals.nonce);
+
+    try {
+      const response = await fetch(pzfilm_globals.ajaxurl, {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+      const data = await response.json();
+      if (data?.success) {
+        renderVoted(current, opponent, data.data.winner_id, data.data);
+      }
+    } catch (error) {
+      console.error('pzfilm_versus_vote error:', error);
+    }
+  };
+
+  const formData = new FormData();
+  formData.append('action', 'pzfilm_versus_matchup');
+  formData.append('post_id', postId);
+  formData.append('tmdb_movie_id', tmdbMovieId || '');
+  formData.append('nonce', pzfilm_globals.nonce);
+
+  try {
+    const response = await fetch(pzfilm_globals.ajaxurl, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+    const data = await response.json();
+
+    if (!data?.success || !data?.data?.available) {
+      section.remove();
+      return;
+    }
+
+    const { current, opponent, has_voted: hasVoted, winner_id: winnerId, stats } = data.data;
+
+    currentCard.innerHTML = versusCardHTML(current);
+    opponentCard.innerHTML = versusCardHTML(opponent);
+    section.hidden = false;
+
+    if (hasVoted && stats) {
+      renderVoted(current, opponent, winnerId, stats);
+      return;
+    }
+
+    [currentCard, opponentCard].forEach((cardEl) => {
+      const inner = cardEl.querySelector('.sm-versus-card-inner');
+      inner.addEventListener('click', (event) => {
+        event.preventDefault();
+        const chosenId = Number(inner.dataset.voteId);
+        castVote(current, opponent, chosenId);
+      });
+    });
+  } catch (error) {
+    console.error('pzfilm_versus_matchup error:', error);
+    section.remove();
+  }
+}
 
 async function loadMoviePeopleCarousels() {
   const heroSection = document.querySelector('#sm_hero_section');

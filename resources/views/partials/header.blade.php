@@ -133,6 +133,16 @@
                   <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
                 </svg>
               </a></li>
+              <li class="drop-down-item"><a href="{{ home_url() }}/pogodi-film" data-preview-image="@asset('images/home/pogodi_film.webp')" data-preview-title="Pogodi film" data-preview-subtitle="Nova zagonetka svaki dan - pogodi film iz zamućenog kadra.">
+                <span class="mega-item-text">
+                  <span class="mega-item-title">Pogodi film <span class="badge-new">Novo</span></span>
+                  <span class="mega-item-subtitle">Nova dnevna zagonetka - pogodi film iz kadra.</span>
+                </span>
+                <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                  <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+                </svg>
+              </a></li>
             </ul>
           </div>
         </li>
@@ -318,6 +328,13 @@
             </a></li>
             <li class="drop-down-item"><a href="{{ home_url() }}/filmski-kviz">
               Filmski kviz
+              <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
+                <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>
+              </svg>
+            </a></li>
+            <li class="drop-down-item"><a href="{{ home_url() }}/pogodi-film">
+              Pogodi film <span class="badge-new">Novo</span>
               <svg width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M1 1L6 6.50001ZM6 6.50001L1 12Z" fill="#EDFEEC"/>
                 <path d="M1 1L6 6.50001L1 12" stroke="#18BF7C" stroke-width="2"/>

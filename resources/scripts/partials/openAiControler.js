@@ -63,95 +63,54 @@ function buildPromt(movieData) {
 
 
 async function callPerplexity(prompt) {
-  const options = {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${PERPLEXITY_API_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      // change model if not working correct
-      model: "sonar",
-      messages: [
-        { role: "system", content: "You are a helpful movie recommendation expert, skilled at understanding user preferences and using the TMDB API." },
-        { role: "user", content: prompt } 
-      ],
-      max_tokens: 150,
-      temperature: 0.4,
-      top_p: 0.9,
-      // search_domain_filter: ['https://www.themoviedb.org/'],
-    })
-  };
 
+    const formData = new URLSearchParams();
 
-  let data = fetch('https://api.perplexity.ai/chat/completions', options)
-    .then(response => response.json())
-    .then(response => {      
-      return response
-    })
-    .catch(err => console.error(err));
+    formData.append('action', 'call_perplexity');
+    formData.append('prompt', prompt);
+  formData.append('nonce', pzfilm_globals.nonce);
 
-  return data;
+    const response = await fetch(pzfilm_globals.ajaxurl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: formData
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+        throw new Error(result.data);
+    }
+
+    return result.data;
 }
 
 async function callPerplexityAdvance(prompt) {
-  const options = {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${PERPLEXITY_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "sonar",
-      messages: [
-        {
-          role: "system",
-          content:
-            'You are a helpful movie recommendation expert. Return ONLY valid JSON matching this exact format: an array of objects with keys "movie_title" (string) and "movie_year" (integer). No extra text.',
-        },
-        { role: "user", content: prompt },
-      ],
-      max_tokens: 1700,
-      temperature: 0.4,
-      top_p: 0.9,
+  const formData = new URLSearchParams();
+  formData.append('action', 'call_perplexity');
+  formData.append('prompt', prompt);
+  formData.append('advanced', '1');
+  formData.append('nonce', pzfilm_globals.nonce);
 
-      // Allowlist: only search these domains (domains should be without protocol)
-      search_domain_filter: [
-        "themoviedb.org",
-        "imdb.com",
-        "rottentomatoes.com",
-        "metacritic.com",
-        "letterboxd.com",
-      ],
+  const response = await fetch(pzfilm_globals.ajaxurl, {
+    method: 'POST',
+    credentials: 'same-origin',
+    body: formData
+  });
 
-      // Enforce your exact JSON array output format
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          schema: {
-            type: "array",
-            minItems: 1,
-            maxItems: 5,
-            items: {
-              type: "object",
-              additionalProperties: false,
-              required: ["movie_title", "movie_year"],
-              properties: {
-                movie_title: { type: "string" },
-                movie_year: { type: "integer" },
-              },
-            },
-          },
-        },
-      },
-    }),
-  };
+  const result = await response.json();
 
-  const res = await fetch("https://api.perplexity.ai/chat/completions", options);
-  if (!res.ok) throw new Error(await res.text());
+  if (!result.success) {
+    throw new Error(result.data || 'Perplexity request failed');
+  }
 
-  const data = await res.json();
-  return JSON.parse(data.choices[0].message.content);
+  const content = result?.data?.choices?.[0]?.message?.content;
+
+  if (typeof content !== 'string') {
+    throw new Error('Invalid AI response format');
+  }
+
+  return JSON.parse(content);
 }
 
 

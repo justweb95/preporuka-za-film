@@ -33,6 +33,15 @@ add_action('enqueue_block_editor_assets', function () {
  */
 add_action('after_setup_theme', function () {
     /**
+     * layouts/app.blade.php already renders its own <link rel="canonical"> per page type.
+     * WordPress core also auto-outputs one via wp_head() (rel_canonical()), producing two
+     * (identical, but still invalid/redundant) canonical tags on every page. Remove the core one.
+     *
+     * @link https://developer.wordpress.org/reference/functions/rel_canonical/
+     */
+    remove_action('wp_head', 'rel_canonical');
+
+    /**
      * Disable full-site editing support.
      *
      * @link https://wptavern.com/gutenberg-10-5-embeds-pdfs-adds-verse-block-color-options-and-introduces-new-patterns
@@ -56,11 +65,18 @@ add_action('after_setup_theme', function () {
     remove_theme_support('core-block-patterns');
 
     /**
-     * Enable plugins to manage the document title.
+     * NOTE: 'title-tag' theme support intentionally NOT enabled.
+     *
+     * layouts/app.blade.php renders its own full <title> (+ meta description, OG, Twitter Card,
+     * canonical, schema.org) with per-page-type logic. Enabling 'title-tag' makes WordPress ALSO
+     * auto-inject a second, generic <title> via wp_head() ("Page Name – Site Name", no keywords),
+     * producing two <title> elements on every single page. That's invalid HTML and left title
+     * selection up to the browser/crawler instead of us — likely a real factor in pages not
+     * ranking. Keep this disabled; if a future need requires it, drive it through the
+     * `document_title_parts` filter instead of the raw tag, and remove the manual <title> below.
      *
      * @link https://developer.wordpress.org/reference/functions/add_theme_support/#title-tag
      */
-    add_theme_support('title-tag');
 
     /**
      * Enable post thumbnail support.

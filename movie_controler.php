@@ -70,22 +70,6 @@ add_action( 'init', 'create_movie_post_type', 0 );
     add_action( 'wp_enqueue_scripts', 'enqueue_movie_frontend_scripts' );
 
 
-    function allow_cross_origin_requests() {
-        // Check if it's a local development request from a specific domain
-        if ( isset( $_SERVER['HTTP_ORIGIN'] ) ) {
-            $allowed_origins = array( 'http://localhost:4000' ); // Add your allowed origin here
-
-            if ( in_array( $_SERVER['HTTP_ORIGIN'], $allowed_origins ) ) {
-                header( 'Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN'] );
-                header( 'Access-Control-Allow-Methods: POST, GET, OPTIONS' );
-                header( 'Access-Control-Allow-Headers: Content-Type, X-Requested-With' );
-            }
-        }
-    }
-    add_action( 'init', 'allow_cross_origin_requests' );
-
-
-
     function save_movie() {
         // Get the movie data object from the POST request
         $movie_data = isset( $_POST['movie_data'] ) ? json_decode( stripslashes( $_POST['movie_data'] ), true ) : null;
@@ -348,6 +332,192 @@ add_action( 'init', 'create_movie_post_type', 0 );
 
         return $translated_text;
     }
+
+    /**
+     * Generise "Za koga je / Za koga nije ovaj film" - kratak tekst (~200 reci) + 3 bullet-a po
+     * sekciji, bez spojlera, na osnovu podataka koje vec imamo o filmu (bez novog TMDB poziva).
+     * Jedan Perplexity poziv sa JSON schema odgovorom (isti response_format pattern kao
+     * pzfilm_call_perplexity u functions.php) vraca sve cetiri stavke odjednom.
+     *
+     * @param int $post_id
+     * @return array|WP_Error {for_text, for_bullets[], not_text, not_bullets[], generated_at}
+     */
+    function pzfilm_generate_for_who_content( $post_id ) {
+        $perplexity_api_key = env( 'PUBLIC_PERPLEXITY_API_KEY' );
+
+        if ( empty( $perplexity_api_key ) ) {
+            return new WP_Error( 'missing_translation_config', 'AI servis nije konfigurisan.' );
+        }
+
+        $title = get_the_title( $post_id );
+        $genres = get_post_meta( $post_id, 'genres', true );
+        $genres = is_string( $genres ) ? html_entity_decode( trim( $genres, '"' ) ) : '';
+        $overview = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ) );
+        $runtime = get_post_meta( $post_id, 'runtime', true );
+        $release_date = get_post_meta( $post_id, 'release_date', true );
+        $release_year = $release_date ? date( 'Y', strtotime( $release_date ) ) : 'nepoznata';
+
+        $prompt = sprintf(
+            "Film: \"%s\" (%s). Zanr: %s. Trajanje: %s minuta. Kratak opis: %s\n\n" .
+            "Napisi na srpskom jeziku (latinica), BEZ SPOJLERA (ne otkrivaj kraj filma niti kljucne obrte):\n" .
+            "1. za_koga_je - tekst od otprilike 180 do 220 reci o tome kome ce se ovaj film dopasti i zasto (kakvo raspolozenje, ukus, tip gledaoca odgovara ovom filmu).\n" .
+            "2. za_koga_nije - tekst od otprilike 180 do 220 reci o tome kome ovaj film verovatno NECE odgovarati (tempo, ton, zahtevnost, zanr koji se ne poklapa) - i dalje bez otkrivanja radnje ili kraja.\n" .
+            "3. za_koga_je_bullets - niz od tacno 3 kratke stavke (do 12 reci svaka), sazetak dela 1, svaka pocinje sa 'Ako...' ili slicnom konstrukcijom.\n" .
+            "4. za_koga_nije_bullets - niz od tacno 3 kratke stavke (do 12 reci svaka), sazetak dela 2, na isti nacin.\n" .
+            'Vrati iskljucivo trazeni JSON, bez dodatnog teksta, uvoda ili napomena.',
+            $title,
+            $release_year,
+            $genres ?: 'nepoznat',
+            $runtime ?: 'nepoznato',
+            $overview !== '' ? $overview : 'Opis nije dostupan.'
+        );
+
+        $payload = array(
+            'model' => 'sonar',
+            'messages' => array(
+                array(
+                    'role' => 'system',
+                    'content' => 'Ti si strucnjak za filmove koji pise kratke, jasne preporuke bez spojlera na srpskom jeziku (latinica). Vracas iskljucivo trazeni JSON format, bez uvoda, zakljucka ili dodatnih napomena, bez markdown formatiranja.',
+                ),
+                array(
+                    'role' => 'user',
+                    'content' => $prompt,
+                ),
+            ),
+            'temperature' => 0.4,
+            'max_tokens' => 900,
+            'response_format' => array(
+                'type' => 'json_schema',
+                'json_schema' => array(
+                    'schema' => array(
+                        'type' => 'object',
+                        'additionalProperties' => false,
+                        'required' => array( 'za_koga_je', 'za_koga_nije', 'za_koga_je_bullets', 'za_koga_nije_bullets' ),
+                        'properties' => array(
+                            'za_koga_je' => array( 'type' => 'string' ),
+                            'za_koga_nije' => array( 'type' => 'string' ),
+                            'za_koga_je_bullets' => array(
+                                'type' => 'array',
+                                'minItems' => 3,
+                                'maxItems' => 3,
+                                'items' => array( 'type' => 'string' ),
+                            ),
+                            'za_koga_nije_bullets' => array(
+                                'type' => 'array',
+                                'minItems' => 3,
+                                'maxItems' => 3,
+                                'items' => array( 'type' => 'string' ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        );
+
+        $response = wp_remote_post(
+            'https://api.perplexity.ai/chat/completions',
+            array(
+                'headers' => array(
+                    'Authorization' => 'Bearer ' . $perplexity_api_key,
+                    'Content-Type'  => 'application/json',
+                ),
+                'body'    => wp_json_encode( $payload ),
+                'timeout' => 40,
+            )
+        );
+
+        if ( is_wp_error( $response ) ) {
+            return $response;
+        }
+
+        $status_code = wp_remote_retrieve_response_code( $response );
+        $body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+        if ( $status_code >= 400 ) {
+            return new WP_Error( 'for_who_failed', 'Generisanje sadrzaja nije uspelo.' );
+        }
+
+        $content_raw = trim( $body['choices'][0]['message']['content'] ?? '' );
+        // Perplexity ume da obmota JSON u markdown code-fence uprkos response_format - skini ga.
+        $content_raw = preg_replace( '/^```(?:json)?\s*|\s*```$/', '', $content_raw );
+        $parsed = json_decode( $content_raw, true );
+
+        if ( ! is_array( $parsed ) || empty( $parsed['za_koga_je'] ) || empty( $parsed['za_koga_nije'] ) ) {
+            return new WP_Error( 'for_who_invalid', 'Odgovor AI servisa nije validan.' );
+        }
+
+        $clean_bullets = function ( $bullets ) {
+            return array_slice(
+                array_values(
+                    array_filter(
+                        array_map(
+                            function ( $bullet ) {
+                                return pzfilm_clean_translated_movie_overview( (string) $bullet );
+                            },
+                            (array) $bullets
+                        )
+                    )
+                ),
+                0,
+                3
+            );
+        };
+
+        $cache = array(
+            'for_text'     => pzfilm_clean_translated_movie_overview( (string) $parsed['za_koga_je'] ),
+            'for_bullets'  => $clean_bullets( $parsed['za_koga_je_bullets'] ?? array() ),
+            'not_text'     => pzfilm_clean_translated_movie_overview( (string) $parsed['za_koga_nije'] ),
+            'not_bullets'  => $clean_bullets( $parsed['za_koga_nije_bullets'] ?? array() ),
+            'generated_at' => time(),
+        );
+
+        update_post_meta( $post_id, 'pzfilm_for_who_cache', $cache );
+
+        return $cache;
+    }
+
+    /**
+     * AJAX: "Za koga je / za koga nije" - isti "proveri default -> generisi -> sacuvaj -> sledeci
+     * put citaj iz baze" obrazac kao refresh_movie_description ispod, samo za ove dve sekcije.
+     * Namerno se okida sa klijenta posle page load-a (ne blokira inicijalni render) - videti
+     * docs/research-single-movie-updates.md za diskusiju o ovoj odluci.
+     */
+    function pzfilm_for_who_ajax() {
+        check_ajax_referer( 'pzfilm_global_nonce', 'nonce' );
+
+        $post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+
+        if ( ! $post_id ) {
+            wp_send_json_error( array( 'message' => 'Nedostaje ID filma.' ), 400 );
+        }
+
+        $post = get_post( $post_id );
+        if ( ! $post || 'movie' !== $post->post_type ) {
+            wp_send_json_error( array( 'message' => 'Film nije pronadjen.' ), 404 );
+        }
+
+        $rate_limited_until = absint( get_post_meta( $post_id, 'pzfilm_for_who_rate_limited_until', true ) );
+        if ( $rate_limited_until && time() < $rate_limited_until ) {
+            wp_send_json_success( array( 'ready' => false, 'source' => 'rate_limited' ) );
+        }
+
+        $cache = get_post_meta( $post_id, 'pzfilm_for_who_cache', true );
+
+        if ( is_array( $cache ) && ! empty( $cache['for_text'] ) && ! empty( $cache['not_text'] ) ) {
+            wp_send_json_success( array_merge( array( 'ready' => true, 'source' => 'database' ), $cache ) );
+        }
+
+        $generated = pzfilm_generate_for_who_content( $post_id );
+
+        if ( is_wp_error( $generated ) ) {
+            update_post_meta( $post_id, 'pzfilm_for_who_rate_limited_until', time() + 3 * HOUR_IN_SECONDS );
+            wp_send_json_error( array( 'message' => $generated->get_error_message() ), 500 );
+        }
+
+        wp_send_json_success( array_merge( array( 'ready' => true, 'source' => 'generated' ), $generated ) );
+    }
+    add_action( 'wp_ajax_pzfilm_for_who', 'pzfilm_for_who_ajax' );
+    add_action( 'wp_ajax_nopriv_pzfilm_for_who', 'pzfilm_for_who_ajax' );
 
     function refresh_movie_description() {
         check_ajax_referer( 'pzfilm_global_nonce', 'nonce' );
@@ -756,6 +926,510 @@ function pzfilm_find_movie_post_id_by_tmdb_id( $tmdb_movie_id ) {
 
     return ! empty( $existing ) ? absint( $existing[0] ) : 0;
 }
+
+/**
+ * "Slicni filmovi" (similar movies) za single-movie stranicu.
+ *
+ * Povlaci TMDB /recommendations (kvalitetniji signal) i /similar (fallback/dopuna) za dati film,
+ * pa filtrira rezultate na filmove koji VEC postoje kao `movie` CPT na ovom sajtu (ne kreira nove
+ * postove ovde - vidi docs/research-single-movie-updates.md, tacka A3). Vraca listu spremnu za
+ * prikaz u carousel-u (post_id, title, permalink, poster_url, vote_average, release_year).
+ *
+ * @param int $tmdb_movie_id TMDB ID filma za koji trazimo slicne.
+ * @return array|WP_Error Lista slicnih filmova (moze biti prazan niz ako nista ne matchuje na
+ *                         sajtu), ili WP_Error na konfiguracionu/rate-limit gresku.
+ */
+function pzfilm_fetch_tmdb_similar_movies( $tmdb_movie_id ) {
+    $tmdb_api_key = env( 'PUBLIC_TMDB_API_KEY' );
+    $tmdb_movie_id = absint( $tmdb_movie_id );
+
+    if ( empty( $tmdb_api_key ) || empty( $tmdb_movie_id ) ) {
+        return new WP_Error( 'missing_tmdb_config', 'TMDB konfiguracija nije dostupna.' );
+    }
+
+    $cache_key = 'pzfilm_tmdb_similar_onsite_' . $tmdb_movie_id;
+    $cached = get_transient( $cache_key );
+    if ( is_array( $cached ) ) {
+        return $cached;
+    }
+
+    $seen_tmdb_ids = array(); // dedup kroz oba endpoint-a i sve stranice
+    $on_site = array();
+    $target_count = 8;
+    $max_pages = 3; // TMDB similar/recommendations imaju do 20 rezultata po strani - ~60 po endpoint-u je dovoljno duboko da se ne padne prebrzo na kategorija-fallback
+
+    $endpoints = array( 'recommendations', 'similar' );
+
+    foreach ( $endpoints as $endpoint ) {
+        for ( $page = 1; $page <= $max_pages; $page++ ) {
+            if ( count( $on_site ) >= $target_count ) {
+                break 2;
+            }
+
+            $response = wp_remote_get(
+                sprintf( 'https://api.themoviedb.org/3/movie/%d/%s?language=en-US&page=%d', $tmdb_movie_id, $endpoint, $page ),
+                array(
+                    'headers' => array(
+                        'accept'        => 'application/json',
+                        'Authorization' => 'Bearer ' . $tmdb_api_key,
+                    ),
+                    'timeout' => 20,
+                )
+            );
+
+            if ( is_wp_error( $response ) ) {
+                break; // predji na sledeci endpoint
+            }
+
+            $status_code = wp_remote_retrieve_response_code( $response );
+
+            if ( 429 === (int) $status_code ) {
+                $retry_after = (int) wp_remote_retrieve_header( $response, 'retry-after' );
+                return new WP_Error( 'tmdb_rate_limited', 'TMDB limit je dostignut.', array( 'status' => 429, 'retry_after' => $retry_after ) );
+            }
+
+            $body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+            if ( $status_code >= 400 || empty( $body['results'] ) || ! is_array( $body['results'] ) ) {
+                break; // nema vise stranica (ili greska) za ovaj endpoint
+            }
+
+            foreach ( $body['results'] as $result ) {
+                $result_id = absint( $result['id'] ?? 0 );
+                if ( ! $result_id || isset( $seen_tmdb_ids[ $result_id ] ) ) {
+                    continue;
+                }
+                $seen_tmdb_ids[ $result_id ] = true;
+
+                $post_id = pzfilm_find_movie_post_id_by_tmdb_id( $result_id );
+                if ( ! $post_id ) {
+                    continue; // TMDB predlaze film koji jos ne postoji na sajtu - preskoci ga za sada
+                }
+
+                $release_date = get_post_meta( $post_id, 'release_date', true );
+
+                $on_site[] = array(
+                    'post_id'      => $post_id,
+                    'tmdb_id'      => $result_id,
+                    'title'        => get_the_title( $post_id ),
+                    'permalink'    => get_permalink( $post_id ),
+                    'poster_url'   => pzfilm_tmdb_movie_poster_url( get_post_meta( $post_id, 'poster_path', true ) ),
+                    'vote_average' => (float) get_post_meta( $post_id, 'vote_average', true ),
+                    'release_year' => $release_date ? date( 'Y', strtotime( $release_date ) ) : '',
+                );
+
+                if ( count( $on_site ) >= $target_count ) {
+                    break 2; // dostigli cilj - ne trosi dalje TMDB pozive
+                }
+            }
+
+            $total_pages = (int) ( $body['total_pages'] ?? 1 );
+            if ( $page >= $total_pages ) {
+                break; // nema vise stranica za ovaj endpoint
+            }
+        }
+    }
+
+    // Kesiramo i prazan rezultat (spreci ponovni TMDB poziv na svaki pregled stranice za filmove
+    // bez slicnih na sajtu); kraci TTL nego "nema podataka" slucajevi jer katalog stalno raste.
+    set_transient( $cache_key, $on_site, empty( $on_site ) ? 3 * HOUR_IN_SECONDS : 12 * HOUR_IN_SECONDS );
+
+    return $on_site;
+}
+
+/**
+ * Fallback za "slicni filmovi" kada TMDB similar/recommendations ne vrati nista sto vec postoji
+ * na sajtu (mali katalog, rate limit, itd.) - isti princip kao single-blog-related-posts.blade.php:
+ * ostali filmovi iz iste kategorije, nasumicnim redosledom.
+ *
+ * @param int $post_id ID trenutnog filma (izbacuje se iz rezultata).
+ * @param int $limit Maksimalan broj filmova.
+ * @return array Lista sa 'post_id' kljucem po filmu (ostala polja popunjava pozivalac po potrebi).
+ */
+function pzfilm_get_same_category_similar_movies( $post_id, $limit = 8 ) {
+    $post_id = absint( $post_id );
+    if ( ! $post_id ) {
+        return array();
+    }
+
+    $category_ids = wp_get_post_categories( $post_id );
+
+    $args = array(
+        'post_type'           => 'movie',
+        'posts_per_page'      => $limit,
+        'post__not_in'        => array( $post_id ),
+        'ignore_sticky_posts' => true,
+        // Najbolje ocenjeni iz iste kategorije - ne cist nasumican izbor. TMDB similar/
+        // recommendations je i dalje primaran signal (vidi pzfilm_fetch_tmdb_similar_movies);
+        // ovo je samo dopuna kad TMDB ne da dovoljno poklapanja sa katalogom.
+        'meta_key'            => 'vote_average',
+        'orderby'             => 'meta_value_num',
+        'order'               => 'DESC',
+    );
+
+    if ( ! empty( $category_ids ) ) {
+        $args['category__in'] = $category_ids;
+    }
+
+    $posts = get_posts( $args );
+
+    return array_map(
+        function ( $post ) {
+            return array( 'post_id' => $post->ID );
+        },
+        $posts
+    );
+}
+
+/**
+ * Zajednicki "pool" slicnih filmova za carousel I versus widget - koristi TMDB similar/
+ * recommendations kao prioritet, ali ga NADOPUNJUJE (ne zamenjuje) sa filmovima iz iste kategorije
+ * kad TMDB da premalo poklapanja sa katalogom (npr. samo 1 film) - inace se uvek vrti isti mali
+ * skup (npr. "Tvorac" kao jedini predlog za "Pocetak") umesto raznovrsnog izbora.
+ *
+ * @param int $post_id ID trenutnog filma.
+ * @param int $tmdb_movie_id TMDB ID trenutnog filma (za similar/recommendations poziv).
+ * @param int $limit Maksimalan broj filmova u pool-u.
+ * @param int $min_desired Ako TMDB sam po sebi da manje od ovoga, dopuni fallback-om.
+ * @return array Lista filmova (bar 'post_id' kljuc po stavci).
+ */
+function pzfilm_get_similar_movies_pool( $post_id, $tmdb_movie_id, $limit = 8, $min_desired = 4 ) {
+    $similar = array();
+
+    if ( $tmdb_movie_id ) {
+        $tmdb_similar = pzfilm_fetch_tmdb_similar_movies( $tmdb_movie_id );
+        if ( ! is_wp_error( $tmdb_similar ) ) {
+            $similar = $tmdb_similar;
+        }
+    }
+
+    if ( count( $similar ) < $min_desired ) {
+        $existing_ids = wp_list_pluck( $similar, 'post_id' );
+        $fallback = pzfilm_get_same_category_similar_movies( $post_id, $limit + count( $existing_ids ) + 6 );
+
+        foreach ( $fallback as $fallback_movie ) {
+            if ( count( $similar ) >= $limit ) {
+                break;
+            }
+            if ( in_array( $fallback_movie['post_id'], $existing_ids, true ) ) {
+                continue;
+            }
+            $similar[] = $fallback_movie;
+            $existing_ids[] = $fallback_movie['post_id'];
+        }
+    }
+
+    return array_slice( $similar, 0, $limit );
+}
+
+/**
+ * AJAX: vraca gotov HTML (single-card-template.php kartice) za "Slicni filmovi" carousel na
+ * single-movie stranici. Ucitava se lenjo posle page load-a (isti obrazac kao refresh_movie_people/
+ * refresh_movie_description) da ne blokira inicijalni render spoljnim TMDB pozivom.
+ */
+function pzfilm_similar_movies_ajax() {
+    check_ajax_referer( 'pzfilm_global_nonce', 'nonce' );
+
+    $post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+    $tmdb_movie_id = isset( $_POST['tmdb_movie_id'] ) ? absint( $_POST['tmdb_movie_id'] ) : 0;
+
+    if ( ! $post_id ) {
+        wp_send_json_error( array( 'message' => 'Nedostaje ID filma.' ), 400 );
+    }
+
+    // Do 8 filmova u pool-u (5 vidljivo odjednom preko slider-item-show5, ostatak se skroluje).
+    $similar = pzfilm_get_similar_movies_pool( $post_id, $tmdb_movie_id, 8, 6 );
+
+    // Nikad ne prikazuj film cija je stranica trenutno otvorena.
+    $similar = array_values(
+        array_filter(
+            $similar,
+            function ( $movie ) use ( $post_id ) {
+                return isset( $movie['post_id'] ) && (int) $movie['post_id'] !== $post_id;
+            }
+        )
+    );
+
+    if ( empty( $similar ) ) {
+        wp_send_json_success( array( 'html' => '', 'count' => 0 ) );
+    }
+
+    ob_start();
+
+    foreach ( $similar as $index => $movie ) {
+        $movie_index = $index + 1;
+        $movie_ID = absint( $movie['post_id'] );
+        $poster_path = get_post_meta( $movie_ID, 'poster_path', true );
+        $release_date = get_post_meta( $movie_ID, 'release_date', true );
+        $release_year = $release_date ? date( 'Y', strtotime( $release_date ) ) : '';
+        $vote_average = get_post_meta( $movie_ID, 'vote_average', true );
+        $genres = get_post_meta( $movie_ID, 'genres', true );
+        $our_recommendations = get_post_meta( $movie_ID, 'our_recommendations', true );
+        // Stanje like/watched dugmica se boji posle ubacivanja preko postojeceg
+        // getFavorites()/getWatched() iz single-movie-card.js (isti mehanizam kao za sve ostale
+        // kartice na sajtu), zato ovde ostaju na pocetnoj (ne-obelezenoj) vrednosti.
+        $is_favorite = false;
+        $is_watched = false;
+
+        include get_stylesheet_directory() . '/app/Template/single-card-template.php';
+    }
+
+    $html = ob_get_clean();
+
+    wp_send_json_success( array( 'html' => $html, 'count' => count( $similar ) ) );
+}
+add_action( 'wp_ajax_pzfilm_similar_movies', 'pzfilm_similar_movies_ajax' );
+add_action( 'wp_ajax_nopriv_pzfilm_similar_movies', 'pzfilm_similar_movies_ajax' );
+
+// ========================================
+// "KOJI BI RADIJE GLEDAO?" - A/B poredjenje (versus) na single-movie stranici
+// ========================================
+// Anonimno, bez naloga, jedan glas po (paru filmova x posetiocu). Protivnik dolazi iz istog
+// "slicni filmovi" seta (pzfilm_fetch_tmdb_similar_movies / fallback po kategoriji). Rezultati se
+// koriste za prikaz procenta odmah posle glasa; dugorocno mogu da hrane re-rangiranje "slicnih
+// filmova" - vidi docs/research-single-movie-updates.md, tacka B2-v2.
+
+function pzfilm_create_movie_versus_votes_table() {
+    global $wpdb;
+
+    $table_name = $wpdb->prefix . 'pzfilm_movie_versus_votes';
+    $charset_collate = $wpdb->get_charset_collate();
+
+    $sql = "CREATE TABLE {$table_name} (
+        id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+        movie_a_id bigint(20) unsigned NOT NULL,
+        movie_b_id bigint(20) unsigned NOT NULL,
+        winner_id bigint(20) unsigned NOT NULL,
+        voter_token varchar(64) NOT NULL,
+        created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY  (id),
+        UNIQUE KEY pair_voter_idx (movie_a_id, movie_b_id, voter_token),
+        KEY pair_idx (movie_a_id, movie_b_id)
+    ) {$charset_collate};";
+
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+    dbDelta( $sql );
+
+    update_option( 'pzfilm_movie_versus_votes_table_version', '1.0.0' );
+}
+
+add_action( 'init', function () {
+    $version = get_option( 'pzfilm_movie_versus_votes_table_version' );
+    if ( '1.0.0' !== $version ) {
+        pzfilm_create_movie_versus_votes_table();
+    }
+} );
+
+/**
+ * Uvek vraca (manji_id, veci_id) tako da isti par filmova uvek ima isti "adresu" u bazi bez
+ * obzira koji je od njih trenutno gledana stranica.
+ */
+function pzfilm_normalize_versus_pair( $movie_id_1, $movie_id_2 ) {
+    $movie_id_1 = absint( $movie_id_1 );
+    $movie_id_2 = absint( $movie_id_2 );
+
+    return $movie_id_1 <= $movie_id_2
+        ? array( $movie_id_1, $movie_id_2 )
+        : array( $movie_id_2, $movie_id_1 );
+}
+
+/**
+ * Identifikator glasaca bez naloga: ulogovan korisnik -> user ID; gost -> UUID koji JS cuva u
+ * localStorage (isti princip kao 'favorit' localStorage kljuc za omiljene filmove gostiju);
+ * ako JS token ne stigne (blokiran localStorage i sl.) -> fallback na IP+UA hash.
+ */
+function pzfilm_get_voter_token() {
+    $user_id = get_current_user_id();
+    if ( $user_id ) {
+        return 'user_' . $user_id;
+    }
+
+    $token = isset( $_POST['voter_token'] ) ? sanitize_text_field( wp_unslash( $_POST['voter_token'] ) ) : '';
+
+    if ( $token && preg_match( '/^[a-zA-Z0-9\-_.]{8,64}$/', $token ) ) {
+        return 'guest_' . $token;
+    }
+
+    $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+    $ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+
+    return 'ipua_' . md5( $ip . '|' . $ua );
+}
+
+function pzfilm_build_versus_card_payload( $post_id ) {
+    $post_id = absint( $post_id );
+    $poster_path = get_post_meta( $post_id, 'poster_path', true );
+    $release_date = get_post_meta( $post_id, 'release_date', true );
+
+    return array(
+        'post_id'      => $post_id,
+        'title'        => get_the_title( $post_id ),
+        'permalink'    => get_permalink( $post_id ),
+        'poster_url'   => pzfilm_tmdb_movie_poster_url( $poster_path ),
+        'release_year' => $release_date ? date( 'Y', strtotime( $release_date ) ) : '',
+        'vote_average' => (float) get_post_meta( $post_id, 'vote_average', true ),
+    );
+}
+
+function pzfilm_get_versus_stats( $pair_a, $pair_b ) {
+    global $wpdb;
+    $table = $wpdb->prefix . 'pzfilm_movie_versus_votes';
+
+    $total = (int) $wpdb->get_var(
+        $wpdb->prepare(
+            "SELECT COUNT(*) FROM {$table} WHERE movie_a_id = %d AND movie_b_id = %d",
+            $pair_a,
+            $pair_b
+        )
+    );
+
+    if ( ! $total ) {
+        return array(
+            'movie_a_id'      => $pair_a,
+            'movie_a_percent' => 0,
+            'movie_b_id'      => $pair_b,
+            'movie_b_percent' => 0,
+            'total'           => 0,
+        );
+    }
+
+    $a_wins = (int) $wpdb->get_var(
+        $wpdb->prepare(
+            "SELECT COUNT(*) FROM {$table} WHERE movie_a_id = %d AND movie_b_id = %d AND winner_id = %d",
+            $pair_a,
+            $pair_b,
+            $pair_a
+        )
+    );
+
+    $b_wins = $total - $a_wins;
+
+    return array(
+        'movie_a_id'      => $pair_a,
+        'movie_a_percent' => (int) round( ( $a_wins / $total ) * 100 ),
+        'movie_b_id'      => $pair_b,
+        'movie_b_percent' => (int) round( ( $b_wins / $total ) * 100 ),
+        'total'           => $total,
+    );
+}
+
+/**
+ * AJAX: bira protivnika (iz istog seta kao "slicni filmovi") za trenutni film i vraca podatke za
+ * oba filma + da li je OVAJ posetilac vec glasao za OVAJ par (da widget odmah prikaze rezultat
+ * umesto da ponovo trazi glas).
+ */
+function pzfilm_versus_matchup_ajax() {
+    check_ajax_referer( 'pzfilm_global_nonce', 'nonce' );
+
+    $post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+    $tmdb_movie_id = isset( $_POST['tmdb_movie_id'] ) ? absint( $_POST['tmdb_movie_id'] ) : 0;
+
+    if ( ! $post_id ) {
+        wp_send_json_error( array( 'message' => 'Nedostaje ID filma.' ), 400 );
+    }
+
+    $similar = pzfilm_get_similar_movies_pool( $post_id, $tmdb_movie_id, 8, 5 );
+
+    $similar = array_values(
+        array_filter(
+            $similar,
+            function ( $movie ) use ( $post_id ) {
+                return isset( $movie['post_id'] ) && (int) $movie['post_id'] !== $post_id;
+            }
+        )
+    );
+
+    if ( empty( $similar ) ) {
+        wp_send_json_success( array( 'available' => false ) );
+    }
+
+    $opponent_id = absint( $similar[ array_rand( $similar ) ]['post_id'] );
+
+    list( $pair_a, $pair_b ) = pzfilm_normalize_versus_pair( $post_id, $opponent_id );
+    $voter_token = pzfilm_get_voter_token();
+
+    global $wpdb;
+    $table = $wpdb->prefix . 'pzfilm_movie_versus_votes';
+
+    $existing_winner = $wpdb->get_var(
+        $wpdb->prepare(
+            "SELECT winner_id FROM {$table} WHERE movie_a_id = %d AND movie_b_id = %d AND voter_token = %s LIMIT 1",
+            $pair_a,
+            $pair_b,
+            $voter_token
+        )
+    );
+
+    $response = array(
+        'available' => true,
+        'current'   => pzfilm_build_versus_card_payload( $post_id ),
+        'opponent'  => pzfilm_build_versus_card_payload( $opponent_id ),
+        'has_voted' => (bool) $existing_winner,
+    );
+
+    if ( $existing_winner ) {
+        $response['winner_id'] = (int) $existing_winner;
+        $response['stats'] = pzfilm_get_versus_stats( $pair_a, $pair_b );
+    }
+
+    wp_send_json_success( $response );
+}
+add_action( 'wp_ajax_pzfilm_versus_matchup', 'pzfilm_versus_matchup_ajax' );
+add_action( 'wp_ajax_nopriv_pzfilm_versus_matchup', 'pzfilm_versus_matchup_ajax' );
+
+/**
+ * AJAX: belezi glas (jednom po paru filmova x posetiocu, garantovano preko UNIQUE indeksa) i
+ * vraca svez procenat za oba filma.
+ */
+function pzfilm_versus_vote_ajax() {
+    check_ajax_referer( 'pzfilm_global_nonce', 'nonce' );
+
+    $movie_id = isset( $_POST['movie_id'] ) ? absint( $_POST['movie_id'] ) : 0;
+    $opponent_id = isset( $_POST['opponent_id'] ) ? absint( $_POST['opponent_id'] ) : 0;
+    $winner_id = isset( $_POST['winner_id'] ) ? absint( $_POST['winner_id'] ) : 0;
+
+    if ( ! $movie_id || ! $opponent_id || ! $winner_id || ! in_array( $winner_id, array( $movie_id, $opponent_id ), true ) ) {
+        wp_send_json_error( array( 'message' => 'Neispravan zahtev.' ), 400 );
+    }
+
+    list( $pair_a, $pair_b ) = pzfilm_normalize_versus_pair( $movie_id, $opponent_id );
+    $voter_token = pzfilm_get_voter_token();
+
+    global $wpdb;
+    $table = $wpdb->prefix . 'pzfilm_movie_versus_votes';
+
+    $existing_winner = $wpdb->get_var(
+        $wpdb->prepare(
+            "SELECT winner_id FROM {$table} WHERE movie_a_id = %d AND movie_b_id = %d AND voter_token = %s LIMIT 1",
+            $pair_a,
+            $pair_b,
+            $voter_token
+        )
+    );
+
+    if ( ! $existing_winner ) {
+        $wpdb->insert(
+            $table,
+            array(
+                'movie_a_id'  => $pair_a,
+                'movie_b_id'  => $pair_b,
+                'winner_id'   => $winner_id,
+                'voter_token' => $voter_token,
+                'created_at'  => current_time( 'mysql' ),
+            ),
+            array( '%d', '%d', '%d', '%s', '%s' )
+        );
+        // Ako insert padne zbog UNIQUE indeksa (race - dva paralelna zahteva istog posetioca),
+        // tretiramo to isto kao "vec glasao": samo vracamo trenutne statistike ispod.
+    }
+
+    $stats = pzfilm_get_versus_stats( $pair_a, $pair_b );
+    $stats['winner_id'] = $existing_winner ? (int) $existing_winner : $winner_id;
+
+    wp_send_json_success( $stats );
+}
+add_action( 'wp_ajax_pzfilm_versus_vote', 'pzfilm_versus_vote_ajax' );
+add_action( 'wp_ajax_nopriv_pzfilm_versus_vote', 'pzfilm_versus_vote_ajax' );
 
 function pzfilm_build_person_cache( $details, $combined_credits ) {
     $cache = array(

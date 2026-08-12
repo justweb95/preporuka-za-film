@@ -1,0 +1,352 @@
+/* ============================================================
+   POGODI FILM DANA - HOME SCREEN
+   (isti vizuelni jezik kao higher-lower.css/vise-manje)
+   ============================================================ */
+
+.pf-holder.pf-home {
+  padding: 64px 0 80px;
+  background-image: url('../images/partials/footer-background.webp');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.pf-home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.pf-subheading {
+  color: #EF8D53;
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 140%;
+  margin: 0;
+}
+
+.pf-heading {
+  margin-top: 10px;
+  color: #fff;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 120%;
+}
+
+.pf-how-to-play {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  .pf-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    .pf-step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #18BF7C;
+      color: #fff;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    p {
+      color: #EDFEEC;
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 150%;
+      margin: 0;
+      padding-top: 3px;
+    }
+  }
+}
+
+.pf-start-btn {
+  margin-top: 36px;
+  display: inline-flex;
+  padding: 14px 40px;
+  border-radius: 40px;
+  border: 2px solid #18BF7C;
+  background: #18BF7C;
+  color: #fff;
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  transition: .2s ease;
+
+  &:hover {
+    cursor: pointer;
+    background: transparent;
+  }
+}
+
+.pf-already-played {
+  margin-top: 24px;
+  color: #B5CBDD;
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 15px;
+  font-style: italic;
+}
+
+.pf-home-right {
+  border-radius: 12px;
+  border: 1px solid #22374A;
+  background: rgba(6, 19, 30, 0.75);
+  padding: 22px 24px;
+
+  .pf-lb-title {
+    color: #fff;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+}
+
+.pf-leaderboard-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(34, 55, 74, 0.5);
+
+    span {
+      color: #EDFEEC;
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .lb-rank {
+      color: #EF8D53;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 56px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      .lb-medal { display: inline-block; vertical-align: middle; }
+      .lb-medal--gold { color: #F5B940; }
+      .lb-medal--silver { color: #BCC6D3; }
+      .lb-medal--bronze { color: #B67C4A; }
+    }
+
+    .lb-name {
+      flex: 1;
+      padding: 0 10px;
+      color: #EDFEEC;
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .lb-movie {
+      flex: 1;
+      padding: 0 10px;
+      color: #B5CBDD;
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .lb-score {
+      color: #18BF7C;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+
+  .leaderboard-empty {
+    justify-content: center;
+    color: #B5CBDD;
+  }
+}
+
+/* ============================================================
+   GAME SCREEN
+   ============================================================ */
+
+.pf-game {
+  padding: 48px 0 80px;
+  background: #06131E;
+}
+
+.pf-game-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.pf-game-holder {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pf-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+
+  .pf-back-home-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid #22374A;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: .2s ease;
+
+    &:hover { border-color: #18BF7C; }
+  }
+
+  .pf-attempts-counter {
+    color: #EDFEEC;
+    font-family: 'Red Hat Display', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+
+    strong { color: #F57C36; }
+  }
+}
+
+.pf-image-holder {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #22374A;
+  aspect-ratio: 16 / 9;
+  background: #172938;
+}
+
+.pf-image {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* Namerno DIV sa background-image, ne <img> - <img> uvek nudi "Sacuvaj sliku kao..." u desnom
+     kliku sto omogucava skidanje neblurovanog fajla i varanje. Na background-image ta opcija ne
+     postoji u kontekst meniju (a contextmenu je i eksplicitno blokiran na .pf-image-holder).
+     Slika je uvek zamucena dok igra traje - jedini nacin da blur opadne je pogresan pokusaj
+     (reduceBlur). Nema klika/drag/lupe koja bi je odblurovala - to bi ponistilo smisao igre. */
+  transition: filter .5s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pf-guess-holder {
+  margin-top: 24px;
+}
+
+.pf-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pf-option-btn {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid #22374A;
+  background: #0E1F2C;
+  color: #EDFEEC;
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  transition: .2s ease;
+
+  span { color: #7C93A6; font-weight: 400; }
+
+  &:not(:disabled):hover { cursor: pointer; border-color: #18BF7C; background: rgba(24, 191, 124, .1); }
+  &:disabled { opacity: .45; }
+
+  &.is-checking { opacity: .7; }
+
+  &.is-wrong {
+    border-color: #F57C36;
+    background: rgba(245, 124, 54, .12);
+    color: #F57C36;
+    opacity: 1;
+  }
+
+  &.is-correct {
+    border-color: #18BF7C;
+    background: rgba(24, 191, 124, .15);
+    color: #18BF7C;
+    opacity: 1;
+  }
+}
+
+.pf-hints-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(34, 55, 74, .5);
+    color: #EDFEEC;
+    font-family: 'Red Hat Display', sans-serif;
+    font-size: 15px;
+  }
+}
+
+.pf-feedback {
+  margin-top: 16px;
+  min-height: 24px;
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+
+  &.is-correct { color: #18BF7C; }
+  &.is-wrong { color: #F57C36; }
+}
+
+@media (max-width: 960px) {
+  .pf-home-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .pf-heading { font-size: 30px; }
+  .pf-options-grid { grid-template-columns: 1fr; }
+}

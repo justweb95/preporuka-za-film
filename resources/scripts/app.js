@@ -78,6 +78,10 @@ domReady(async () => {
     '/filmski-kviz': async () => {
       await import('./pages/movie-quiz.js');
     },
+
+    '/pogodi-film': async () => {
+      await import('./pages/pogodi-film.js');
+    },
   };
 
   // Load scripts based on the current path
