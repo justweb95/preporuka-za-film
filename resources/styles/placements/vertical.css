@@ -3,12 +3,15 @@
   background-position: center bottom;
   background-size: cover;
   background-repeat: no-repeat;
-  min-width: 150px;
+  /* Fiksno 300px — NE sme da se skuplja. Sa flex: 1 1 10% se u prezasicenom
+     flex redu skupljala na ~167px, a AdSense je i dalje servirao 300x600, pa je
+     iframe izlazio iz kartice i preklapao sadrzaj. Slot sada tacno odgovara formatu. */
+  width: 300px;
+  min-width: 300px;
   max-width: 300px;
   height: 600px;
-  /* margin: 0 0 0 2.5%; */
   padding: 32px 14px;
-  flex: 1 1 10%;
+  flex: 0 0 300px;
 }
 .horizontal-980-250 {
   margin: 0px auto;

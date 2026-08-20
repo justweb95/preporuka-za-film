@@ -103,7 +103,10 @@
       top: 120px;
     }
     .single-blog-main-content-holder {
-      flex: 1 0 50%;
+      /* shrink 1 (bilo 0) + min-width 0: sa fiksnim 300px banerima red bi se
+         inace prelio na uskim desktop sirinama. */
+      flex: 1 1 50%;
+      min-width: 0;
       margin: 0px auto;
       max-width: 800px;
       .single_blog_content_header {

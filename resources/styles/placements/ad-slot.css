@@ -37,6 +37,24 @@
 }
 
 /*
+ * Sigurnosna mreza na SAM iframe.
+ *
+ * AdSense na iframe upisuje inline `max-width: none; max-height: none`, pa
+ * ogranicavanje samo <ins>-a nije dovoljno — iframe zna da iskoci iz njega.
+ * Ovo je namerno poslednja linija odbrane, ne glavno resenje: iframe se ovim
+ * SECE, ne skalira (kreativa je iscrtana na svojoj sirini unutra). Ako se ovo
+ * ikad aktivira, znaci da je slot uzi od formata koji je Google izabrao i
+ * pravi popravka je sirina slota, ne ovo.
+ */
+.ad-slot .adsbygoogle iframe {
+  max-width: 100% !important;
+}
+
+.ad-slot:not([data-ad-format='card']):not([data-ad-format='infeed']) .adsbygoogle iframe {
+  max-height: 100% !important;
+}
+
+/*
  * Kartica u gridu kategorija: obrnuto od ostalih placement-a.
  * <ins> stoji u normalnom toku i centriran je, a fallback ga preklapa
  * dok AdSense ne javi da je popunio. Tako reklama zadrzi svoju pravu
