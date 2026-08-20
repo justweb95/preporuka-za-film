@@ -1,0 +1,376 @@
+# Preporuka Za Film — Podsetnik o projektu
+
+> Ovaj fajl je "onboarding" dokument koji sam napisao nakon upoznavanja sa celim kodom teme,
+> da se proces upoznavanja ne bi ponavljao iz sesije u sesiju. Ažuriraj ga kad god se arhitektura
+> promeni (novi CPT, nova AJAX konvencija, nova igra, promena stacka...).
+>
+> Datum poslednjeg upoznavanja: **2026-08-12**. Grana u radu: `staging`.
+
+## 1. Šta je ovo
+
+`preporukazafilm.com` — WordPress sajt na srpskom za preporuke filmova. Korisnik odgovara na
+pitanja (anketa) ili igra mini-igre, a sajt mu na osnovu TMDB (The Movie Database) API-ja i
+AI servisa (Perplexity, ranije/dodatno OpenAI) predlaže filmove. Ima i korisničke profile,
+omiljene/odgledane filmove, notifikacije, blog i kategorije filmova.
+
+Repo koji vidiš JE **WordPress tema** (`wp-content/themes/preporuka-za-film`), ne ceo WP install.
+Root sajta je `/var/www/html/preporuka-za-film/`.
+
+## 2. Tech stack
+
+- **WordPress** tema bazirana na **Roots Sage 6** (vidi `README.md`, `composer.json`).
+- **Acorn** (Roots) — daje Laravel kontejner/servise unutar WP-a (`\Roots\bootloader()`).
+- **Laravel Blade** za templating — `resources/views/**/*.blade.php`.
+- **Bud.js** (`bud.config.js`) — webpack-bazirani bundler/dev-server (roots/bud). Public path:
+  `/wp-content/themes/preporuka-za-film/public/`. Dev server: `localhost:4000`, proxy: `localhost/preporuka-za-film`.
+- **Tailwind CSS** je instaliran (`@roots/bud-tailwindcss`) ali se **u praksi skoro i ne koristi** —
+  `resources/styles/app.css` ima `@tailwind` direktive zakomentarisane. Stilovi su pisani ručno,
+  plain/nested CSS (postcss-nesting), ne Tailwind utility klase. Ne pretpostavljaj Tailwind klase u markupu.
+- **Plain vanilla JavaScript** (ES moduli, `import`/`export`), BEZ frontend frameworka
+  (nema React/Vue u `resources/scripts`, iako `react` postoji u `node_modules` kao tranzitivna zavisnost bud/ink alata).
+- Composer paketi: `roots/acorn`, plus u `vendor/`: Illuminate komponente, Carbon, Guzzle,
+  PHPMailer (preko `phpmailer_init` hook-a) itd.
+- NPM zavisnosti od interesa: `canvas-confetti`, `openai`, `swiffy-slider` (carousel/slider), `toastify-js` (toast notifikacije).
+
+## 3. Arhitektura — dva sloja PHP koda
+
+**Bitno: postoje DVA paralelna PHP sloja, ne budi iznenađen mešavinom stilova.**
+
+1. **"Sage" sloj** (namespaced, PSR-4 `App\` → `app/`) — standardni Sage kod:
+   - `app/setup.php`, `app/filters.php` — theme setup, meniji, sidebar-i (klasičan Sage kod, malo dirano).
+   - `app/Providers/ThemeServiceProvider.php` — prazan boilerplate, samo zove `parent::`.
+   - `app/View/Composers/*.php` — Blade view composeri (`App`, `Post`, `Comments`) — standard Sage,
+     mapiraju se na view-ove preko `protected static $views`.
+   - `app/Controllers/*.php` — **custom** klase (nisu Sage-generated), `namespace App\Controllers`:
+     - `NotificationManager` — CRUD nad custom tabelom `wp_user_notifications`.
+     - `ProfileManager` — čitanje/pisanje user meta profila.
+     - `RecentRecommendationsController` — statički helperi za dohvat "moje preporuke / omiljeni / odgledano" (čita user meta pa `get_posts` po `movie` CPT).
+
+2. **"Legacy/custom" sloj** — ogromni **ne-namespaced** PHP fajlovi u **root-u teme** (ne u `app/`),
+   ručno uključeni iz `functions.php` preko `require_once get_template_directory() . '/xxx.php'`:
+   - `movie_controler.php` (~1540 linija) — najveći fajl. Registruje `movie` CPT, AJAX handlere za čuvanje
+     filma sa TMDB-a, TMDB fetch helpere (poster/cast/crew/person), Google Translate helper za biografije
+     glumaca (cirilica→latinica, detekcija jezika, prevod na srpski), `pz_person` (glumci) cache logiku.
+   - `auth-controller.php` (~455 linija) — custom login/register/reset password preko AJAX-a (ne standardni
+     WP login forma), Google OAuth token login, "manual activation" flag za korisnike (admin ručno aktivira nalog).
+   - `profile-controller.php` (~1300 linija) — SVE AJAX rute za "Moj profil": favorit/odgledano filmovi,
+     napredna preporuka (AI upitnik), promena passworda/emaila/avatara, notifikacije, brisanje naloga, tab-ovi
+     (favorites/recent/already-watched) koji se AJAX-om re-renderuju server-side (`load_*_tab` handleri vraćaju HTML).
+   - `games-controller.php` (~188 linija) — kreira custom tabelu `wp_pzfilm_game_scores` (leaderboard) preko `dbDelta`,
+     AJAX za čuvanje/dohvat rezultata igara (Više-manje, Kviz, Toćak sreće, Ili-Ili).
+   - Sve funkcije u ovom sloju su **globalne funkcije bez namespace-a**, imenovanje: snake_case, često
+     sa prefiksom `pzfilm_` za novije funkcije (npr. `pzfilm_call_perplexity`).
+
+   `functions.php` je glavni ulaz: učitava Composer autoload, boot-uje Acorn, uključuje `app/setup.php` +
+   `app/filters.php`, `.env` (Dotenv), pa ručno `require_once` sva 4 legacy fajla, pa dodaje još gomilu
+   ad-hoc hookova direktno u sebi (star rating na komentarima, CORS za AJAX, SEO/meta helperi, Perplexity AI
+   AJAX proxy, notifikacije za novi blog post, auto alt-text za slike).
+
+**Konvencija koju treba pratiti:** novi feature koji se tiče filmova/glumaca ide u `movie_controler.php`,
+auth ide u `auth-controller.php`, profil/AJAX vezan za korisnika ide u `profile-controller.php`, igre u
+`games-controller.php`. "Pravi" OOP kod (namespaced) ide u `app/Controllers/`. `functions.php` je za sitne,
+globalne WP hookove koji ne pripadaju nigde drugde.
+
+## 4. AJAX konvencija (VAŽNO za svaki novi endpoint)
+
+Skoro sve je urađeno preko `admin-ajax.php`, ne REST API-ja:
+
+```php
+add_action('wp_ajax_ime_akcije', 'handler_funkcija');
+add_action('wp_ajax_nopriv_ime_akcije', 'handler_funkcija'); // ako i gosti smeju
+function handler_funkcija() {
+    // nonce provera (nije 100% konzistentna kroz ceo kod, ali novi kod je noniziran)
+    if (!isset($_POST['nonce']) || !wp_verify_nonce(...)) wp_send_json_error('Invalid request', 403);
+    // sanitizacija inputa (sanitize_text_field, intval, wp_unslash...)
+    // ... logika ...
+    wp_send_json_success($data); // ili wp_send_json_error($msg, $code)
+}
+```
+
+Frontend (JS) zove `fetch(pzfilm_globals.ajaxurl, { method: 'POST', body: new URLSearchParams({action: '...', ...}) })`
+ili stariji `movieAjax.ajax_url` / `ajax_object.ajaxurl` (localize-ovani po različitim skriptama — nema
+jedinstvenog imena globalne JS promenljive, pazi koja se koristi gde):
+- `pzfilm_globals` (nonce: `pzfilm_global_nonce`) — enqueue-uje se globalno za sve stranice (`functions.php:322`).
+- `movieAjax` (nonce: `movie_nonce`) — samo uz `home-js` (`movie_controler.php:60`).
+- `ajax_object` (nonce: `google_token_login_nonce`) — samo uz `profile-main` skriptu.
+
+Kod pisanja novog AJAX handlera: koristi `pzfilm_globals.ajaxurl` + `pzfilm_global_nonce` osim ako se
+nadovezuješ na postojeći specifičniji sistem.
+
+## 5. Custom Post Types & taksonomije
+
+- `movie` (registrovan u `movie_controler.php:53`) — glavni CPT za filmove. `supports`: title, editor,
+  author, thumbnail, excerpt, custom-fields, comments. Ima sopstvene kategorije (standardni WP `category`
+  taxonomy se deli sa `post`-ovima — vidi `modify_category_and_blog_archive()` u `functions.php` koja
+  meša `movie` i `post` u iste kategorije/arhive).
+- `pz_person` (registrovan u `functions.php:74`, labela "Glumci/Glumac") — glumci/reditelji/pisci,
+  slug `/glumac/`. Podaci se keširaju u post meta `tmdb_person_cache` (kompleksan array: details + filmografija),
+  popunjava se lenjo preko `pzfilm_maybe_populate_person_cache()` na `template_redirect`.
+- Standardni WP `post` (blog) i `page` se i dalje koriste (blog, "template-*.blade.php" stranice).
+
+Bitni post meta ključevi na `movie` CPT: `movie_id` (TMDB ID), `poster_path`, `backdrop_path`,
+`release_date`, `vote_average`, `vote_count`, `genres`, `imdb_rating`, `movie_rating`, `our_recommendations`
+("true"/"false" string, ne bool!).
+
+## 6. Custom DB tabele (van standardnog WP schema-e)
+
+- `wp_user_notifications` — koristi je `App\Controllers\NotificationManager`. Kolone: id, user_id
+  (NULL = broadcast svima), type, link, title, message, icon, is_seen, created_at, expires_at.
+- `wp_pzfilm_game_scores` — kreirana/migrirana u `games-controller.php` preko `dbDelta`, verzionisana
+  preko `option` `pzfilm_game_scores_table_version` (trenutno `1.1.0`). Kolone: id, game_key, player_name,
+  movie_title, score, created_at.
+
+## 7. Korisnički profil / meta
+
+Korisnički podaci se drže kao **WP user meta**, ne posebna tabela. Ključevi (vidi `ProfileManager.php`,
+`RecentRecommendationsController.php`, `profile-controller.php`):
+`profile_image`, `tier`, `favorite_movies` (JSON niz WP post ID-jeva), `already_watched` (JSON niz),
+`recommendations_history` (JSON niz TMDB/movie_id vrednosti — **pažnja, koristi drugačiji ID prostor od
+favorite/already_watched koji čuvaju WP post ID!**), `notifications_enabled`, `notifications_list`,
+`advanced_search_counter`.
+
+Stranica "Moj profil" (`template-my-profile.blade.php` → `moj-profil` WP page slug) se renderuje BEZ
+headera/footera (vidi `layouts/app.blade.php:420,431` — eksplicitno isključeni preko `is_page('moj-profil')`).
+Tab-ovi unutar profila (favorites/recent/already-watched) se učitavaju kroz AJAX koji vraća gotov HTML
+(server-side render, ne JSON+client template) — `load_favorites_tab`, `load_recent_recommendations_tab`,
+`load_already_watched_tab` u `profile-controller.php`.
+
+## 8. Auth sistem
+
+Custom, ne standardni WP login flow (mada `wp-login.php` link i dalje postoji u headeru kao fallback):
+- Registracija/login/reset password idu kroz AJAX (`custom_register_user`, `custom_login_handler`,
+  `custom_lost_password`, `custom_reset_password` u `auth-controller.php`).
+- Google OAuth: `google_token_login` AJAX akcija, koristi `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` iz `.env`.
+- "Manual activation" — admin polje na user profilu (`show_user_profile`/`edit_user_profile` hook) koje
+  blokira login dok admin ručno ne aktivira nalog (`wp_authenticate_user` filter na `auth-controller.php:69`).
+
+## 9. Frontend JS arhitektura
+
+`resources/scripts/app.js` je jedini entry point (Bud/webpack). Radi **ručni client-side "routing" preko
+`window.location.pathname`** — nema pravog SPA routera:
+
+```js
+const routes = { '/anketa': () => import('./pages/anketa.js'), '/moj-profil': () => {...}, ... };
+for (const [path, loader] of Object.entries(routes)) {
+  if (window.location.pathname.includes(path)) await loader();
+}
+```
+
+Znači: **stranice se raspoznaju po URL slug-u u putanji**, ne po telu/klasi. Kad dodaješ novu stranicu sa
+sopstvenim JS-om, dodaj granu u `routes` objekat u `app.js` (ili poseban `if` posle, kao za home page koja
+nema `/home` u putanji nego se detektuje preko `document.querySelector('.home-hero')`).
+
+Path alias-i (`jsconfig.json`, koriste se i u JS importima i u Blade preko `@asset(...)`, `@script`, itd.):
+`@scripts/*` → `resources/scripts/*`, `@styles/*` → `resources/styles/*`, `@images/*`, `@fonts/*`.
+
+Organizacija foldera unutar `resources/scripts/`:
+- `pages/` — po jedan fajl po "stranici/feature-u" (home, anketa=upitnik, single-movie, single-person,
+  category-page, single-blog, hot-or-not, wheel-of-fortune, higher-lower, movie-quiz).
+- `partials/` — deljene komponente kroz više stranica (header/burger meni, search, single-movie-card
+  (like/watched dugmići), tmdbControler.js, openAiControler.js/Perplexity poziv iz browsera preko AJAX proxy-ja).
+- `profile/` — sve za `/moj-profil` (navigacija, notifikacije, user-settings, advance-recommendation).
+- `helpers/` — generički helperi (toast, session-storage, scroll-to-top, leaderboard, decrease-advance-counter).
+- `filters/` — `button.filter.js` (filter/sort dugmići u profilu, `window.initMovieFilterSort`).
+- `data/` — statički JS podaci (`higher-lower-movies.js`, `movie-quiz.js`) — pitanja/setovi za igre.
+
+Stil: plain ES moduli, `export function ...` + na kraju često `window.imeFunkcije = imeFunkcije` da bi
+inline `onclick="..."` u Blade markupu mogao da ih pozove (mešavina modernog i "starinskog" pristupa —
+očekuj oba u istom fajlu). AJAX pozivi su `fetch()` + `URLSearchParams`, ne `jQuery.ajax` (jQuery se ne koristi).
+
+## 10. CSS arhitektura
+
+`resources/styles/app.css` je samo lista `@import url(...)` (NE Tailwind `@import`, klasičan CSS import,
+redosled je bitan zbog specifičnosti/override-a). Podfolderi:
+- `global/` — varijable (`variables.css`), fontovi, animacije, helper klase (`class.css`).
+- `layouts/` — header, footer, notification, question-progress, single-movie-card, game rezultati/popup —
+  komponente koje se pojavljuju na više stranica.
+- `pages/` — po jedan CSS fajl po stranici (isto mapiranje kao `scripts/pages/`).
+- `profile/`, `placements/` (reklamni baneri/plasmani, npr. `horizontal-980-250`, `vertical-600-300`).
+
+Sintaksa: **nested CSS** (native CSS nesting, kompajlira se preko `postcss-nesting`/Bud presetEnv), BEM-ish
+ali ne strogo (`.sm-hero-section .sm-hero-holder .sm-navigation`), inline `!important` na pojedinim mestima,
+boje su često hardkodovane hex (`#EDFEEC`, `#18BF7C`, `#22374A` su brand boje koje se vraćaju kroz ceo sajt) —
+delimično i CSS custom properties u `global/variables.css`. Font: "Red Hat Display" (telo) + "Unbounded"
+(vidi `resources/fonts/`).
+
+## 11. SEO / meta tagovi
+
+Sav SEO (title, meta description, Open Graph, Twitter Card, canonical, JSON-LD schema.org) se generiše
+ručno u PHP-u direktno u `resources/views/layouts/app.blade.php` (linije ~16–410), grananjem po tipu
+stranice (`is_front_page`, `is_category`, `is_singular('movie')`, `is_singular('pz_person')`,
+`is_singular('post')`, `is_search`). Nema Yoast/RankMath — sve je custom. Kategorije filmova imaju
+hardkodovan SEO title/description rečnik (`$category_seo` niz, slug → title/description) — ako se doda
+nova kategorija filma, po želji dodati i ovde radi boljeg SEO-a.
+
+## 12. Integracije / eksterni servisi (`.env` ključevi — vrednosti NISU u ovom fajlu)
+
+- `PUBLIC_TMDB_API_KEY` — The Movie Database API (filmovi, glumci, postere).
+- `PUBLIC_PERPLEXITY_API_KEY` (ili `PERPLEXITY_API_KEY`) — AI preporuke filmova (model `sonar`),
+  proxy-ovano kroz `pzfilm_call_perplexity()` u `functions.php` (WIP, vidi sekciju 13).
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — Google OAuth login.
+- `PHP_MAILER_USERNAME` / `PHP_MAILER_PASSWORD` — SMTP preko `mail.preporukazafilm.com:465`, koristi se
+  za sve WP mejlove (`phpmailer_init` hook, `functions.php`).
+- `GIT_TOKEN`, `PUBLIC_PRODUCTION` — postoje u `.env`, svrha nije istražena u detalje.
+- `openai` npm paket je instaliran i `resources/scripts/partials/openAiControler.js` postoji, ali AI
+  preporuke trenutno idu preko **Perplexity**, ne OpenAI-ja direktno (proveri git diff pre nego što
+  pretpostaviš da je OpenAI još uvek u upotrebi — fajl je trenutno u izmeni, vidi sekciju 13).
+
+## 13. Trenutno stanje branch-a (staging) — WIP u trenutku pisanja ovog dokumenta
+
+Necommitovane izmene (`git status` na dan 2026-08-12):
+- `functions.php` — pooštren CORS handling (whitelist origin umesto echo-ovanja liste, `Vary: Origin`
+  header, tačnija provera da je OPTIONS preflight baš AJAX poziv) + **dodat potpuno nov AJAX endpoint
+  `pzfilm_call_perplexity`** koji je proxy ka Perplexity API-ju za AI preporuke (obična i "napredna" varijanta
+  sa JSON schema odgovorom).
+- `movie_controler.php` — manje izmene (16 linija uklonjeno, proveri diff pre novog rada na ovom fajlu).
+- `resources/scripts/partials/openAiControler.js` — značajno refaktorisan/skraćen (131 linija izmenjeno) —
+  verovatno prelazak sa direktnog OpenAI poziva na `pzfilm_call_perplexity` proxy. **Proveri ovaj fajl pre
+  nego što diraš AI-preporuka flow, jer je u aktivnom prepravljanju.**
+- `yarn.lock` — sitna izmena zavisnosti.
+
+Ovo znači: aktivan rad je na **zameni/dopuni AI provajdera preporuka sa OpenAI na Perplexity** (ili dodavanju
+Perplexity kao alternative). Kad se vrati na ovu temu, prvo pogledati `git log` i `git diff` da se vidi da li
+je ovo već commit-ovano.
+
+## 14. Šta NIJE istraženo do detalja (ako zatreba, produbiti)
+
+- `movie_controler.php` linije ~150–1540 su samo skenirane po imenima funkcija (grep), ne pročitane liniju
+  po liniju — sadrži TMDB fetch/translate/cache logiku za glumce (velika i kompleksna, ~500+ linija).
+  Pre nego što se nešto menja u TMDB/prevod pipeline-u za glumce, pročitati taj deo detaljno.
+  Ključne funkcije: `pzfilm_fetch_tmdb_movie_credits_en`, `pzfilm_fetch_tmdb_person_details_en`,
+  `pzfilm_google_translate_request`, `pzfilm_translate_biography_to_serbian`, `pzfilm_build_person_cache`,
+  `pzfilm_maybe_populate_person_cache` (pokreće se na `template_redirect`).
+- Sve `resources/views/pages/**` (igre, ankete/upitnik, blog) — struktura fajlova je mapirana (vidi listing
+  ispod), ali sadržaj svakog blade fajla nije pojedinačno čitan.
+- `app/Template/single-card-template.php` — nije pročitan.
+- Tačna svrha `GIT_TOKEN` i `PUBLIC_PRODUCTION` env varijabli.
+- Da li se WordPress core/plugins nalaze van ovog repo-a (verovatno da — ovo je samo tema) — nisu istraženi.
+
+## 15. Kompletan spisak stranica/feature-a (za brzu orijentaciju)
+
+Sekcije sajta (svaka ima Blade template `template-*.blade.php` + odgovarajući `pages/*` JS+CSS parove):
+- **Home** (`template-home.blade.php`) — hero, "zašto mi", kategorije, "sistem" sekcija.
+- **Anketa / brza preporuka** (`/anketa`, `template-questionnaire-holder.blade.php`) — 6 pitanja pa rezultat,
+  koristi `session-storage.js`, `question-progress.js`, AI poziv za finalnu preporuku.
+- **Moj profil** (`/moj-profil`) — tabovi: favoriti, odgledano, skorašnje preporuke, napredna pretraga
+  (duži AI upitnik sa ~15 pod-pitanja u `pages/my-profile/advance-questions/`), podešavanja naloga.
+- **Igre** (svaka ima home/game/popup/rezultat Blade + JS + CSS):
+  - *Ili-Ili* (`/ili`, "hot-or-not") — poređenje dva filma.
+  - *Točak sreće* (`/tocak-srece`, "wheel-of-fortune") — spin igra sa custom listom filmova.
+  - *Više ili manje* (`/vise-manje`, "higher-lower") — pogađanje rejtinga.
+  - *Filmski kviz* (`/filmski-kviz`, "movie-quiz") — kviz sa skorom, leaderboard preko `wp_pzfilm_game_scores`.
+- **Single movie** (`/single-movie/...`) — detalji filma, komentari sa star rating sistemom (custom, vidi
+  `functions.php` sekcija "Star Reviews"), like/watched dugmići.
+- **Single person / glumac** (`/glumac/...`) — TMDB biografija (prevedena), filmografija (lenjo popunjena AJAX-om).
+- **Blog** (`/blog`, kategorije "vesti"/"recenzije"/"top-liste") — standardni WP `post`-ovi, mešani sa `movie`
+  CPT u kategorijama (vidi `modify_category_and_blog_archive` u `functions.php`).
+- **Kategorije filmova** (`/category/{slug}`) — 20-ak žanrova, svaki sa hardkodovanim SEO tekstom.
+- **Statične**: O nama, Kontakt, Comming soon, 404, Search, Privacy policy, Login.
+
+## 16. Konvencije koje treba poštovati kad se dodaje novi kod
+
+- Jezik sajta i sadržaja (stringovi ka korisniku, nazivi kategorija, poruke) je **srpski** (ćirilica se
+  eksplicitno konvertuje/izbegava — vidi `pzfilm_cyrillic_to_latin`), koristi latinicu bez dijakritika
+  gde je moguće ili sa dijakriticima kao u postojećem kodu (č/ć/ž/š/đ se koriste u markupu).
+  Uskladi se sa postojećim frazama.
+- Novi AJAX handler → prati šablon iz sekcije 4, koristi `pzfilm_` prefiks za nove globalne funkcije.
+- Novi post meta / user meta ključevi → proveri sekcije 5 i 7 da ne dupliraš postojeći koncept pod
+  drugim imenom.
+- Novi JS za novu stranicu → dodaj u `routes` u `app.js`, fajl u `resources/scripts/pages/`, prati
+  postojeći stil (plain fetch, `window.xyz = xyz` export za inline handlere ako treba).
+- Novi CSS → poseban fajl u odgovarajućem podfolderu `resources/styles/`, pa dodaj `@import` u `app.css`
+  na odgovarajuće mesto (redosled utiče na cascade).
+- Ne pretpostavljaj Tailwind utility klase — ovaj projekat ih efektivno ne koristi.
+- Sekcija "Trenutno stanje" (13) i "Nije istraženo" (14) ažuriraj kad god se stanje promeni.
+
+---
+
+## Sledeći koraci (dogovoreno sa korisnikom, 2026-08-12)
+
+1. **Research** — urađeno, vidi [`docs/research-single-movie-updates.md`](./research-single-movie-updates.md).
+2. **"Tri update-a" su prerasla u 6 implementiranih feature-a**, svi gotovi i testirani uživo istog
+   dana (detaljan implementation log u research fajlu): SEO fix za igre + 2 sitewide bug-a (dupli
+   title/canonical tag), TMDB "slični filmovi", "koji bi radije gledao" A/B glasanje, "za koga
+   je/nije" AI sekcije, i nova dnevna igra "Pogodi film". **Korisnik mora ručno da kreira WP
+   stranicu za `/pogodi-film` na produkciji/staging-u** (template "Pogodi Film Igra Template") —
+   vidi kraj research fajla za tačan spisak ručnih koraka. Ništa od ovoga nije komitovano na git.
+
+## Nove komponente dodate u ovoj rundi (2026-08-12) — ažuriraj ostatak dokumenta ako se dalje granaju
+
+- **Nove DB tabele:** `wp_pzfilm_movie_versus_votes` (A/B glasanje, pored postojeće
+  `wp_user_notifications` i `wp_pzfilm_game_scores` iz sekcije 6).
+- **Novi post meta na `movie` CPT:** `pzfilm_for_who_cache` (array: for_text/for_bullets/not_text/
+  not_bullets/generated_at), `pzfilm_for_who_rate_limited_until`, `tmdb_similar_cache` (transient,
+  ne post meta - keš ključ `pzfilm_tmdb_similar_onsite_{tmdb_id}`).
+  `tmdb_movie_description_rate_limited_until` je postojao i ranije.
+- **Nove AJAX akcije** (sve `pzfilm_global_nonce`, `wp_ajax_*` + `wp_ajax_nopriv_*`):
+  `pzfilm_similar_movies`, `pzfilm_versus_matchup`, `pzfilm_versus_vote`, `pzfilm_for_who`,
+  `pzfilm_daily_guess_start`, `pzfilm_daily_guess_verify`, `pzfilm_daily_guess_search` (sve u
+  `movie_controler.php` osim poslednje 3 koje su u `games-controller.php`).
+  `pzfilm_save_game_score`/`pzfilm_get_game_leaderboard` (postojali ranije, generički po
+  `game_key`) se sad koriste i za `game_key = 'pogodi_film_dana'`.
+- **Nova single-movie sekcija-fajlovi:** `resources/views/pages/single-movie/sm-for-who.blade.php`,
+  `sm-versus-widget.blade.php`, `sm-similar-movies.blade.php` — uključeni u
+  `resources/views/single.blade.php` (STVARNI template za `is_singular('movie')` — **ne**
+  `template-single-movie.blade.php`, koji je nepovezana/neaktivna WP Page sa istim slug-om, laka
+  zamka za buduće izmene).
+- **Nova igra:** `/pogodi-film` — `template-pogodi-film.blade.php` + `resources/views/pages/pogodi-film/*`
+  + `resources/scripts/pages/pogodi-film.js` + `resources/styles/pages/pogodi-film.css`. Prati identičan
+  3-fajl home/game/score-popup pattern kao `higher-lower`. Reciklira `game-leaderboard.js` helper
+  bez izmena.
+- `app/setup.php`: `add_theme_support('title-tag')` je UKLONJEN (bio je uzrok duplog `<title>` taga
+  sajt-wide) i dodat `remove_action('wp_head', 'rel_canonical')` (duplirao je custom canonical).
+  Ako neko ubuduce vrati title-tag support "za svaki slučaj", to će ponovo pokvariti SEO.
+
+## Runda izmena na "Pogodi film" (2026-08-13)
+
+Korisnik je tražio 5 poboljšanja igre, sve implementirano isti dan (ništa komitovano):
+
+1. **Originalna mega-meni slika** - `header.blade.php` je ranije pozajmljivao `vise_manje.webp`
+   za `/pogodi-film` link. Canva MCP nije bio povezan u ovoj sesiji (`MCP server "claude.ai Canva"
+   is not connected`), pa je napravljena ručna SVG grafika `resources/images/home/pogodi_film.svg`
+   (lupa nad zamućenim mozaik-kadrom + neon "?", isti brand stil kao ostale igre) kao original
+   zamena. **Kad Canva MCP bude povezan, razmisliti o zameni ovim AI-generisanom, fotografskijom
+   verzijom** (ostale sestrinske slike - `vise_manje.webp`/`filmski_kviz.webp` - su AI-generisane,
+   ne ručne SVG ilustracije).
+   - Napomena o SVG filterima: `feGaussianBlur`/glow filter regioni MORAJU biti
+     `filterUnits="userSpaceOnUse"` sa apsolutnim koordinatama - probni render sa pomerenim
+     `viewBox` (simulacija CSS `object-fit: cover` crop-a) je pokazao da procentualni
+     (`objectBoundingBox`) regioni izazivaju librsvg glitch (glow "curi" na pogrešnu poziciju).
+     U pravoj produkciji ovo NE utiče (browser crop-uje već rasterizovanu sliku), ali je bezbednije
+     ostaviti `userSpaceOnUse` regione ako se fajl dalje menja.
+2. **Bodovanje** - `games-controller.php`: `pzfilm_daily_guess_start_handler` sad generiše
+   sesijski token (`bin2hex(random_bytes(16))`), čuva `post_id`/`start` timestamp/`attempts` u
+   transient-u `pzfilm_pf_sess_{token}` (2h TTL). `pzfilm_daily_guess_verify_handler` računa broj
+   pokušaja i proteklo vreme **server-side** (klijent se ne veruje). Formula:
+   `score = max(5, (70 - pokusaj*10) - min(proteklih_minuta, 50))`.
+3. **6 ponuđenih odgovora** - `pzfilm_daily_guess_pick_options()` (novo u `games-controller.php`)
+   vraća tačan odgovor + 5 distraktora (prvo iz istog žanra, fallback nasumično), promešano.
+   `pzfilm_daily_guess_search_handler` (stari autocomplete endpoint) je **uklonjen** - više ne
+   postoji kucanje.
+4. **Blur interakcija - PAŽNJA, menjano više puta u istoj rundi:** korisnik je prvobitno tražio
+   drag-to-reveal ("uhvati sliku misem, povuci u stranu, blur nestane"), pa je implementirano;
+   zatim je EKSPLICITNO odbačeno ("ne sme da drag/touch/lupa ikad odblurira sliku") jer to ubija
+   svrhu igre. **Finalno ponašanje: slika se NIKAD ne odmaglјuje klikom/drag/touch/hover-om.**
+   Blur (`BLUR_START_PX = 26`, `.pf-image` u `pogodi-film.css`) opada **isključivo** kroz
+   `reduceBlur()` u `pogodi-film.js`, pozvano samo posle pogrešnog pokušaja (linearno,
+   `BLUR_START_PX / maxAttempts` po pokušaju). Nema nikakve pointer/touch logike na slici.
+   Ako neko ubuduće ponovo predloži "peek on hover/drag" za ovu igru - **proveri sa korisnikom
+   prvo**, već je odbačeno jednom.
+5. **"Pogledaj film na sajtu" CTA box** - **uklonjen u potpunosti** (poster + link), na korisnikov
+   izričit zahtev ("Taj box se gasi"). Otkrivanje naslova filma na kraju igre sad ide samo kroz
+   tekstualnu poruku u `#pf-feedback` (npr. "Tačno! Bravo! Film je bio "X". Osvojio/la si N poena.").
+   Tačan odgovor se dodatno vizuelno ističe (`.is-correct` klasa) među 6 ponuđenih dugmića.
+6. **Bug fix (nije bio deo originalnog zahteva, primećen usput):** `resources/styles/layouts/
+   game-score-popup.css` je deljen CSS fajl za sve igre (higher-lower, movie-quiz, pogodi-film)
+   sa top-10-skor popup-om, ali je selektor za boju/hover dugmadi bio hardkodovan po ID-ju
+   (`#hl-save-score`, `#movie-quiz-save-score`...) i **nije uključivao `#pf-save-score`/
+   `#pf-cancel-score`** - ta dugmad su ostajala bez pozadinske boje (beo tekst na providnoj
+   pozadini, izgledala nevidljivo/neklikabilno). Dodati ID-jevi u postojeći selektor. **Ako se doda
+   nova igra sa istim popup markupom, ne zaboraviti dodati njene ID-jeve ovde.**
+
+Izmenjeni/dodati fajlovi ove runde: `games-controller.php`, `resources/scripts/pages/pogodi-film.js`,
+`resources/views/pages/pogodi-film/pogodi-film-game.blade.php`,
+`resources/views/pages/pogodi-film/pogodi-film-home.blade.php`,
+`resources/styles/pages/pogodi-film.css`, `resources/views/partials/header.blade.php`,
+`resources/images/home/pogodi_film.svg` (nov fajl). Build (`yarn build`) prolazi čisto.
