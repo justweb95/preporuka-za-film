@@ -59,7 +59,7 @@
 
   {{-- Fixed ad banner --}}
   <div class="hl-fixed-ad" aria-label="Reklamni prostor">
-    @include('placements.horizontal-980-250')
+    @include('placements.horizontal-980-250', ['ad_slot' => 'higherlower-bottom'])
   </div>
 
 </section>

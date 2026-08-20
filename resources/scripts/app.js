@@ -9,6 +9,7 @@ domReady(async () => {
   await import('./partials/burger.js');
   await import('./partials/mega-header.js');
   await import('./partials/search.js');
+  await import('./partials/ad-fallback.js');
 
   // Define routes and their corresponding scripts
   const routes = {

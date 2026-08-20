@@ -1,7 +1,12 @@
 <section class="pf-game" id="pf_game" hidden>
+  {{-- Mobilni slot iznad igre, van .pf-game-layout (flex red). --}}
+  <div class="ad-mobile-slot container">
+    @include('placements.mobile-inline')
+  </div>
+
   <div class="pf-game-layout container">
 
-    @include('placements.vertical-600-300')
+    @include('placements.vertical-600-300', ['ad_slot' => 'pogodi-film-sidebar'])
 
     <div class="pf-game-holder">
 
@@ -28,7 +33,7 @@
 
     </div>
 
-    @include('placements.vertical-600-300')
+    @include('placements.vertical-600-300', ['ad_slot' => 'pogodi-film-sidebar'])
 
   </div>
 </section>

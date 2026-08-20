@@ -72,5 +72,5 @@
         </div>
     </div>
 
-    @include('placements/vertical-600-300')
+    @include('placements/vertical-600-300', ['ad_slot' => 'single-movie-sidebar'])
 </article>

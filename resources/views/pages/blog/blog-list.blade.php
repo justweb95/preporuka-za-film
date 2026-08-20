@@ -132,6 +132,11 @@ $max_pages = $blog_posts->max_num_pages;
             </a>
           </div>
         </article>
+
+        {{-- In-feed oglas po sredini liste (6 postova po strani) --}}
+        @if($loop->iteration === 3)
+          @include('placements.blog-infeed')
+        @endif
       @endforeach
     @else
       <article>

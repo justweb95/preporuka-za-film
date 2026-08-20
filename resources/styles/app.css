@@ -49,6 +49,9 @@
 
 /* Banners*/
 @import url('./placements/vertical.css');
+@import url('./placements/mobile-inline.css');
+@import url('./placements/ad-slot.css');
+@import url('./placements/blog-infeed.css');
 
 
 /* Tabs and Sidebar*/

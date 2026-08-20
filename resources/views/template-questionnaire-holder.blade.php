@@ -7,8 +7,14 @@
   {{-- This will be holder question --}}
   <section class="questionnaire-holder">
 
+    {{-- Mobilni slot iznad pitanja. Van .questionnaire-holder-container jer je
+         to flex red — unutra bi kao flex stavka pravio horizontalni scroll. --}}
+    <div class="ad-mobile-slot container">
+      @include('placements.mobile-inline')
+    </div>
+
     <div class="questionnaire-holder-container container">
-      @include('placements/vertical-600-300')
+      @include('placements/vertical-600-300', ['ad_slot' => 'anketa-sidebar'])
   
       <div class="questionnaire-holder-content">
         {{-- Progress Bar --}}
@@ -28,7 +34,7 @@
         @include('pages/questions/video-popup', ['video_url' => ''])
       </div>
   
-      @include('placements/vertical-600-300')
+      @include('placements/vertical-600-300', ['ad_slot' => 'anketa-sidebar'])
     </div>
     {{-- Banner --}}
     {{-- @include('pages.single-blog.single-blog-banner')     --}}

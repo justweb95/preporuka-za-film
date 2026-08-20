@@ -101,6 +101,9 @@ require_once get_template_directory() . '/profile-controller.php';
 // Game Controller
 require_once get_template_directory() . '/games-controller.php';
 
+// Google AdSense — konfiguracija reklamnih mesta
+require_once get_template_directory() . '/ads-controller.php';
+
 
 
 // Star Reviews

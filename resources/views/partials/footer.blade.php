@@ -2,7 +2,12 @@
   <div class="footer-holder container">
 
     {{-- Baner placeholder --}}
-    @include('placements/horizontal-980-250')
+    @include('placements/horizontal-980-250', ['ad_slot' => 'footer-horizontal'])
+
+    {{-- Mobilni slot (horizontalni je skriven ispod 1280px) --}}
+    <div class="ad-mobile-slot">
+      @include('placements.mobile-inline', ['ad_slot' => 'mobile-footer'])
+    </div>
 
     <section class="footer-cta">
       <h2 class="footer-title">Najbrža besplatna preporuka za film</h2>

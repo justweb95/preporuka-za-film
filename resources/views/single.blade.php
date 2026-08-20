@@ -7,6 +7,11 @@
     @include('pages.single-movie.sm-versus-widget')
     @include('pages.single-movie.sm-similar-movies')
     <section class="sm_subhero_wraper">
+        {{-- Mobilni slot (vertikalni pored komentara je skriven ispod 1280px) --}}
+        <div class="ad-mobile-slot container">
+          @include('placements.mobile-inline')
+        </div>
+
         @include('components.comment-form')
         @include('components.comment-list')
         {{-- @include('components.comment-banner') --}}

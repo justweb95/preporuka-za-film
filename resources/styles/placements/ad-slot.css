@@ -1,0 +1,54 @@
+/*
+ * Fallback za nepopunjen AdSense slot.
+ *
+ * Podrazumevano stanje je fallback ("Postanite partner"), tako da nikad
+ * nema prazne rupe — ni kad AdSense ne popuni, ni kad je JS ugasen,
+ * ni dok ad jos nije stigao. Kad AdSense javi data-ad-status="filled",
+ * ad-fallback.js postavi data-ad-state="filled" i fallback se sklanja.
+ */
+.ad-slot,
+.ad-slot .ad-slot-box {
+  position: relative;
+}
+
+/* <ins> ostaje u punoj velicini kartice da AdSense moze da izmeri sirinu */
+.ad-slot .adsbygoogle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/*
+ * Kartica u gridu kategorija: obrnuto od ostalih placement-a.
+ * <ins> stoji u normalnom toku i centriran je, a fallback ga preklapa
+ * dok AdSense ne javi da je popunio. Tako reklama zadrzi svoju pravu
+ * velicinu (npr. 200x200) unutar tvoje kartice, umesto da se rasteze.
+ */
+.ad-slot[data-ad-format='card'] .adsbygoogle,
+.ad-slot[data-ad-format='infeed'] .adsbygoogle {
+  position: static;
+  inset: auto;
+  margin: 0 auto;
+  max-width: 100%;
+}
+
+.ad-slot[data-ad-format='card'] .ad-slot-fallback,
+.ad-slot[data-ad-format='infeed'] .ad-slot-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* In-feed je fluid — visinu odredjuje Google, pa <ins> mora punu sirinu */
+.ad-slot[data-ad-format='infeed'] .adsbygoogle {
+  width: 100%;
+}
+
+.ad-slot[data-ad-state='filled'] {
+  background-image: none;
+  padding: 0;
+}
+
+.ad-slot[data-ad-state='filled'] .ad-slot-fallback {
+  display: none !important;
+}

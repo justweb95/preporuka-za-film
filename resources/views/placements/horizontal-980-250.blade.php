@@ -1,5 +1,20 @@
-<article class="add-banner-card horizontal-980-250">
-  <figure  class="banner-holder">
+@php
+  $ad_slot = $ad_slot ?? 'quiz-bottom';
+  $slot_id = function_exists('pzf_ad_slot') ? pzf_ad_slot($ad_slot) : '';
+  $ads_on  = function_exists('pzf_ad_slot_active') ? pzf_ad_slot_active($ad_slot) : false;
+@endphp
+
+<article class="add-banner-card horizontal-980-250 ad-slot" data-ad-slot="{{ $ad_slot }}" data-ad-format="horizontal">
+  @if($ads_on)
+    <ins class="adsbygoogle"
+      style="display:block"
+      data-ad-client="{{ PZF_ADSENSE_CLIENT }}"
+      data-ad-slot="{{ $slot_id }}"
+      data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+  @endif
+
+  <figure class="banner-holder ad-slot-fallback">
     <p class="banner-heading">Vaša reklama!</p>
     <p class="banner-text">Promovišite svoj proizvod ili uslugu tamo gde to zaista ima efekta. <br> 
     Javite nam se i obezbedite svoj prostor na vreme.</p>

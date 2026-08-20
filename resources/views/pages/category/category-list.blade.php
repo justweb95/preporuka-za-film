@@ -132,13 +132,7 @@
 
       {{-- Posle određenih pozicija ubaci baner --}}
       @if(in_array($banner_index, $banner_positions, true))
-        <article class="movie-banner-block">
-          <div class="ad-placeholder">
-            <img src="@asset('images/partials/preporuka-za-film-logo.svg')" alt="Logo">
-            <p class="ad-text">Oglasite se na našem portalu mesto za vašu reklamu.</p>
-          </div>
-          <a class="ad-btn" href="{{ home_url() }}/kontakt">Kontaktiraj nas</a>
-        </article>
+        @include('placements.category-vertical')
       @endif
 
     @endwhile

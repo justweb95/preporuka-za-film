@@ -16,7 +16,7 @@
 <section class="single_blog_content">
   <div class="single_blog_content_holder container">
 
-  @include('placements/vertical-600-300')
+  @include('placements/vertical-600-300', ['ad_slot' => 'blog-sidebar'])
 
   <div class="single-blog-main-content-holder">
     <article class="single_blog_content_header">
@@ -82,8 +82,14 @@
   </div>
 
   {{-- Reklame Baneri --}}
-  @include('placements/vertical-600-300')
+  @include('placements/vertical-600-300', ['ad_slot' => 'blog-sidebar'])
 
     {{-- @include('pages.single-blog.single-blog-banner')     --}}
+  </div>
+
+  {{-- Mobilni slot na dnu posta. Van .single_blog_content_holder jer je to flex red
+       bez wrap-a — unutra je baner kao flex stavka pravio horizontalni scroll. --}}
+  <div class="ad-mobile-slot container">
+    @include('placements.mobile-inline')
   </div>
 </section>

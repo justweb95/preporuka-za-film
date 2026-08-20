@@ -331,14 +331,23 @@
       text-decoration: none;
       max-width: 226px;
       min-width: 140px;
-      .ad-placeholder {
+      /* Kutija kartice — ostaje vidljiva i kad AdSense popuni slot,
+         pa reklama sedi unutar tvog dizajna umesto na goloj pozadini. */
+      .ad-slot-box {
         background-color: #172938;
-        padding: 12px;
         border-radius: 8px;
         border: 1px solid var(--Grey, #22374A);
-        box-shadow: 0 4px 10px rgba(24, 191, 124, 0.4); 
+        box-shadow: 0 4px 10px rgba(24, 191, 124, 0.4);
+        width: 100%;
+        aspect-ratio: 226 / 338;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .ad-placeholder {
+        padding: 12px;
         height: 100%;
-        max-height: 338px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -353,6 +362,7 @@
         }
       }
       .ad-btn {
+        position: relative;
         width: 100%;
         margin: 20px 0px 8px;
         min-width: 178px;
@@ -377,6 +387,50 @@
         &:hover {
           cursor: pointer;
           background: #22374A;
+        }
+
+        /* Hover objasnjenje — ide ISPOD dugmeta da ne zaklanja oglas
+           (AdSense trazi da oglas ne bude prekriven) i ne pomera grid */
+        .ad-btn-tip {
+          position: absolute;
+          top: calc(100% + 10px);
+          left: 50%;
+          width: max-content;
+          max-width: 210px;
+          padding: 8px 12px;
+          border-radius: 8px;
+          background: #0B1B27;
+          border: 1px solid #22374A;
+          box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
+          color: var(--Light, #EDFEEC);
+          font-size: 13px;
+          font-weight: 500;
+          line-height: 1.35;
+          text-align: center;
+          white-space: normal;
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          transform: translateX(-50%) translateY(-4px);
+          transition: opacity .18s ease, transform .18s ease, visibility .18s;
+          z-index: 6;
+
+          &::after {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border: 6px solid transparent;
+            border-bottom-color: #22374A;
+          }
+        }
+
+        &:hover .ad-btn-tip,
+        &:focus-visible .ad-btn-tip {
+          opacity: 1;
+          visibility: visible;
+          transform: translateX(-50%) translateY(0);
         }
       }
     }
@@ -478,9 +532,6 @@
         }
       }
       .movie-banner-block {
-        .ad-placeholder {
-          height: calc(100% - 68px);
-        }
         .ad-btn {
           min-width: 80px;
           font-size: 14px;

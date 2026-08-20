@@ -1,0 +1,80 @@
+/*
+ * Mobilni inline reklamni slot.
+ * Komplement za .vertical-600-300, koji je sakriven ispod 1280px.
+ * Zato je ovaj obrnuto: skriven na desktopu, vidljiv ispod 1280px.
+ */
+.mobile-inline {
+  display: none !important;
+}
+
+@media (max-width: 1280px) {
+  .mobile-inline {
+    display: block !important;
+    width: 100%;
+    max-width: 480px;
+    min-height: 200px;
+    margin: 0 auto;
+    padding: 20px 18px;
+    border-radius: 12px;
+    background-image: url('../images/partials/horizontal-980-250.png');
+    background-position: center bottom;
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    .banner-holder {
+      .banner-heading {
+        font-size: 22px;
+        line-height: 28px;
+      }
+
+      .banner-text {
+        margin: 12px 0 18px;
+        font-size: 15px;
+        line-height: 20px;
+      }
+
+      .banner-cta {
+        width: fit-content;
+        padding: 8px 24px;
+        font-size: 15px;
+      }
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .mobile-inline {
+    padding: 16px 14px;
+
+    .banner-holder {
+      .banner-heading {
+        font-size: 19px;
+        line-height: 24px;
+      }
+
+      .banner-text {
+        font-size: 14px;
+        margin: 10px 0 14px;
+      }
+    }
+  }
+}
+
+
+/*
+ * Wrapper oko mobilnog slota.
+ *
+ * Postoji iz dva razloga:
+ * 1) Razmak je padding, ne margin — margin banera se kolabirao van roditelja
+ *    i pravio svetlu traku iznad/ispod oglasa.
+ * 2) Vadi baner iz flex redova (.single_blog_content_holder,
+ *    .questionnaire-holder-container, .pf-game-layout). Kao flex stavka je imao
+ *    min-width: auto, nije mogao da se skupi i pravio je horizontalni scroll.
+ */
+.ad-mobile-slot {
+  /* Razmak je namerno padding, ne margin — i providan je, ne solidna boja.
+     Sekcije u kojima ovaj slot stoji imaju razlicite pozadine (anketa i ekran
+     rezultata imaju pozadinsku SLIKU), pa bi fiksna boja tu naslikala traku
+     preko slike. Providno + padding legne na svaku pozadinu. */
+  padding: 28px 0;
+}

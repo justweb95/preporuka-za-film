@@ -1,7 +1,7 @@
 <section class="hot-or-not-holder hot-or-not-section" id="game_results" hidden>
   <div class="results-and-banner-holder container">
   {{-- Baner placeholder --}}
-  @include('placements/vertical-600-300')
+  @include('placements/vertical-600-300', ['ad_slot' => 'game-result-sidebar'])
 
   <article class="game-result-holder" id="game-results">  
     {{-- Results --}}
@@ -141,6 +141,12 @@
   </article>
 
   {{-- Baner placeholder --}}
-  @include('placements/vertical-600-300')
+  @include('placements/vertical-600-300', ['ad_slot' => 'game-result-sidebar'])
+  </div>
+
+  {{-- Mobilni slot ispod rezultata filma, van .results-and-banner-holder (flex red),
+       da ne lomi raspored kartice sa rezultatom. --}}
+  <div class="ad-mobile-slot container">
+    @include('placements.mobile-inline')
   </div>
 </section>
