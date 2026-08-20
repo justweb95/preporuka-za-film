@@ -48,7 +48,7 @@ function pzf_ad_slot($key) {
  */
 function pzf_ad_layout_keys() {
     return [
-        'blog-infeed' => '-5l+ca-17-fs+yr',
+        'blog-infeed' => '-4h+ca-17-fs+yr',
     ];
 }
 
