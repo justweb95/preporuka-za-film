@@ -19,6 +19,24 @@
 }
 
 /*
+ * OBAVEZNO uz apsolutni <ins>.
+ *
+ * Posle push-a AdSense UPISUJE inline width/height na <ins>. Kod apsolutno
+ * pozicioniranog elementa inline width/height nadjacava inset:0, pa ako je
+ * izabrani format veci od kartice, <ins> izadje iz nje — a posto je van toka,
+ * ne gura nista, nego preklapa sadrzaj ispod. max-* sa !important je jedino
+ * sto nadjacava inline stil i drzi oglas u granicama kartice.
+ */
+.ad-slot:not([data-ad-format='card']):not([data-ad-format='infeed']) {
+  overflow: hidden;
+}
+
+.ad-slot:not([data-ad-format='card']):not([data-ad-format='infeed']) .adsbygoogle {
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+
+/*
  * Kartica u gridu kategorija: obrnuto od ostalih placement-a.
  * <ins> stoji u normalnom toku i centriran je, a fallback ga preklapa
  * dok AdSense ne javi da je popunio. Tako reklama zadrzi svoju pravu
@@ -29,7 +47,7 @@
   position: static;
   inset: auto;
   margin: 0 auto;
-  max-width: 100%;
+  max-width: 100% !important;
 }
 
 .ad-slot[data-ad-format='card'] .ad-slot-fallback,

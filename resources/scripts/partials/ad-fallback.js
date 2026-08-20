@@ -12,11 +12,10 @@
  *
  * 2) FALLBACK — svaki .ad-slot pocinje u fallback stanju (placements/ad-slot.css).
  *    Kad AdSense javi data-ad-status="filled", slot prelazi u
- *    data-ad-state="filled" i fallback banner se sklanja. Ako do FILL_TIMEOUT
- *    nista ne stigne (blokiran AdSense, nema fill, nema slot ID), ostaje fallback.
+ *    data-ad-state="filled" i fallback banner se sklanja. Ako fill nikad ne
+ *    stigne (blokiran AdSense, nema fill, nema slot ID), ostaje fallback.
  */
 
-const FILL_TIMEOUT = 3000;
 const SLOT_SELECTOR = '.ad-slot';
 
 /**
@@ -80,6 +79,15 @@ function readState(slot) {
     return 'fallback';
   }
 
+  // Bez data-ad-status: ako je AdSense vec ubacio iframe koji ima visinu, slot
+  // JESTE popunjen. Bez ove provere bi se oslanjali samo na atribut i mogli bi
+  // drzati fallback preko zive reklame.
+  const frame = ins.querySelector('iframe');
+
+  if (frame && frame.clientHeight > 0) {
+    return 'filled';
+  }
+
   return null; // jos ceka odgovor
 }
 
@@ -103,16 +111,23 @@ function watchSlot(slot) {
 
     if (state) {
       slot.dataset.adState = state;
-      return true;
     }
 
-    return false;
+    return state === 'filled';
   };
 
   if (settle()) {
     return;
   }
 
+  // Observer se gasi TEK kad je slot popunjen — nikad po tajmeru.
+  //
+  // Ranije je posle 3s gasio sam sebe i zakivao stanje na fallback. AdSense ume
+  // da popuni slot i znatno kasnije (spora mreza, tek otvorena sekcija igre,
+  // lazy fill), a kod card/infeed formata fallback je APSOLUTNI sloj PREKO
+  // reklame — pa bi kasni fill ostao nevidljiv: oglas posluzen i naplacen kao
+  // impresija, a korisnik ga ne vidi. Fallback je ionako podrazumevano stanje
+  // preko CSS-a, pa tajmer nista nije ni dobijao.
   const observer = new MutationObserver(() => {
     if (settle()) {
       observer.disconnect();
@@ -122,26 +137,9 @@ function watchSlot(slot) {
   observer.observe(ins, {
     attributes: true,
     attributeFilter: ['data-ad-status'],
+    childList: true,
+    subtree: true,
   });
-
-  // Odbrojavanje krece tek od trenutka kad je slot stvarno pushovan,
-  // da skrivene sekcije ne bi istekle u fallback pre nego sto se otvore.
-  const startTimeout = () => {
-    if (ins.dataset.adPushed !== '1') {
-      window.setTimeout(startTimeout, 500);
-      return;
-    }
-
-    window.setTimeout(() => {
-      observer.disconnect();
-
-      if (!slot.dataset.adState) {
-        slot.dataset.adState = 'fallback';
-      }
-    }, FILL_TIMEOUT);
-  };
-
-  startTimeout();
 }
 
 /**

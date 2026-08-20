@@ -11,7 +11,7 @@
       data-ad-client="{{ PZF_ADSENSE_CLIENT }}"
       data-ad-slot="{{ $slot_id }}"
       data-ad-format="auto"
-      data-full-width-responsive="true"></ins>
+      data-full-width-responsive="false"></ins>
   @endif
 
   <figure class="banner-holder ad-slot-fallback">
