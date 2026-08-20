@@ -17,6 +17,7 @@
  */
 
 const SLOT_SELECTOR = '.ad-slot';
+const IFRAME_GRACE = 6000;
 
 /**
  * Pushuj <ins> cim ima nenultu sirinu. Vraca true ako je push obavljen.
@@ -79,16 +80,29 @@ function readState(slot) {
     return 'fallback';
   }
 
-  // Bez data-ad-status: ako je AdSense vec ubacio iframe koji ima visinu, slot
-  // JESTE popunjen. Bez ove provere bi se oslanjali samo na atribut i mogli bi
-  // drzati fallback preko zive reklame.
-  const frame = ins.querySelector('iframe');
+  return null; // jos ceka odgovor — data-ad-status je jedini merodavan izvor
+}
 
-  if (frame && frame.clientHeight > 0) {
-    return 'filled';
+/*
+ * Krajnja nuzda: AdSense nije postavio data-ad-status ni posle IFRAME_GRACE ms,
+ * a u slotu stoji iframe sa ozbiljnom visinom. Tek tada ga smatramo popunjenim.
+ *
+ * Ovo NAMERNO nije deo readState(): AdSense ubaci iframe PRE nego sto odluci
+ * ima li oglasa, pa je ranija verzija koja je odmah gledala iframe proglasavala
+ * slot popunjenim, sakrivala fallback i gasila observer — a kad bi Google posle
+ * javio "unfilled", niko vise nije slusao. Ostajala je prazna kutija bez oglasa
+ * i bez fallback-a.
+ */
+function looksFilledLate(slot) {
+  const ins = slot.querySelector('ins.adsbygoogle');
+
+  if (!ins || ins.getAttribute('data-ad-status')) {
+    return false;
   }
 
-  return null; // jos ceka odgovor
+  const frame = ins.querySelector('iframe');
+
+  return Boolean(frame && frame.clientHeight > 50);
 }
 
 function watchSlot(slot) {
@@ -140,6 +154,14 @@ function watchSlot(slot) {
     childList: true,
     subtree: true,
   });
+
+  // Observer i dalje radi posle ovoga — ako Google kasnije javi pravo stanje,
+  // ono nadjacava ovu procenu.
+  window.setTimeout(() => {
+    if (!slot.dataset.adState && looksFilledLate(slot)) {
+      slot.dataset.adState = 'filled';
+    }
+  }, IFRAME_GRACE);
 }
 
 /**

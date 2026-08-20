@@ -125,6 +125,23 @@
   padding: 0;
 }
 
-.ad-slot[data-ad-state='filled'] .ad-slot-fallback {
+/*
+ * Sklanjanje fallback-a kad je slot popunjen — namerno na dva nacina.
+ *
+ * card / infeed: <ins> je u normalnom toku i sam daje visinu kutiji, pa
+ * fallback (apsolutni sloj preko njega) sme potpuno da ispadne.
+ */
+.ad-slot[data-ad-format='card'][data-ad-state='filled'] .ad-slot-fallback,
+.ad-slot[data-ad-format='infeed'][data-ad-state='filled'] .ad-slot-fallback {
   display: none !important;
+}
+
+/*
+ * Ostali formati: <ins> je apsolutan i NE doprinosi visini — visinu kutije
+ * drzi bas fallback. U igrama je .horizontal-980-250 na height:auto, pa bi
+ * display:none srusio kutiju na 0 i oglas bi nestao zajedno sa njom.
+ * visibility:hidden ga sklanja s oka, a mesto ostaje zauzeto.
+ */
+.ad-slot:not([data-ad-format='card']):not([data-ad-format='infeed'])[data-ad-state='filled'] .ad-slot-fallback {
+  visibility: hidden;
 }

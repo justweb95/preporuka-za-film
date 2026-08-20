@@ -568,3 +568,12 @@
     }
   }
 }
+
+/* Isti uzak desktop pojas kao na ekranu rezultata igara: dva banera po 300px
+   plus gap-ovi pojedu red, pa sadrzaj rezultata ostane bez prostora.
+   Ispod 1281px su baneri skriveni, iznad ~1350px raspored vec dise. */
+@media (min-width: 1281px) and (max-width: 1350px) {
+  .result-data-holder {
+    gap: 12px;
+  }
+}
