@@ -463,3 +463,12 @@
     }
   }
 }
+
+/* Uzak desktop pojas: dva banera po 300px + gap-ovi pojedu red, pa sadrzaj
+   rezultata padne na ~576px. Manji gap mu vraca prostor. Ispod 1281px su
+   baneri ionako skriveni, iznad ~1350px raspored vec dise. */
+@media (min-width: 1281px) and (max-width: 1350px) {
+  .hot-or-not-holder .game-result-data-holder {
+    gap: 12px;
+  }
+}

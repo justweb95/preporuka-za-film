@@ -75,6 +75,19 @@
   z-index: 2;
 }
 
+/*
+ * <ins> MORA imati eksplicitnu sirinu u oba ova formata.
+ *
+ * Roditelj (.ad-slot-box) je flex kontejner, pa je <ins> flex stavka: bez
+ * zadate sirine se skuplja na sadrzaj, a prazan <ins> ima sadrzaj sirine 0.
+ * AdSense tada procita availableWidth=0 i NIKAD ne popuni slot — kartice u
+ * gridu kategorija se zbog toga nisu punile nijednom.
+ */
+.ad-slot[data-ad-format='card'] .adsbygoogle {
+  width: 100%;
+  align-self: stretch;
+}
+
 /* In-feed je fluid — visinu odredjuje Google, pa <ins> mora punu sirinu */
 .ad-slot[data-ad-format='infeed'] .adsbygoogle {
   width: 100%;

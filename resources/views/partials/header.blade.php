@@ -17,13 +17,13 @@
 
 
 <header class="header-main">
-  {{-- Temporary notification --}}
+  {{-- Temporary notification — zakomentarisano, vratiti kad bude nove objave.
   <div class="site-notice">    
     <p>Sajt je dobio prvi veći update. Ako primetite nepravilnosti u radu, javite nam putem
     <a href="mailto:infor@preporukazafilm.com">mejla</a> ili na
     <a href="https://www.instagram.com/preporukazafilm/" target="_blank" rel="noopener">Instagramu</a>.</p>
   </div>
-  {{-- Temporary notification --}}
+  --}}
 
   <div class="header-holder container">
     <a class="header-logo-holder" href="{{ url('/') }}">
