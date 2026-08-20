@@ -142,7 +142,7 @@ function renderOptions(options) {
 
   optionsGrid.innerHTML = options.map((movie) => `
     <button type="button" class="pf-option-btn" data-post-id="${movie.post_id}">
-      ${movie.title}${movie.year ? ` <span>(${movie.year})</span>` : ''}
+      ${movie.title}${movie.year ? `` : ''}
     </button>
   `).join('');
 
