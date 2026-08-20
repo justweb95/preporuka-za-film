@@ -91,7 +91,8 @@
     $candidate_positions = range($min_position, $max_position);
     shuffle($candidate_positions);
 
-    $banner_count = min(3, count($candidate_positions));
+    $ads_per_page = defined('PZF_CATEGORY_ADS_PER_PAGE') ? PZF_CATEGORY_ADS_PER_PAGE : 3;
+    $banner_count = min($ads_per_page, count($candidate_positions));
     $banner_positions = array_slice($candidate_positions, 0, $banner_count);
     sort($banner_positions);
   }

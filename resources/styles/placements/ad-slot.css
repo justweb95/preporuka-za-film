@@ -86,6 +86,33 @@
 .ad-slot[data-ad-format='card'] .adsbygoogle {
   width: 100%;
   align-self: stretch;
+  /* relative da iframe unutra racuna poziciju u odnosu na sam <ins> */
+  position: relative;
+}
+
+/*
+ * Centriranje kreative u kartici.
+ *
+ * AdSense iframe pozicionira apsolutno uz levu ivicu (inline `left:0`), a
+ * kreativa je uza od kutije (~60-65%), pa oglas visi levo umesto da stoji
+ * u sredini. inset:0 + margin:auto centrira po obe ose — namerno bez
+ * transform-a, koji ume da zamuti sadrzaj iframe-a na pola piksela.
+ */
+.ad-slot[data-ad-format='card'] .adsbygoogle iframe {
+  inset: 0 !important;
+  margin: auto !important;
+}
+
+/*
+ * Popunjena kartica dobija belu pozadinu.
+ *
+ * Vecina display kreativa ima belu podlogu, pa se prazan prostor oko uze
+ * kreative stopi sa njom i kartica deluje kao da je oglas pune sirine.
+ * Vezano ISKLJUCIVO za [data-ad-state="filled"] — fallback ("Postanite
+ * partner") ima beo tekst i logo, koji bi na beloj pozadini nestali.
+ */
+.ad-slot[data-ad-format='card'][data-ad-state='filled'] .ad-slot-box {
+  background-color: #FFFFFF;
 }
 
 /* In-feed je fluid — visinu odredjuje Google, pa <ins> mora punu sirinu */

@@ -59,6 +59,18 @@ function pzf_ad_layout_key($key) {
 }
 
 /**
+ * Koliko reklamnih kartica ubaciti u grid kategorija po stranici.
+ *
+ * Grid ima 20 filmova po strani. Pozicije se biraju nasumicno, nikad prva
+ * ni poslednja. Podigni broj za vise inventara, spusti ako lista pocne da
+ * deluje prenatrpano — AdSense nema tvrd limit po strani, ali previse
+ * oglasa u odnosu na sadrzaj obara eCPM i moze da povuce upozorenje.
+ */
+if (! defined('PZF_CATEGORY_ADS_PER_PAGE')) {
+    define('PZF_CATEGORY_ADS_PER_PAGE', 3);
+}
+
+/**
  * Da li je AdSense uopste aktivan (ima publisher ID).
  */
 function pzf_ads_enabled() {
