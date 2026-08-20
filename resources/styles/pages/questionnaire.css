@@ -810,3 +810,11 @@
     }
   }
 }
+
+/* Na mobilnom se ceo blok podize uz vrh — gornji padding sekcije otpada,
+   razmak od header-a preuzima .ad-mobile-slot (28px) iznad pitanja. */
+@media (max-width: 768px) {
+  .questionnaire-holder {
+    padding-top: 0px;
+  }
+}

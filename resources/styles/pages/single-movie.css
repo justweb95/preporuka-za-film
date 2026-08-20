@@ -1832,6 +1832,27 @@
         font-size: 24px;
       }
     }
+
+    /* "Peek": prva kartica cela, sledeca delimicno isecena na desnoj ivici, da se
+       odmah vidi da lista ide dalje. Sa samim slider-item-show2-sm dve kartice tacno
+       popune sirinu, pa karusel izgleda kao staticni grid - nista ne nagovestava scroll.
+       58% slota daje karticu ~215px (blizu njene prirodne 226px) + ~2/3 sledece. */
+    .sm-similar-movies-carousel {
+      .slider-container {
+        grid-auto-columns: 58%;
+
+        /* Bazno pravilo centrira karticu u slotu; ovde mora uz levu ivicu,
+           inace bi se "isecena" kartica videla kao prazan prostor pa tek onda poster. */
+        > * {
+          justify-content: flex-start;
+        }
+      }
+
+      .single-movie-card {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
   }
 }
 
@@ -2109,12 +2130,55 @@
         padding: 8px 10px;
       }
     }
+    /* Devider izlazi iz toka i lebdi preko sredine, pa oslobodjenih ~64px
+       (40px sirine + 2x12px gap) preuzimaju posteri — kartice postaju osetno vece. */
     .sm-versus-devider {
-      width: 40px;
-      height: 40px;
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      z-index: 9;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 44px;
+      padding: 0px;
+      border: 3px solid var(--Orange, #F57C36);
+      animation: smVersusDeviderPulse 2s ease-in-out infinite;
+
       span {
         font-size: 13px;
       }
     }
+
+    .sm-versus-games-teaser {
+      .sm-versus-games-teaser-actions {
+        gap: 12px;
+      }
+
+      /* Puna sirina samo na mobilnom — dva dugmeta jedno ispod drugog. */
+      .sm-versus-games-teaser-btn {
+        flex: 1 0 100%;
+        text-align: center;
+      }
+    }
+  }
+}
+
+/* Pulsirajuci prsten oko ILI devidera, da se primeti da je to A/B izbor.
+   Animira se samo box-shadow (ne width/height) da ne izaziva reflow. */
+@keyframes smVersusDeviderPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 141, 83, .55);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(239, 141, 83, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 141, 83, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-versus-section .sm-versus-devider {
+    animation: none;
   }
 }

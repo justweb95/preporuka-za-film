@@ -350,3 +350,10 @@
   .pf-heading { font-size: 30px; }
   .pf-options-grid { grid-template-columns: 1fr; }
 }
+
+/* Isto kao anketa — igra se podize uz vrh, razmak daje .ad-mobile-slot iznad nje. */
+@media (max-width: 768px) {
+  .pf-game {
+    padding-top: 0px;
+  }
+}
