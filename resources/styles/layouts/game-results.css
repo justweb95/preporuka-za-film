@@ -6,6 +6,8 @@
   }
   .game-result-holder#game-results {
     margin: 0px auto;
+    /* isto kao anketa — mora da moze da se skupi umesto fiksnih 300px banera */
+    min-width: 0;
     width: 90%;
     max-width: 800px;
     opacity: 0;

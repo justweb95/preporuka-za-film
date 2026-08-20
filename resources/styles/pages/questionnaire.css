@@ -12,6 +12,9 @@
   .questionnaire-holder-container {
     display: flex;
     .questionnaire-holder-content {
+      /* min-width: 0 — bez ovoga flex stavka ne moze ispod min-content sirine,
+         pa bi uz fiksne 300px banere red prelio kontejner. */
+      min-width: 0;
       margin: 0px auto;
       article {
         max-width: 720px;
