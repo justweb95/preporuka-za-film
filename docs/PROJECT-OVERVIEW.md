@@ -198,9 +198,13 @@ delimično i CSS custom properties u `global/variables.css`. Font: "Red Hat Disp
 Sav SEO (title, meta description, Open Graph, Twitter Card, canonical, JSON-LD schema.org) se generiše
 ručno u PHP-u direktno u `resources/views/layouts/app.blade.php` (linije ~16–410), grananjem po tipu
 stranice (`is_front_page`, `is_category`, `is_singular('movie')`, `is_singular('pz_person')`,
-`is_singular('post')`, `is_search`). Nema Yoast/RankMath — sve je custom. Kategorije filmova imaju
-hardkodovan SEO title/description rečnik (`$category_seo` niz, slug → title/description) — ako se doda
-nova kategorija filma, po želji dodati i ovde radi boljeg SEO-a.
+`is_singular('post')`, `is_search`, `is_page([...])` za igre + anketu). Nema Yoast/RankMath — sve je
+custom. Kategorije filmova imaju hardkodovan SEO title/description rečnik (`$category_seo` niz, slug →
+title/description) — ako se doda nova kategorija filma, po želji dodati i ovde radi boljeg SEO-a. Isti
+obrazac (`$game_seo` niz, slug → title/description, matchuje se preko `get_queried_object()->post_name`)
+pokriva igre (`vise-manje`, `ili`, `tocak-srece`, `filmski-kviz`, `pogodi-film`) i od 2026-08-21 i
+`anketa` (Brza preporuka) — videti rundu izmena na dnu ovog fajla za detalje i istoriju šta je bilo
+prazno/generičko pre te runde.
 
 ## 12. Integracije / eksterni servisi (`.env` ključevi — vrednosti NISU u ovom fajlu)
 
@@ -217,20 +221,18 @@ nova kategorija filma, po želji dodati i ovde radi boljeg SEO-a.
 
 ## 13. Trenutno stanje branch-a (staging) — WIP u trenutku pisanja ovog dokumenta
 
-Necommitovane izmene (`git status` na dan 2026-08-12):
-- `functions.php` — pooštren CORS handling (whitelist origin umesto echo-ovanja liste, `Vary: Origin`
-  header, tačnija provera da je OPTIONS preflight baš AJAX poziv) + **dodat potpuno nov AJAX endpoint
-  `pzfilm_call_perplexity`** koji je proxy ka Perplexity API-ju za AI preporuke (obična i "napredna" varijanta
-  sa JSON schema odgovorom).
-- `movie_controler.php` — manje izmene (16 linija uklonjeno, proveri diff pre novog rada na ovom fajlu).
-- `resources/scripts/partials/openAiControler.js` — značajno refaktorisan/skraćen (131 linija izmenjeno) —
-  verovatno prelazak sa direktnog OpenAI poziva na `pzfilm_call_perplexity` proxy. **Proveri ovaj fajl pre
-  nego što diraš AI-preporuka flow, jer je u aktivnom prepravljanju.**
-- `yarn.lock` — sitna izmena zavisnosti.
+**Ažurirano 2026-08-21:** radno stablo je čisto (`git status` clean), sve izmene su komitovane.
+Branch `staging` je 5 komita ispred `origin/staging` (**nije pushovano** na kraju sesije 2026-08-21 —
+proveri `git status`/`git log origin/staging..staging` pre nastavka rada, i pitaj korisnika da li da se
+pushuje). Za listu tih 5 komita vidi rundu izmena na dnu ovog fajla ("SEO tekst + 3 vizuelna bug-a,
+2026-08-21").
 
-Ovo znači: aktivan rad je na **zameni/dopuni AI provajdera preporuka sa OpenAI na Perplexity** (ili dodavanju
-Perplexity kao alternative). Kad se vrati na ovu temu, prvo pogledati `git log` i `git diff` da se vidi da li
-je ovo već commit-ovano.
+Ranija beleška (2026-08-12, verovatno zastarela — nije pronađen odgovarajući commit sa "perplexity" u
+poruci do 2026-08-21, pa je ili odbačena ili je ušla u neki kasniji commit bez pominjanja u poruci):
+aktivan rad je bio na dodavanju `pzfilm_call_perplexity` AJAX proxy-ja (Perplexity API, model `sonar`) kao
+zamena/dopuna za direktan OpenAI poziv iz `resources/scripts/partials/openAiControler.js`. Ako se vratiš
+na AI-preporuka flow i nešto deluje nedovršeno, proveri da li `pzfilm_call_perplexity` uopšte postoji u
+`functions.php` pre nego što pretpostaviš da je gotovo.
 
 ## 14. Šta NIJE istraženo do detalja (ako zatreba, produbiti)
 
@@ -374,3 +376,65 @@ Izmenjeni/dodati fajlovi ove runde: `games-controller.php`, `resources/scripts/p
 `resources/views/pages/pogodi-film/pogodi-film-home.blade.php`,
 `resources/styles/pages/pogodi-film.css`, `resources/views/partials/header.blade.php`,
 `resources/images/home/pogodi_film.svg` (nov fajl). Build (`yarn build`) prolazi čisto.
+
+## Runda izmena: SEO tekst + 3 vizuelna bug-a (2026-08-21)
+
+Sesija je krenula od punog SEO audita (kategorije + Home/anketa/4 igre + single glumac), pa je korisnik
+naručio konkretne tekstualne izmene i usput prijavio 3 nezavisna vizuelna bug-a. Svih **5 komita ove
+runde nije pushovano** na kraju sesije — proveri `git log origin/staging..staging` pre nastavka.
+
+1. **SEO copywriting prolaz na `$category_seo`/`$game_seo` (`app.blade.php`)** — commit
+   `293ff03`. Korisnik je doneo gotov spisak novih title/description tekstova (verovatno iz GSC/CTR
+   analize, spomenuti "impresije"/"CTR" u zahtevu) za 13 kategorija (horor, ljubavni, triler, misterija,
+   ratni, crtani, istorijski, krimi, vestern, dokumentarni, muzicki, fantastika, porodicni, nepoznato) +
+   dodato 5 NOVIH `$category_seo` unosa za kategorije koje su ranije padale na generički fallback (`vesti`,
+   `top-liste`, `recenzije`, `blog`, `uncategorized`) + osvežen tekst za svih 5 igara + **dodata `anketa`
+   (Brza preporuka, ID 11) u `$game_seo` mehanizam** (ranije nije imala sopstvenu granu uopšte, padala je
+   na sajt-wide default). `akcioni`/`avanturisticki`/`komedija`/`naucna-fantastika`/`drama`/Home namerno
+   NISU dirani (već iznad 7% CTR po korisniku).
+2. **Single glumac (`pz_person`) meta title/description (`app.blade.php`, isti commit)** — glumci
+   RANIJE NISU IMALI `$meta_title` granu uopšte (sajt-wide default za svih ~545 glumaca), a
+   `$meta_description` je zavisio od `tmdb_person_cache` koji se puni lenjo tek na prvu posetu stranici —
+   proverom baze utvrđeno da je cache postojao za samo 9/545 glumaca, ostali su dobijali slab fallback.
+   Sad: title = `{Ime} - Biografija, Filmovi i Uloge | Preporuka Za Film`, description = ime + prvih
+   ~25 reči bio-a (isti trim(25 reči)+cutoff(157 karaktera) obrazac kao svuda drugde), ili bogatiji fallback
+   kad bio-a nema. Usput fiksiran i `$og_title` koji se nikad nije postavljao za ovaj post type.
+3. **Home hero karusel — preklapanje slika (commit `0f191bc`)** — `.movie-card-holder` prikazuje 12
+   slika (4 odmah + 8 lenjo ubačeno preko `home.js` radi CWV), ali `animation-delay`/`translateX` formula u
+   `home-page.css` je bila hardkodovana za 9 slotova. Sa 45s trajanjem animacije, delay za slike 10-12 je
+   (po modulu 45s) ispadao IDENTIČAN delay-u slika 1-3 → ti parovi su se crtali tačno jedan preko drugog.
+   Fix: formula prepravljena da računa razmak za 12 slotova (desktop + mobilni media query).
+4. **Bela pruga na dnu `/anketa` (commit `342f505`)** — `questionnaire.css` pretpostavlja header od 92px
+   (`min-height: calc(100svh - 92px)`), ali `.site-notice` traka koju je ta visina računala je trenutno
+   zakomentarisana u `header.blade.php` pa je stvarni header niži. Kako anketa nema footer, taj višak je
+   ostajao kao gola bela `<body>` pozadina (html/body NIKAD nisu imali `background-color` definisan bilo
+   gde na sajtu). Fix: `background-color: var(--Background)` dodat na `html, body` u `variables.css` —
+   namerno opšti safety-net, ne zakrpa samo tog jednog broja.
+5. **Header auto-hide na skrol (commit `e9ce9e2`)** — nov fajl
+   `resources/scripts/partials/header-scroll.js` (uvezen u `app.js` pored `burger.js`/`mega-header.js`,
+   uvek se učitava). Prati smer skrola (rAF throttled), toggle-uje `.header-hidden` na `.header-main`
+   (CSS: `transform: translateY(-100%)`, ne `display`, da `position: sticky` layout ostane netaknut bez
+   skoka sadržaja). Ne sakriva header blizu vrha stranice niti dok je mobilni burger meni otvoren
+   (proverava `.burger-active` klasu). Radi identično desktop/mobile.
+6. **Gap na rezultatima igara i dalje "zgnječen" na desktopu (commit `b96457d`) — DVA nezavisna
+   bug-a u ISTOJ ranijoj popravci, oba sad rešena:**
+   - `.results-and-banner-holder` je `.container` (max-width: 1280px) — nikad ne raste preko toga bez
+     obzira na širinu ekrana. Dva ad banera od 300px + 40px gap-ova UVEK pojedu 640px od tog fiksnog
+     budžeta, pa je `.game-result-data-holder` (poster+tekst na Ili-Ili/Točak sreće rezultatima,
+     `game-result-component.blade.php`) stešnjen na ~640px za SVAKI ekran ≥~1348px, ne samo u uskoj
+     tranziciji. Prethodna popravka (commit `48520f5`, 2026-08-21 ranije istog dana) je smanjeni gap
+     (48px→12px) skopirala na `(min-width: 1281px) and (max-width: 1350px)` pod pogrešnom pretpostavkom
+     da "iznad 1350px raspored već diše" — strukturno ne može, container je već na max-width-u.
+     Fix: gornja granica media query-ja uklonjena (`min-width: 1281px` bez `max-width`).
+   - **I NEZAVISNO OD TOGA**, bazno pravilo (`.hot-or-not-holder .game-result-holder#game-results
+     .game-result-data-holder { gap: 48px }`) ima `#game-results` ID u selektoru pa mu je specifičnost
+     (1,3,0) — viša od override-a (0,2,0) koji ID nema. Zbog toga override NIKAD nije pobeđivao, bez
+     obzira na širinu opsega u media query-ju — ni originalna popravka ni prvi pokušaj u ovoj rundi nisu
+     vizuelno "hvatali" iz ovog razloga. Dodat `!important` da override stvarno pobedi (komentar u kodu
+     objašnjava zašto, da ga neko slučajno ne obriše kao "suvišan").
+   - Ovaj isti `.hot-or-not-holder`/`game-result-component.blade.php` par se koristi i za `wheel-of-fortune`
+     (Točak sreće) — fix pokriva obe igre, ne samo Ili-Ili.
+
+**Za dalje:** korisnik je najavio da nastavlja SEO copywriting prolaz (verovatno preostale
+kategorije/stranice) u sledećoj sesiji. Build (`yarn build`) prolazi čisto posle svake izmene ove runde.
+Nijedan komit nije pushovan.
