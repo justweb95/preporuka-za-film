@@ -4,6 +4,13 @@
   top: 0px;
   z-index: 15;
   background: var(--Background, #06131E);
+  /* Auto-hide na skrol na dole, nazad na skrol na gore - vidi header-scroll.js.
+     transform umesto display/visibility da sticky pozicioniranje ostane netaknuto
+     i da nema "skoka" layout-a ispod headera. */
+  transition: transform .3s ease;
+  &.header-hidden {
+    transform: translateY(-100%);
+  }
   /* Temporary Notice Code */
   .site-notice {
     padding: 4px 12px;

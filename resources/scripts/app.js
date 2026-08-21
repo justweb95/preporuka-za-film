@@ -8,6 +8,7 @@ domReady(async () => {
   // Dynamically import the burger menu script
   await import('./partials/burger.js');
   await import('./partials/mega-header.js');
+  await import('./partials/header-scroll.js');
   await import('./partials/search.js');
   await import('./partials/ad-fallback.js');
 
