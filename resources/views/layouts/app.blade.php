@@ -64,16 +64,16 @@
 							'description' => 'Epske pustolovine, blago, dzungla i ekspedicije! Kompletna lista najboljih avanturistickih filmova svih vremena. Od Indiana Jones-a do novih naslova.',
 						],
 						'triler' => [
-							'title' => 'Najbolji Triler Filmovi - Napetost i Misterija [2026]',
-							'description' => 'Najpetljaviji trileri koji ce vas drzati budnima! Misterije, napetost i neocekivani obrti. Sve najbolje sto triler zanr nudi.',
+							'title' => 'Najbolji Triler Filmovi Svih Vremena - Top 50+ [2026]',
+							'description' => 'Napeti trileri sa neočekivanim obrtima - od psiholoških drama do akcionih poteri, rangirano po oceni gledalaca i redovno ažurirano za 2026.',
 						],
 						'naucna-fantastika' => [
 							'title' => 'Najbolji Naucna Fantastika Filmovi - Top SF Lista [2026]',
 							'description' => 'Od svemirskih opera do distopija - najbolji SF filmovi svih vremena! Blade Runner, Matrix, Interstellar i jos stotina naslova.',
 						],
 						'horor' => [
-							'title' => 'Najbolji Horor Filmovi - Najstrasniji Naslovi Svih Vremena',
-							'description' => 'Klasicni i moderni horor koji ce vas naterati da ne spavate! Psiholoski horor, slaseri i nadnaravno - sve najstrasnije sto kino nudi.',
+							'title' => 'Najbolji Horor Filmovi Svih Vremena - Top 50+ Naslova [2026]',
+							'description' => 'Od klasika kao Egzorcista i Sjaj do najnovijih hitova - kompletna lista najstrašnijih horor filmova. Psihološki horor, slešeri i natprirodno, rangirano po oceni.',
 						],
 						'drama' => [
 							'title' => 'Najbolji Dramski Filmovi - Emocionalne Price Koje Ostavljaju Trag',
@@ -84,52 +84,72 @@
 							'description' => 'Od kultnih klasika do novih hitova - najsmesniji filmovi svih vremena! Garantovano dobro raspolozenje i smeh.',
 						],
 						'ratni' => [
-							'title' => 'Najbolji Ratni Filmovi - Epske Price Sa Bojista',
-							'description' => 'Najrealisticniji i najdirljiviji ratni filmovi. Istinite price i epske bitke koje se pamte.',
+							'title' => 'Najbolji Ratni Filmovi Svih Vremena - Epske Bitke [2026]',
+							'description' => 'Od Drugog svetskog rata do modernih sukoba - najrealističniji ratni filmovi zasnovani na istinitim pričama, sa epskim bitkama koje ostavljaju bez daha.',
 						],
 						'vestern' => [
-							'title' => 'Najbolji Vestern Filmovi - Legende Divljeg Zapada [2026]',
-							'description' => 'Klasicni i moderni vestern filmovi! Od Sergio Leone-a do savremenih ostvarenja - sve najbolje iz zanra vesterna.',
+							'title' => 'Najbolji Vestern Filmovi Svih Vremena - Top 50+ Naslova [2026]',
+							'description' => 'Od klasika Za šaku dolara do modernih vesterna - najbolje priče o Divljem zapadu, obračunima i osveti, rangirane po oceni za 2026.',
 						],
 						'crtani' => [
-							'title' => 'Najbolji Crtani Filmovi - Porodicni Hitovi i Klasici [2026]',
-							'description' => 'Carobni svetovi animacije! Od Disneya do Pixara - fantasticni crtani filmovi za sve uzraste.',
+							'title' => 'Najbolji Crtani Filmovi Svih Vremena - Top 50+ Naslova [2026]',
+							'description' => 'Od Šreka i Kralja lavova do najnovijih hitova - najbolje animirane avanture za decu i odrasle, rangirane po oceni i osvežene za 2026.',
 						],
 						'dokumentarni' => [
-							'title' => 'Najbolji Dokumentarni Filmovi - Istinite Price Svih Vremena [2026]',
-							'description' => 'Fascinantni dokumentarni filmovi koji donose istinu i spoznaju. Svemirske eksploracije, istorija i cuda prirode.',
+							'title' => 'Najbolji Dokumentarni Filmovi Svih Vremena - Top 50+ [2026]',
+							'description' => 'Od svemirskih istraživanja do velikih istorijskih događaja - najbolji dokumentarci koji otkrivaju istinite priče, rangirani po oceni za 2026.',
 						],
 						'fantastika' => [
-							'title' => 'Najbolji Fantasticni Filmovi - Magija i Cuda na Ekranu [2026]',
-							'description' => 'Filmovi puna fantazije, magije i cudesa! Od klasicnih bajki do modernih fantasticnih ostvarenja.',
+							'title' => 'Najbolji Fantastični Filmovi Svih Vremena - Top 50+ [2026]',
+							'description' => 'Od čarobnih svetova do epskih legendi - najbolji fantastični filmovi puni magije i avanture, rangirani po oceni za 2026.',
 						],
 						'istorijski' => [
-							'title' => 'Najbolji Istorijski Filmovi - Velike Price Iz Proslosti [2026]',
-							'description' => 'Epske istorijske drame! Filmovi koji prenose velike dogadjaje i vazne momente iz svetske istorije.',
+							'title' => 'Najbolji Istorijski Filmovi Svih Vremena - Epohe i Događaji [2026]',
+							'description' => 'Od antike do Drugog svetskog rata - najbolje istorijske drame zasnovane na stvarnim događajima, rangirane po oceni gledalaca za 2026.',
 						],
 						'krimi' => [
-							'title' => 'Najbolji Krimi Filmovi - Misteriozne Istrage i Zlocini [2026]',
-							'description' => 'Uzbudljivi krimi filmovi! Detektivske istrage, slucajevi i napete situacije koje drze paznju.',
+							'title' => 'Najbolji Krimi Filmovi Svih Vremena - Top 50+ Naslova [2026]',
+							'description' => 'Od velikih pljački do mafijaških obračuna - najbolji krimi filmovi sa neočekivanim obrtima, rangirani po oceni za 2026.',
 						],
 						'ljubavni' => [
-							'title' => 'Najbolji Ljubavni Filmovi - Romanticne Price Svih Vremena [2026]',
-							'description' => 'Romanticni filmovi koji toplo greju srce! Lepe ljubavne price, strast i emocije do suza.',
+							'title' => 'Najbolji Ljubavni Filmovi Svih Vremena - Top 50+ za Gledanje [2026]',
+							'description' => 'Od romantičnih komedija do dirljivih drama - najbolje ljubavne priče za veče uz film, rangirane po oceni i osvežene za 2026.',
 						],
 						'misterija' => [
-							'title' => 'Najbolji Misteriozni Filmovi - Zagonetke i Tajne [2026]',
-							'description' => 'Filmovi puni zagonetki i tajni! Zastrasujuci mystery filmovi sa neocekivanim zavrsecima.',
+							'title' => 'Najbolji Misteriozni Filmovi Svih Vremena - Top Liste [2026]',
+							'description' => 'Filmovi sa zapletima koji vas drže budnim do poslednjeg kadra - misteriozni trileri i detektivske priče sa neočekivanim obrtima i iznenađujućim krajem.',
 						],
 						'muzicki' => [
-							'title' => 'Najbolji Muzicki Filmovi - Zvuk i Ritam [2026]',
-							'description' => 'Filmovi ispunjeni muzikom i ritmom! Biografije zvezdica i ostvarenja koja slave moc muzike.',
+							'title' => 'Najbolji Muzički Filmovi Svih Vremena - Top 50+ Naslova [2026]',
+							'description' => 'Od biografija muzičkih legendi do spektakularnih mjuzikla - najbolji muzički filmovi rangirani po oceni gledalaca za 2026.',
 						],
 						'nepoznato' => [
-							'title' => 'Filmovi Nepoznatog Zanra - Raznolike Preporuke [2026]',
-							'description' => 'Raznovrsni filmovi razlicitih zanrova. Otkrijte nesto novo i neocekivano!',
+							'title' => 'Ostali Filmski Naslovi - PreporukaZaFilm.com',
+							'description' => 'Filmovi koji trenutno nisu svrstani u glavne žanrovske kategorije na sajtu.',
 						],
 						'porodicni' => [
-							'title' => 'Najbolji Porodicni Filmovi - Zabava Za Celu Porodicu [2026]',
-							'description' => 'Porodicni filmovi za sve uzraste! Zabavni i poucan sadrzaj koji cela porodica moze gledati zajedno.',
+							'title' => 'Najbolji Porodični Filmovi Svih Vremena - Top 50+ [2026]',
+							'description' => 'Filmovi za celu porodicu, od najmlađih do najstarijih - zabavne i poučne priče rangirane po oceni gledalaca za 2026.',
+						],
+						'vesti' => [
+							'title' => 'Filmske Vesti - Premijere, Najave i Streaming Info [2026]',
+							'description' => 'Sve najnovije filmske vesti na jednom mestu: datumi premijera, najave nastavaka i preporuke šta gledati na striming servisima ovog meseca.',
+						],
+						'top-liste' => [
+							'title' => 'Top Liste Filmova - Najbolji Rangirani Naslovi po Žanru [2026]',
+							'description' => 'Sve naše top liste filmova na jednom mestu - najbolji akcioni, horor, komedije i drame, rangirano i redovno ažurirano svake nedelje.',
+						],
+						'recenzije' => [
+							'title' => 'Recenzije Filmova - Iskrene Ocene Novih i Kultnih Naslova [2026]',
+							'description' => 'Naše recenzije filmova - od aktuelnih bioskopskih premijera do kultnih klasika. Iskreno mišljenje, jasna ocena i preporuka da li film vredi gledanja.',
+						],
+						'blog' => [
+							'title' => 'Blog - Top Liste i Recenzije Filmova na Jednom Mestu [2026]',
+							'description' => 'Pregled celog bloga PreporukaZaFilm.com - top liste najboljih filmova po žanru i iskrene recenzije novih i kultnih naslova.',
+						],
+						'uncategorized' => [
+							'title' => 'Ostali Filmski Članci - PreporukaZaFilm.com',
+							'description' => 'Dodatni članci sa sajta PreporukaZaFilm.com o filmovima, preporukama i najavama.',
 						],
 					];
 
@@ -178,19 +198,27 @@
 				}
 			} elseif (is_singular('pz_person')) {
 				$og_type = 'profile';
+				$person_name = get_the_title() ?: '';
 				$cache = get_post_meta(get_the_ID(), 'tmdb_person_cache', true);
 				$bio = is_array($cache) ? (($cache['details']['biography'] ?? '') ?: '') : '';
 				$bio = trim(wp_strip_all_tags((string) $bio));
-				
-				// ✅ FIX: Bolje handling bio teksta
+
+				// ✅ FIX: Glumci ranije uopste nisu imali svoj meta title (padao je na sajt-wide
+				// default), focus keyword je ime glumca/glumice.
+				$meta_title = $person_name . ' - Biografija, Filmovi i Uloge | Preporuka Za Film';
+
+				// ✅ FIX: Bolje handling bio teksta - isti obrazac trim+cutoff kao svuda drugde na
+				// sajtu (Google ionako sece description na ~155-160 karaktera, ne racuna se u recima).
 				if (!empty($bio)) {
-					$meta_description = wp_trim_words($bio, 25, '...');
+					$meta_description = $person_name . ' - ' . wp_trim_words($bio, 25, '...');
 					if (strlen($meta_description) > 160) {
 						$meta_description = substr($meta_description, 0, 157) . '...';
 					}
 				} else {
-					$meta_description = 'Biografija i filmografija: ' . (get_the_title() ?: '');
+					$meta_description = $person_name . ' - filmografija, uloge i filmovi na Preporuka Za Film.';
 				}
+
+				$og_title = $meta_title;
 
 				$profile_path = is_array($cache) ? ($cache['details']['profile_path'] ?? '') : '';
 				if (empty($profile_path)) {
@@ -239,29 +267,35 @@
 			} elseif (is_search()) {
 				$meta_title = 'Pretraga Filmova - ' . get_bloginfo('name');
 				$meta_description = 'Pretrazite filmove, glumce i tekstove na sajtu Preporuka Za Film.';
-			} elseif (is_page(['vise-manje', 'ili', 'tocak-srece', 'filmski-kviz', 'pogodi-film'])) {
+			} elseif (is_page(['vise-manje', 'ili', 'tocak-srece', 'filmski-kviz', 'pogodi-film', 'anketa'])) {
 				// ✅ FIX: Svaka igra ima jedinstven title/description (ranije su sve padale na isti
 				// default kao ostatak sajta, sto je verovatno spreicavalo indeksiranje/rangiranje).
+				// ✅ FIX: 'anketa' (Brza preporuka, ID 11) dodata u isti mehanizam - ranije nije imala
+				// sopstvenu granu i padala je na globalni fallback (linije 18-20).
 				$game_seo = [
 					'vise-manje' => [
-						'title' => 'Više ili Manje – Pogodi Koji Film Ima Bolju Ocenu | Preporuka Za Film',
-						'description' => 'Igraj besplatnu filmsku igru Više ili manje – pogađaj koji film ima veću ocenu i popni se na top listu. Zabava za sve ljubitelje filma!',
+						'title' => 'Više ili Manje - Pogodi Film sa Boljom Ocenom | Preporuka Za Film',
+						'description' => 'Igraj besplatnu filmsku igru - pogađaj koji film ima veću ocenu i popni se na top listu najboljih igrača. Zabava za sve ljubitelje filma.',
 					],
 					'ili' => [
-						'title' => 'Ili Ili – Biraj Bolji Film i Pronađi Savršenu Preporuku | Preporuka Za Film',
-						'description' => 'Uporedi dva filma i biraj favorita u svakoj rundi. Nakon 5 eliminacija dobijaš savršenu preporuku za večerašnje gledanje – potpuno besplatno.',
+						'title' => 'Ili Ili - Biraj Bolji Film i Osvoji Preporuku | Preporuka Za Film',
+						'description' => 'Uporedi dva filma u svakoj rundi i biraj favorita. Posle 5 eliminacija dobijaš savršenu preporuku za večerašnje gledanje - besplatno i za 2 minuta.',
 					],
 					'tocak-srece' => [
-						'title' => 'Točak Sreće – Nasumična Preporuka za Film u Sekundi | Preporuka Za Film',
-						'description' => 'Ne možeš da se odlučiš? Zavrti Točak sreće i prepusti izbor filma slučaju – brzo, zabavno i besplatno na Preporuka Za Film.',
+						'title' => 'Točak Sreće - Nasumična Preporuka za Film | Preporuka Za Film',
+						'description' => 'Ne možeš da se odlučiš? Zavrti točak sreće i za par sekundi dobij nasumičnu preporuku filma - brzo, zabavno i potpuno besplatno.',
 					],
 					'filmski-kviz' => [
-						'title' => 'Filmski Kviz – Testiraj Svoje Filmsko Znanje | Preporuka Za Film',
-						'description' => 'Koliko dobro poznaješ filmove i glumce? Odigraj filmski kviz, osvoji bodove i popni se na top listu najboljih filmofila.',
+						'title' => 'Filmski Kviz - Testiraj Svoje Filmsko Znanje | Preporuka Za Film',
+						'description' => 'Koliko dobro poznaješ filmove i glumce? Odigraj filmski kviz, osvoji bodove i popni se na top listu najboljih filmofila na sajtu.',
 					],
 					'pogodi-film' => [
-						'title' => 'Pogodi Film Dana – Nova Filmska Zagonetka Svaki Dan | Preporuka Za Film',
-						'description' => 'Pogodi naslov filma iz zamućenog kadra pre nego što ti ponestane pokušaja. Nova zagonetka svaki dan – izazovi prijatelje i osvoji mesto na top listi.',
+						'title' => 'Pogodi Film Dana - Filmska Zagonetka Svaki Dan | Preporuka Za Film',
+						'description' => 'Pogodi naslov filma iz zamućenog kadra pre nego što ti ponestane pokušaja. Nova zagonetka svaki dan - izazovi drugove i osvoji mesto na top listi.',
+					],
+					'anketa' => [
+						'title' => 'Brza Preporuka za Film - Odgovori na 6 Pitanja | Preporuka Za Film',
+						'description' => 'Ne znaš koji film da gledaš večeras? Odgovori na 6 brzih pitanja i za 1 minut dobij personalizovanu preporuku filma savršenog za tvoje raspoloženje.',
 					],
 				];
 
