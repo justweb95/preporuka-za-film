@@ -464,11 +464,21 @@
   }
 }
 
-/* Uzak desktop pojas: dva banera po 300px + gap-ovi pojedu red, pa sadrzaj
-   rezultata padne na ~576px. Manji gap mu vraca prostor. Ispod 1281px su
-   baneri ionako skriveni, iznad ~1350px raspored vec dise. */
-@media (min-width: 1281px) and (max-width: 1350px) {
+/* ✅ FIX: .container (results-and-banner-holder) je max-width:1280px - nikad ne
+   raste preko toga bez obzira koliko je ekran sirok. Dva banera od po 300px +
+   40px gap-ova (results-and-banner-holder) uvek pojedu 640px od tih 1280px, pa
+   clanku sa rezultatom ostaje fiksnih ~640px ZA SVAKU sirinu ekrana >=1281px,
+   ne samo u uskom pojasu do 1350px kao sto je prethodna verzija ove pravke
+   pretpostavljala ("iznad ~1350px raspored vec dise" nije tacno - container
+   je vec dostigao svoj max-width pre toga i ostaje isto uzan zauvek). Manji
+   gap izmedju postera i teksta unutar clanka mu vraca prostor - primenjuje se
+   na ceo opseg gde su baneri vidljivi, ne samo na tranzicioni pojas. Ispod
+   1281px su baneri ionako skriveni (vertical.css:83-84), pa gap tamo ne treba dirati. */
+@media (min-width: 1281px) {
   .hot-or-not-holder .game-result-data-holder {
-    gap: 12px;
+    /* !important je nuzan - bazno pravilo (.hot-or-not-holder .game-result-holder#game-results
+       .game-result-data-holder) ima #game-results ID u selektoru pa je specificnije od ovog
+       override-a, i bez !important-a bi uvek pobedjivalo bez obzira na media query/redosled. */
+    gap: 12px !important;
   }
 }
