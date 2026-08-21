@@ -7,6 +7,16 @@
   box-sizing: border-box;
 }
 
+/* html/body nikad nisu imali eksplicitnu pozadinu (samo default beli browser
+   background) - obicno se to ne primeti jer header/main/footer pokrivaju celu
+   visinu, ali na stranicama bez footera (npr. anketa) svaki sitni gap izmedju
+   sekcija (npr. pogresna pretpostavka o visini headera u kalkulaciji min-height)
+   ostavlja beo "stripe" na dnu. Postavi tamnu pozadinu ovde kao sigurnosnu mrezu. */
+html,
+body {
+  background-color: var(--Background, #06131E);
+}
+
 
 :root {
   /* Variables */
