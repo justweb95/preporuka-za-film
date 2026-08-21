@@ -107,11 +107,11 @@
       /* left: max(calc(230px * 8), 100%); */
       /* transform: translateX(max(calc(220px * 9), 100%)); */
 
-      transform: translateX(max(calc((214px + 10px) * 9), 100vw));
+      transform: translateX(max(calc((214px + 10px) * 12), 100vw));
       animation-name: scrollLeft;
       animation-duration: 45s;
       animation-timing-function: linear;
-      animation-iteration-count: infinite;      
+      animation-iteration-count: infinite;
       p {
         position: absolute;
         bottom: 6px;
@@ -123,41 +123,45 @@
         font-weight: 200;
         line-height: normal;
       }
+      /* ✅ FIX: razmak kartica racunat po 12 slotova (koliko slika stvarno ima u
+         .movie-card-holder - 4 odmah + 8 lenjo ubaceno u home.js), ne po 9. Sa deliocem 9
+         a 12 slika, kartice 10-12 su padale na isti animation-delay (po modulu 45s trajanja)
+         kao kartice 1-3, pa su se doslovno preklapale/crtale jedna preko druge u karuselu. */
       &:nth-of-type(1) {
-        animation-delay: calc(45s / 9 * (9 - 1) * -1);
+        animation-delay: calc(45s / 12 * (12 - 1) * -1);
       }
       &:nth-of-type(2) {
-        animation-delay: calc(45s / 9 * (9 - 2) * -1);
+        animation-delay: calc(45s / 12 * (12 - 2) * -1);
       }
       &:nth-of-type(3) {
-        animation-delay: calc(45s / 9 * (9 - 3) * -1);
+        animation-delay: calc(45s / 12 * (12 - 3) * -1);
       }
       &:nth-of-type(4) {
-        animation-delay: calc(45s / 9 * (9 - 4) * -1);
+        animation-delay: calc(45s / 12 * (12 - 4) * -1);
       }
       &:nth-of-type(5) {
-        animation-delay: calc(45s / 9 * (9 - 5) * -1);
+        animation-delay: calc(45s / 12 * (12 - 5) * -1);
       }
       &:nth-of-type(6) {
-        animation-delay: calc(45s / 9 * (9 - 6) * -1);
+        animation-delay: calc(45s / 12 * (12 - 6) * -1);
       }
       &:nth-of-type(7) {
-        animation-delay: calc(45s / 9 * (9 - 7) * -1);
+        animation-delay: calc(45s / 12 * (12 - 7) * -1);
       }
       &:nth-of-type(8) {
-        animation-delay: calc(45s / 9 * (9 - 8) * -1);
+        animation-delay: calc(45s / 12 * (12 - 8) * -1);
       }
       &:nth-of-type(9) {
-        animation-delay: calc(45s / 9 * (9 - 9) * -1);
+        animation-delay: calc(45s / 12 * (12 - 9) * -1);
       }
       &:nth-of-type(10) {
-        animation-delay: calc(45s / 9 * (9 - 10) * -1);
+        animation-delay: calc(45s / 12 * (12 - 10) * -1);
       }
       &:nth-of-type(11) {
-        animation-delay: calc(45s / 9 * (9 - 11) * -1);
+        animation-delay: calc(45s / 12 * (12 - 11) * -1);
       }
       &:nth-of-type(12) {
-        animation-delay: calc(45s / 9 * (9 - 12) * -1);
+        animation-delay: calc(45s / 12 * (12 - 12) * -1);
       }
     }
   }
@@ -180,7 +184,7 @@
       height: 240px;
       .movie-single-card {
         /* left: max(calc(160px * 8), 100%); */
-        transform: translateX(max(calc(150px * 9), 100%));
+        transform: translateX(max(calc(150px * 12), 100%));
         width: 160px;
         height: 240px;
       }
