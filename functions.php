@@ -471,7 +471,7 @@ function pzfilm_call_perplexity() {
                 'content' => $prompt,
             ],
         ],
-        'max_tokens' => $is_advanced ? 1700 : 150,
+        'max_tokens' => $is_advanced ? 1700 : 500,
         'temperature' => 0.4,
         'top_p' => 0.9,
     ];
