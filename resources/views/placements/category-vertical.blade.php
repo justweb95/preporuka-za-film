@@ -15,14 +15,11 @@
         data-full-width-responsive="false"></ins>
     @endif
 
-    <div class="ad-placeholder ad-slot-fallback">
-      <img src="@asset('images/partials/preporuka-za-film-logo.svg')" alt="Logo">
-      <p class="ad-text">Oglasite se na našem portalu mesto za vašu reklamu.</p>
-    </div>
+    @include('placements.lovac-creative', ['format' => 'card'])
   </div>
 
-  <a class="ad-btn" href="{{ home_url() }}/kontakt">
-    Postani partner
+  <a class="ad-btn" href="{{ home_url('/kontakt') }}">
+    Reklamirajte se kod nas
     <span class="ad-btn-tip">Kontaktirajte nas i zauzmite ovo mesto</span>
   </a>
 </article>

@@ -318,27 +318,11 @@
     .horizontal-980-250 {
       min-width: 0;
       max-width: 100%;
-      height: auto;
-      padding: 10px 14px;
-      border-radius: 12px;
+    }
 
-      .banner-holder {
-        .banner-heading {
-          font-size: 20px;
-          line-height: 1.15;
-        }
-
-        .banner-text {
-          margin: 8px 0;
-          font-size: 13px;
-          line-height: 1.2;
-        }
-
-        .banner-cta {
-          font-size: 12px !important;
-          padding: 6px 12px !important;
-        }
-      }
+    /* U overlay-u preko igre nema mesta za link ispod — samo kreativa */
+    .ad-advertise-link {
+      display: none;
     }
   }
 }
@@ -423,19 +407,5 @@
     margin: 16px auto 0;
     padding: 0 8px;
     width: 100%;
-
-    .horizontal-980-250 {
-      padding: 8px 10px;
-
-      .banner-holder {
-        .banner-heading {
-          font-size: 14px;
-        }
-
-        .banner-cta {
-          margin-top: auto;
-        }
-      }
-    }
   }
 }

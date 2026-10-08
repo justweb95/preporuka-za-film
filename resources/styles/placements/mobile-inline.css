@@ -12,50 +12,12 @@
     display: block !important;
     width: 100%;
     max-width: 480px;
-    min-height: 200px;
     margin: 0 auto;
-    padding: 20px 18px;
-    border-radius: 12px;
-    background-image: url('../images/partials/horizontal-980-250.png');
-    background-position: center bottom;
-    background-size: cover;
-    background-repeat: no-repeat;
 
-    .banner-holder {
-      .banner-heading {
-        font-size: 22px;
-        line-height: 28px;
-      }
-
-      .banner-text {
-        margin: 12px 0 18px;
-        font-size: 15px;
-        line-height: 20px;
-      }
-
-      .banner-cta {
-        width: fit-content;
-        padding: 8px 24px;
-        font-size: 15px;
-      }
-    }
-  }
-}
-
-@media (max-width: 420px) {
-  .mobile-inline {
-    padding: 16px 14px;
-
-    .banner-holder {
-      .banner-heading {
-        font-size: 19px;
-        line-height: 24px;
-      }
-
-      .banner-text {
-        font-size: 14px;
-        margin: 10px 0 14px;
-      }
+    /* Kreativa je 960x400 (2x od 480x200) */
+    .ad-slot-box {
+      width: 100%;
+      aspect-ratio: 480 / 200;
     }
   }
 }

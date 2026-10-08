@@ -438,3 +438,35 @@ runde nije pushovano** na kraju sesije — proveri `git log origin/staging..stag
 **Za dalje:** korisnik je najavio da nastavlja SEO copywriting prolaz (verovatno preostale
 kategorije/stranice) u sledećoj sesiji. Build (`yarn build`) prolazi čisto posle svake izmene ove runde.
 Nijedan komit nije pushovan.
+
+## Reklame — fallback na Lovac na oglase (2026-10-06)
+
+- Kad AdSense ne popuni slot, umesto "Postanite partner" banera prikazuje se kreativa za
+  Lovac na oglase (`placements/lovac-creative.blade.php`) koja vodi na **Google Play**
+  (`com.paki_dev.marketmonitorapp`), link sa UTM-om
+  `utm_source=preporukazafilm&utm_medium=banner&utm_campaign=adsense-fallback&utm_content=<slot>-<varijanta>`
+  direktno u URL-u (Play Console) i isto to URL-enkodovano u `referrer` (Install Referrer API).
+- Slike: `resources/images/lovac/` (v2 "neon" set, 2x velicina). A/B varijante po formatu i URL su u
+  `ads-controller.php` (`pzf_lovac_variants()`, `PZF_LOVAC_URL`). Posle testa izbaci gubitnika iz niza.
+- Ispod svakog mesta je link "Reklamirajte se kod nas" → `/kontakt` (`placements/advertise-link.blade.php`),
+  vidljiv i kad AdSense popuni slot. U overlay reklamama u igrama (Movie Quiz, Higher/Lower) je sakriven.
+- Svaki placement sada ima `.ad-slot-box` koji drzi velicinu (300x600, 980x250 razmera, 480x200 razmera,
+  226x338, blog in-feed); `<ins>` i kreativa su apsolutni unutar nje.
+- Ispravljeno uz put: prazan/nepopunjen `<ins>` je stajao preko fallback-a (z-index 2) i gutao klik.
+  Sada `.ad-slot:not([data-ad-state='filled']) .adsbygoogle { pointer-events: none }` (ad-slot.css).
+- Stari tekstualni fallback ("Vaša reklama!" / "Postanite partner", `mailto:` linkovi) je uklonjen iz svih
+  placement-a, kao i mrtvo `.ad-placeholder` pravilo u category-page.css. Pozadinske slike
+  `horizontal-980-250.png` i `vertical-banner-background.*` vise ne koriste placement-i.
+- Izvor kreativa (Pavle): `C:\Users\Pavle\Downloads\lovac-kreative-v2\lovac-kreative` (web-neon, web-noc,
+  instagram, izvor/ sa render.py). v1 folder je zastareo.
+
+**Status (2026-10-07): spremno, NIJE komitovano ni deployovano.** Proveren je rad na svih 12 slotova
+(desktop + mobilni, i overlay-i u igrama), klik vodi na Lovac, build je svez.
+**Blokira deploy:** Google Play stranica aplikacije
+(`play.google.com/store/apps/details?id=com.paki_dev.marketmonitorapp`) vraca 404, a na svim kreativama
+stoji bedz "Get it on Google Play" — sme da stoji samo uz javno dostupnu aplikaciju. Deploy tek kad app
+bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn build` → deploy zip.
+
+**Lokalno testiranje:** stranice su pod `/index.php/<slug>/` (permalink struktura je PATHINFO), npr.
+`http://localhost/preporuka-za-film/index.php/blog/`, `/index.php/category/akcioni/`. Bez `/index.php/` → 404.
+`.htaccess` nije potreban.

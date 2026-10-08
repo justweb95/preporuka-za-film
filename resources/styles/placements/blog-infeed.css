@@ -1,92 +1,41 @@
 /*
- * Fallback za blog in-feed slot — vizuelno prati .blog_post_item
- * (ista pozadina, radius i zeleno pill dugme), da rupa u listi
- * ne izgleda kao greska kad AdSense ne popuni.
+ * Blog in-feed slot — stoji u listi kao jedan post (pola reda na desktopu).
  */
 .blog-ad-item {
-  min-height: 320px;
-
   /* Flex stavka podrazumevano ima min-width: auto, pa se ne moze skupiti ispod
      sirine svog sadrzaja. Kad AdSense ubaci in-feed iframe siri od kolone,
      stavka se ne skuplja i cela lista dobija horizontalni scroll. */
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
+
+  .ad-slot-box {
+    /* Visinu na desktopu izjednacava susedni post (align-items: stretch) */
+    flex: 1 1 auto;
+    min-height: 320px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #182938;
+    border: 1px solid var(--Grey, #22374A);
+  }
 
   .adsbygoogle {
     max-width: 100%;
     overflow: hidden;
   }
 
-  .blog-ad-fallback {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: 100%;
-    padding: 24px 32px;
-    border-radius: 12px;
-    background: #182938;
-    border: 1px solid var(--Grey, #22374A);
-
-    .blog-ad-heading {
-      color: var(--White, #FFF);
-      font-family: 'Unbounded', sans-serif;
-      font-size: 26px;
-      font-weight: 400;
-      line-height: 132%;
-    }
-
-    .blog-ad-text {
-      margin: 16px 0 28px;
-      color: var(--White, #FFF);
-      font-family: 'Red Hat Display', sans-serif;
-      font-size: 18px;
-      font-weight: 400;
-      line-height: 140%;
-    }
-
-    .blog-ad-cta {
-      width: fit-content;
-      display: inline-block;
-      padding: 9px 32px;
-      border-radius: 40px;
-      background: var(--Green, #18BF7C);
-      border: 1px solid var(--Green, #18BF7C);
-      color: #FFF;
-      text-align: center;
-      text-decoration: none;
-      font-family: 'Red Hat Display', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
-      line-height: normal;
-      transition: .3s ease;
-
-      .arrow-right {
-        margin-left: 10px;
-        margin-bottom: -1px;
-      }
-
-      &:hover {
-        cursor: pointer;
-        background: var(--Background, #06131E);
-      }
-    }
+  /* Kreativa je 1244x700, a kutija je uza i visa — tekst je levo, telefon
+     desno, pa secemo vise sa desne strane da poruka ostane cela. */
+  .lovac-creative img {
+    object-position: 25% 50%;
   }
 }
 
-@media (max-width: 550px) {
+@media (max-width: 768px) {
   .blog-ad-item {
-    .blog-ad-fallback {
-      padding: 20px 22px;
-
-      .blog-ad-heading {
-        font-size: 21px;
-      }
-
-      .blog-ad-text {
-        font-size: 16px;
-        margin: 12px 0 20px;
-      }
+    .ad-slot-box {
+      flex: 0 0 auto;
+      min-height: 0;
+      aspect-ratio: 1244 / 700;
     }
   }
 }

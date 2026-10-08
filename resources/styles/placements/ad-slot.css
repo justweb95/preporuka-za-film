@@ -1,7 +1,8 @@
 /*
  * Fallback za nepopunjen AdSense slot.
  *
- * Podrazumevano stanje je fallback ("Postanite partner"), tako da nikad
+ * Podrazumevano stanje je fallback (Lovac na oglase kreativa, vidi
+ * placements/lovac-creative.blade.php), tako da nikad
  * nema prazne rupe — ni kad AdSense ne popuni, ni kad je JS ugasen,
  * ni dok ad jos nije stigao. Kad AdSense javi data-ad-status="filled",
  * ad-fallback.js postavi data-ad-state="filled" i fallback se sklanja.
@@ -109,7 +110,7 @@
  * Vecina display kreativa ima belu podlogu, pa se prazan prostor oko uze
  * kreative stopi sa njom i kartica deluje kao da je oglas pune sirine.
  * Vezano ISKLJUCIVO za [data-ad-state="filled"] — fallback ("Postanite
- * partner") ima beo tekst i logo, koji bi na beloj pozadini nestali.
+ * partner") je imao beo tekst i logo, koji bi na beloj pozadini nestali.
  */
 .ad-slot[data-ad-format='card'][data-ad-state='filled'] .ad-slot-box {
   background-color: #FFFFFF;
@@ -144,4 +145,57 @@
  */
 .ad-slot:not([data-ad-format='card']):not([data-ad-format='infeed'])[data-ad-state='filled'] .ad-slot-fallback {
   visibility: hidden;
+}
+
+/*
+ * Lovac na oglase kreativa — pokriva celu .ad-slot-box.
+ *
+ * Kutija uvek ima zadatu velicinu (vertical.css, mobile-inline.css,
+ * blog-infeed.css, category-page.css), pa kreativa moze da bude apsolutna
+ * u svim formatima. Slike su u 2x razmeri kutije, cover samo dosece ostatak.
+ */
+.ad-slot .lovac-creative {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/*
+ * Dok slot nije popunjen, prazan <ins> stoji PREKO kreative (z-index 2) i
+ * gutao bi klik — link na Lovac ne bi radio. Pointer-events se vraca cim
+ * AdSense javi "filled", pa pravi oglas ostaje klikabilan.
+ */
+.ad-slot:not([data-ad-state='filled']) .adsbygoogle {
+  pointer-events: none;
+}
+
+/* "Reklamirajte se kod nas" — diskretan link ISPOD kutije, nikad preko oglasa */
+.ad-advertise-link {
+  display: block;
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 2px 4px;
+  color: var(--Light, #EDFEEC);
+  opacity: .7;
+  font-family: 'Red Hat Display', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity .2s ease, color .2s ease;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+    color: var(--Green, #18BF7C);
+  }
 }

@@ -103,3 +103,71 @@ add_action('wp_head', function () {
         esc_url('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . PZF_ADSENSE_CLIENT)
     );
 }, 20);
+
+/**
+ * Fallback kreative — Lovac na oglase.
+ *
+ * Kad AdSense ne popuni slot, umesto praznog mesta ide nasa kreativa koja vodi
+ * na Google Play stranicu aplikacije. Slike su v2 "neon" set (jarka zelena — za tamne strane),
+ * u 2x velicini, u resources/images/lovac/.
+ *
+ * Svaki format ima glavnu i test varijantu (pravci iz briefa: A brend, B spojler,
+ * C "prodato je jutros", D "ti gledas film"). Varijanta se bira nasumicno po
+ * prikazu, a slovo ide u utm_content, pa se posle dve nedelje u analitici vidi
+ * koja donosi vise klikova — gubitnika samo izbaci iz niza.
+ *
+ * Play Store: utm_source/utm_campaign direktno u URL-u hvata Play Console
+ * (Acquisition izvestaji), a isti UTM-ovi u `referrer` parametru stizu do
+ * aplikacije kroz Install Referrer API.
+ */
+if (! defined('PZF_LOVAC_URL')) {
+    define('PZF_LOVAC_URL', 'https://play.google.com/store/apps/details?id=com.paki_dev.marketmonitorapp&hl=sr');
+}
+
+function pzf_lovac_variants() {
+    return [
+        'vertical'   => ['A', 'B'], // A glavni · B test
+        'horizontal' => ['A', 'D'], // A glavni · D test
+        'mobile'     => ['B', 'A'], // B glavni · A test
+        'card'       => ['A'],
+        'infeed'     => ['D', 'C'], // D glavni · C test
+    ];
+}
+
+/**
+ * Kreativa za dati format placement-a i kljuc slota.
+ *
+ * @return array{src: string, href: string, variant: string}
+ */
+function pzf_lovac_creative($format, $ad_slot = '') {
+    $files = [
+        'vertical'   => 'vertical-600-300',
+        'horizontal' => 'horizontal-980-250',
+        'mobile'     => 'mobile-inline',
+        'card'       => 'category-vertical',
+        'infeed'     => 'blog-infeed',
+    ];
+
+    $variants = pzf_lovac_variants();
+    $pool     = isset($variants[$format]) ? $variants[$format] : ['A'];
+    $variant  = $pool[array_rand($pool)];
+    $path     = 'images/lovac/lovac_' . $files[$format] . '_' . $variant . '_neon.webp';
+
+    $utm = [
+        'utm_source'   => 'preporukazafilm',
+        'utm_medium'   => 'banner',
+        'utm_campaign' => 'adsense-fallback',
+        'utm_content'  => ($ad_slot ?: $format) . '-' . $variant,
+    ];
+
+    $href = add_query_arg(
+        $utm + ['referrer' => rawurlencode(http_build_query($utm))],
+        PZF_LOVAC_URL
+    );
+
+    return [
+        'src'     => \Roots\asset($path)->uri(),
+        'href'    => $href,
+        'variant' => $variant,
+    ];
+}
