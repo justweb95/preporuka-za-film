@@ -1,4 +1,25 @@
-import { cyrillicFormat } from '@scripts/partials/textFormatingControler';
+// Tačka 0 (bezbednost): browser više NE zove api.themoviedb.org i ne zna TMDB token.
+// Svi podaci idu preko servera (AJAX `pzfilm_tmdb_movie`, keširano), a `save_movie` prima samo TMDB ID.
+
+function ajaxConfig() {
+  if (typeof pzfilm_globals !== 'undefined') {
+    return { url: pzfilm_globals.ajaxurl, nonce: pzfilm_globals.nonce };
+  }
+  if (typeof movieAjax !== 'undefined') {
+    return { url: movieAjax.ajax_url, nonce: movieAjax.nonce };
+  }
+  return { url: '/wp-admin/admin-ajax.php', nonce: '' };
+}
+
+async function postAjax(params) {
+  const { url, nonce } = ajaxConfig();
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ nonce, ...params }),
+  });
+  return res.json();
+}
 
 async function tmdbCallHandler(movieParams, is_single = false) {
   // If `is_single` is true, movieParams is a single movie object
@@ -13,49 +34,21 @@ async function tmdbCallHandler(movieParams, is_single = false) {
     const randomIndex = Math.floor(Math.random() * movieParams.length);
     movieToUse = movieParams[randomIndex];
   }
-  const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(movieToUse.movie_title)}&year=${movieToUse.movie_year}&language=sr-Latn&with_runtime.gte=40`;
-
-  const options = {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      Authorization: `Bearer ${TMDB_API_KEY}`
-    }
-  };
 
   try {
-    const res = await fetch(url, options);
-    const json = await res.json();
+    const json = await postAjax({
+      action: 'pzfilm_tmdb_movie',
+      title: movieToUse.movie_title || '',
+      year: movieToUse.movie_year || '',
+    });
 
-    const movie_result = json.results[0];
-    if (!movie_result) {
+    if (!json || !json.success || !json.data || !json.data.id) {
       throw new Error('Movie not found on TMDB');
     }
 
-    const movie_id = movie_result.id;
+    const single_movie_result = json.data;
 
-    let single_movie_result = await tmdbSingleMovieHandler(movie_id);
-    let single_movie_trailer = await movieTrailer(movie_id);
-    let single_movie_watch_on = await movieWatchOn(movie_id);
-    let single_movie_credits = await movieCredits(movie_id);
-
-    single_movie_result.video_trailer = single_movie_trailer.results[0] || null;
-    single_movie_result.movie_watch_on = single_movie_watch_on.results['US'] || { buy: [] };
-
-    single_movie_result.single_movie_cast = single_movie_credits.cast?.slice(0, 5) || [];
-    single_movie_result.single_movie_director = single_movie_credits.crew?.filter(m => m.department === 'Directing') || [];
-    single_movie_result.single_movie_writer = single_movie_credits.crew?.filter(m => m.department === 'Writing') || [];
-
-    single_movie_result.genres = single_movie_result.genres?.[0]?.name
-      ? cyrillicFormat(single_movie_result.genres[0].name.replace(/^"|"$/g, ''))
-      : 'Nepoznato';
-
-    single_movie_result.title = cyrillicFormat(single_movie_result.title || 'Naslov nedostupan');
-    single_movie_result.overview = single_movie_result.overview
-      ? cyrillicFormat(single_movie_result.overview)
-      : 'Opis filma trenutno nije dostupan';
-
-    const response = await createMoviePost(single_movie_result);
+    const response = await createMoviePost(single_movie_result.id);
     single_movie_result.url = response?.data?.post_url || '#';
 
     return single_movie_result;
@@ -106,27 +99,18 @@ async function tmdbAllMoviesHandler(movieParams) {
 }
 
 async function tmdbSingleMovieHandler(movie_id) {
-  const url = `https://api.themoviedb.org/3/movie/${movie_id}?language=sr-SR&include_video=true`;
-  return fetchDataControler(url);
+  const json = await postAjax({ action: 'pzfilm_tmdb_movie', tmdb_id: movie_id });
+  return json && json.success ? json.data : null;
 }
 
-
 async function movieTrailer(movie_id) {
-  const url = `https://api.themoviedb.org/3/movie/${movie_id}/videos?language=en-US`;
-  
-  return fetchDataControler(url);
+  const data = await tmdbSingleMovieHandler(movie_id);
+  return { results: data && data.video_trailer ? [data.video_trailer] : [] };
 }
 
 async function movieWatchOn(movie_id) {
-  const url = `https://api.themoviedb.org/3/movie/${movie_id}/watch/providers`;
-  
-  return fetchDataControler(url);
-}
-
-async function movieCredits(movie_id) {
-  const url = `https://api.themoviedb.org/3/movie/${movie_id}/credits?language=en-US`;
-  
-  return fetchDataControler(url);
+  const data = await tmdbSingleMovieHandler(movie_id);
+  return { results: data ? { US: data.movie_watch_on } : {} };
 }
 
 function formatDate(date) {
@@ -137,51 +121,12 @@ function formatDate(date) {
 }
 
 
-async function fetchDataControler(url) {
-  const options = {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      Authorization: `Bearer ${TMDB_API_KEY}`
-    }
-  };
-
-  return fetch(url, options)
-  .then(res => res.json())
-  .then(data => {
-    return data
-  })
-  .catch(err => {
-    return 'Something Went wrong' + err;
-  })
-}
-
-
-
-const createMoviePost = async (movie_data) => {
+const createMoviePost = async (tmdb_id) => {
   try {
-      const response = await fetch(movieAjax.ajax_url, {
-          method: 'POST',
-          headers: {
-              'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: new URLSearchParams({
-              action: 'save_movie',
-              nonce: movieAjax.nonce, 
-              movie_data: JSON.stringify({movie_data}), 
-          }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        // console.log('Movie created successfully!')
-        return data;
-      } else {
-        // console.log('Movie with this ID already exists!')  
-      }
+    const data = await postAjax({ action: 'save_movie', tmdb_id });
+    return data && data.success ? data : undefined;
   } catch (error) {
-    // console.log('Movie with this ID already exists! Post ID: ' + error)
+    return undefined;
   }
 };
 

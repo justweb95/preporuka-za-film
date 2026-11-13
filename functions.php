@@ -90,6 +90,7 @@ add_action('init', function () {
 });
 
 // Code for handle movie register custom post and saving
+require_once get_template_directory() . '/tmdb-service.php';
 require_once get_template_directory() . '/movie_controler.php';
 
 // Not Activated User Redirect

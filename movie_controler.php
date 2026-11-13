@@ -70,119 +70,102 @@ add_action( 'init', 'create_movie_post_type', 0 );
     add_action( 'wp_enqueue_scripts', 'enqueue_movie_frontend_scripts' );
 
 
+    /**
+     * Pravi `movie` post za film iz preporuke (anketa / napredna preporuka).
+     * Tačka 0 (bezbednost): browser šalje SAMO TMDB ID + nonce; naslov, opis, ekipu, žanr itd. server
+     * sam povlači sa TMDB-a (pzfilm_tmdb_movie_payload). Ograničenje: 30 novih zahteva na sat po IP-u.
+     * Odgovor je isti kao ranije (post_url), pa frontend radi kao i pre.
+     */
     function save_movie() {
-        // Get the movie data object from the POST request
-        $movie_data = isset( $_POST['movie_data'] ) ? json_decode( stripslashes( $_POST['movie_data'] ), true ) : null;
+        if ( ! pzfilm_verify_public_nonce() ) {
+            wp_send_json_error( array( 'message' => 'Invalid request' ), 403 );
+        }
+        pzfilm_rate_limit_or_die( 'save_movie', 60 );
 
-        // Extract values from the movie_data object
-        $movie_id = isset($movie_data['movie_data']['id']) ? sanitize_text_field($movie_data['movie_data']['id']) : '';
-        $title = isset($movie_data['movie_data']['title']) ? sanitize_text_field($movie_data['movie_data']['title']) : '';
-        $content = isset($movie_data['movie_data']['overview']) ? sanitize_textarea_field($movie_data['movie_data']['overview']) : '';
-        $adult = isset($movie_data['movie_data']['adult']) ? $movie_data['movie_data']['adult'] : false;
-        $backdrop_path = isset($movie_data['movie_data']['backdrop_path']) ? sanitize_text_field($movie_data['movie_data']['backdrop_path']) : '';
-        $poster_path = isset($movie_data['movie_data']['poster_path']) ? sanitize_text_field($movie_data['movie_data']['poster_path']) : '';
+        $movie_id = isset( $_POST['tmdb_id'] ) ? absint( $_POST['tmdb_id'] ) : 0;
+        if ( ! $movie_id ) {
+            wp_send_json_error( array( 'message' => 'Nedostaje TMDB ID.' ), 400 );
+        }
 
-        $director = isset($movie_data['movie_data']['single_movie_director']) ? 
-            array_map(function($item) {
-                return isset($item['name']) ? sanitize_text_field($item['name']) : '';
-            }, $movie_data['movie_data']['single_movie_director']) : 
-            array();
-
-        $writing = isset($movie_data['movie_data']['single_movie_writer']) ? 
-            array_map(function($item) {
-                return isset($item['name']) ? sanitize_text_field($item['name']) : '';
-            }, $movie_data['movie_data']['single_movie_writer']) : 
-            array();
-
-        $cast = isset($movie_data['movie_data']['single_movie_cast']) ? 
-            array_map(function($item) {
-                return isset($item['name']) ? sanitize_text_field($item['name']) : '';
-            }, $movie_data['movie_data']['single_movie_cast']) : 
-            array();
-
-        $budget = isset($movie_data['movie_data']['budget']) ? intval($movie_data['movie_data']['budget']) : 0;
-        $genres = isset($movie_data['movie_data']['genres']) ? sanitize_text_field($movie_data['movie_data']['genres']) : [];
-        $homepage = isset($movie_data['movie_data']['homepage']) ? esc_url_raw($movie_data['movie_data']['homepage']) : '';
-        $imdb_id = isset($movie_data['movie_data']['imdb_id']) ? sanitize_text_field($movie_data['movie_data']['imdb_id']) : '';
-        $watch_link = isset($movie_data['movie_data']['movie_watch_on']['link']) ? esc_url_raw($movie_data['movie_data']['movie_watch_on']['link']) : '';
-        $production_companies = isset($movie_data['movie_data']['production_companies']) ? json_encode($movie_data['movie_data']['production_companies']) : [];
-        $release_date = isset($movie_data['movie_data']['release_date']) ? sanitize_text_field($movie_data['movie_data']['release_date']) : '';
-        $runtime = isset($movie_data['movie_data']['runtime']) ? intval($movie_data['movie_data']['runtime']) : 0;
-        $status = isset($movie_data['movie_data']['status']) ? sanitize_text_field($movie_data['movie_data']['status']) : '';
-        $tagline = isset($movie_data['movie_data']['tagline']) ? sanitize_text_field($movie_data['movie_data']['tagline']) : '';
-        $vote_average = isset($movie_data['movie_data']['vote_average']) ? floatval($movie_data['movie_data']['vote_average']) : 0;
-        $vote_count = isset($movie_data['movie_data']['vote_count']) ? intval($movie_data['movie_data']['vote_count']) : 0;
-        $video_trailer = isset($movie_data['movie_data']['video_trailer']) ? json_encode($movie_data['movie_data']['video_trailer']) : '';
-
-        // Check if the movie already exists by checking the movie_id in the database
+        // Postoji li već? (isto kao ranije: post_status any)
         $existing_movie = get_posts( array(
             'post_type'   => 'movie',
             'meta_key'    => 'movie_id',
             'meta_value'  => $movie_id,
             'post_status' => 'any',
             'numberposts' => 1,
+            'fields'      => 'ids',
         ) );
 
         if ( $existing_movie ) {
-            $post_url = get_permalink($existing_movie[0]->ID);
-            wp_send_json_success(array( 'message' => 'Movie with this ID already exists', 'post_url' => $post_url ));
-            return;
+            wp_send_json_success( array( 'message' => 'Movie with this ID already exists', 'post_url' => get_permalink( $existing_movie[0] ) ) );
         }
-        
-        $genres = sanitize_text_field($genres);
-        $our_recommendations = 'false';
 
-        $category_id = wp_create_category($genres);
-        $post_data = array(
-            'post_title'   => $title,
-            'post_content' => $content,
-            'post_status'  => 'publish', 
-            'post_type'    => 'movie',
-            'post_author'  => get_current_user_id(),            
-        );
-        
-        // Insert the new movie post
-        $post_id = wp_insert_post( $post_data );
-        // Check if the post was created successfully
-        if ( $post_id ) {
-            wp_update_post(array(
-                'ID' => $post_id,
-                'comment_status' => 'open' // Set to 'closed' if you want to disable comments
-            ));
-            // Save category
-            wp_set_post_categories($post_id, array($category_id)); 
-            // Save additional metadata
-            update_post_meta($post_id, 'movie_id', $movie_id);
-            update_post_meta($post_id, 'adult', $adult);
-            update_post_meta($post_id, 'backdrop_path', $backdrop_path);
-            update_post_meta($post_id, 'poster_path', $poster_path);
-            update_post_meta($post_id, 'budget', $budget);
-            update_post_meta($post_id, 'genres', $genres);
-            update_post_meta($post_id, 'homepage', $homepage);
-            update_post_meta($post_id, 'imdb_id', $imdb_id);
-            update_post_meta($post_id, 'watch_link', $watch_link);
-            update_post_meta($post_id, 'production_companies', $production_companies);
-            update_post_meta($post_id, 'release_date', $release_date);
-            update_post_meta($post_id, 'runtime', $runtime);
-            update_post_meta($post_id, 'status', $status);
-            update_post_meta($post_id, 'tagline', $tagline);
-            update_post_meta($post_id, 'vote_average', $vote_average);
-            update_post_meta($post_id, 'vote_count', $vote_count);
-            update_post_meta($post_id, 'director', $director);
-            update_post_meta($post_id, 'cast', $cast);
-            update_post_meta($post_id, 'writing', $writing);
-            update_post_meta($post_id, 'video_trailer', $video_trailer);
-            update_post_meta($post_id, 'our_recommendations', $our_recommendations);
+        // Novi filmovi: strože ograničenje (svaki pravi post + do ~25 glumaca kasnije).
+        pzfilm_rate_limit_or_die( 'save_movie_create', 30 );
 
-            $post_url = get_permalink($post_id);
+        $data = pzfilm_tmdb_movie_payload( $movie_id );
+        if ( is_wp_error( $data ) ) {
+            wp_send_json_error( array( 'message' => 'Failed to create movie.' ), 'tmdb_not_found' === $data->get_error_code() ? 404 : 502 );
+        }
 
-            wp_send_json_success( array( 
-                'message' => 'Movie created successfully!', 
-                'post_url' => $post_url
-            ));
-        } else {
+        if ( ! empty( $data['adult'] ) || '' === trim( (string) $data['title'] ) || 'Naslov nedostupan' === $data['title'] ) {
+            wp_send_json_error( array( 'message' => 'Failed to create movie.' ), 422 );
+        }
+
+        $names = static function ( $list ) {
+            return array_values( array_filter( array_map( static fn( $p ) => sanitize_text_field( $p['name'] ?? '' ), (array) $list ) ) );
+        };
+
+        $title        = sanitize_text_field( $data['title'] );
+        $content      = sanitize_textarea_field( $data['overview'] );
+        $genres       = sanitize_text_field( $data['genres'] );
+        $watch_link   = esc_url_raw( $data['movie_watch_on']['link'] ?? '' );
+        $video        = $data['video_trailer'];
+
+        $category_id = wp_create_category( $genres );
+        $post_id = wp_insert_post( array(
+            'post_title'     => $title,
+            'post_content'   => $content,
+            'post_status'    => 'publish',
+            'post_type'      => 'movie',
+            'post_author'    => get_current_user_id(),
+            'comment_status' => 'open',
+        ) );
+
+        if ( ! $post_id || is_wp_error( $post_id ) ) {
             wp_send_json_error( array( 'message' => 'Failed to create movie.' ) );
         }
+
+        wp_set_post_categories( $post_id, array( $category_id ) );
+        update_post_meta( $post_id, 'movie_id', $movie_id );
+        update_post_meta( $post_id, 'adult', false );
+        update_post_meta( $post_id, 'backdrop_path', sanitize_text_field( $data['backdrop_path'] ) );
+        update_post_meta( $post_id, 'poster_path', sanitize_text_field( $data['poster_path'] ) );
+        update_post_meta( $post_id, 'budget', (int) $data['budget'] );
+        update_post_meta( $post_id, 'genres', $genres );
+        update_post_meta( $post_id, 'homepage', esc_url_raw( $data['homepage'] ) );
+        update_post_meta( $post_id, 'imdb_id', sanitize_text_field( $data['imdb_id'] ) );
+        update_post_meta( $post_id, 'watch_link', $watch_link );
+        update_post_meta( $post_id, 'production_companies', wp_json_encode( $data['production_companies'] ) );
+        update_post_meta( $post_id, 'release_date', sanitize_text_field( $data['release_date'] ) );
+        update_post_meta( $post_id, 'runtime', (int) $data['runtime'] );
+        update_post_meta( $post_id, 'status', sanitize_text_field( $data['status'] ) );
+        update_post_meta( $post_id, 'tagline', sanitize_text_field( $data['tagline'] ) );
+        update_post_meta( $post_id, 'vote_average', (float) $data['vote_average'] );
+        update_post_meta( $post_id, 'vote_count', (int) $data['vote_count'] );
+        update_post_meta( $post_id, 'director', $names( $data['single_movie_director'] ) );
+        update_post_meta( $post_id, 'cast', $names( $data['single_movie_cast'] ) );
+        update_post_meta( $post_id, 'writing', $names( $data['single_movie_writer'] ) );
+        update_post_meta( $post_id, 'video_trailer', $video ? wp_json_encode( $video ) : '' );
+        update_post_meta( $post_id, 'video_is_trailer', ! empty( $data['video_is_trailer'] ) ? '1' : '0' );
+        update_post_meta( $post_id, 'original_title', sanitize_text_field( $data['original_title'] ) );
+        update_post_meta( $post_id, 'our_recommendations', 'false' );
+
+        wp_send_json_success( array(
+            'message'  => 'Movie created successfully!',
+            'post_url' => get_permalink( $post_id ),
+        ) );
     }
 
     add_action( 'wp_ajax_save_movie', 'save_movie' );
@@ -190,7 +173,7 @@ add_action( 'init', 'create_movie_post_type', 0 );
 
 
     function pzfilm_fetch_tmdb_movie_overview_en( $tmdb_movie_id ) {
-        $tmdb_api_key = env( 'PUBLIC_TMDB_API_KEY' );
+        $tmdb_api_key = pzfilm_tmdb_token();
 
         if ( empty( $tmdb_api_key ) || empty( $tmdb_movie_id ) ) {
             return new WP_Error( 'missing_tmdb_config', 'TMDB konfiguracija nije dostupna.' );
@@ -627,7 +610,7 @@ function pzfilm_normalize_people_cache( $cache ) {
 }
 
 function pzfilm_fetch_tmdb_movie_credits_en( $tmdb_movie_id ) {
-    $tmdb_api_key = env( 'PUBLIC_TMDB_API_KEY' );
+    $tmdb_api_key = pzfilm_tmdb_token();
     $tmdb_movie_id = absint( $tmdb_movie_id );
 
     if ( empty( $tmdb_api_key ) || empty( $tmdb_movie_id ) ) {
@@ -689,7 +672,7 @@ function pzfilm_tmdb_movie_poster_url( $poster_path ) {
 }
 
 function pzfilm_fetch_tmdb_person_details_en( $tmdb_person_id ) {
-    $tmdb_api_key = env( 'PUBLIC_TMDB_API_KEY' );
+    $tmdb_api_key = pzfilm_tmdb_token();
     $tmdb_person_id = absint( $tmdb_person_id );
 
     if ( empty( $tmdb_api_key ) || empty( $tmdb_person_id ) ) {
@@ -863,7 +846,7 @@ function pzfilm_translate_biography_to_serbian( $text ) {
 }
 
 function pzfilm_fetch_tmdb_person_combined_credits_en( $tmdb_person_id ) {
-    $tmdb_api_key = env( 'PUBLIC_TMDB_API_KEY' );
+    $tmdb_api_key = pzfilm_tmdb_token();
     $tmdb_person_id = absint( $tmdb_person_id );
 
     if ( empty( $tmdb_api_key ) || empty( $tmdb_person_id ) ) {
@@ -940,7 +923,7 @@ function pzfilm_find_movie_post_id_by_tmdb_id( $tmdb_movie_id ) {
  *                         sajtu), ili WP_Error na konfiguracionu/rate-limit gresku.
  */
 function pzfilm_fetch_tmdb_similar_movies( $tmdb_movie_id ) {
-    $tmdb_api_key = env( 'PUBLIC_TMDB_API_KEY' );
+    $tmdb_api_key = pzfilm_tmdb_token();
     $tmdb_movie_id = absint( $tmdb_movie_id );
 
     if ( empty( $tmdb_api_key ) || empty( $tmdb_movie_id ) ) {
@@ -1989,6 +1972,8 @@ function pzfilm_build_people_cache_from_credits( $credits ) {
 
 function refresh_movie_people() {
     check_ajax_referer( 'pzfilm_global_nonce', 'nonce' );
+    // Tačka 0: ograničenje po IP-u (svaki poziv bez keša može da napravi do ~25 pz_person postova).
+    pzfilm_rate_limit_or_die( 'refresh_movie_people', 60 );
 
     $post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
     $tmdb_movie_id = isset( $_POST['tmdb_movie_id'] ) ? absint( $_POST['tmdb_movie_id'] ) : 0;
