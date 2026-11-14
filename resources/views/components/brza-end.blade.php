@@ -17,8 +17,8 @@
   </div>
   @if($pz_daily)
     <p class="pz-brza-end-daily" data-pf-daily data-pf-day="{{ $pz_day }}">
-      <a href="{{ pzfilm_page_url('pogodi-film') }}" data-cta-click>🎬 Igraj: Pogodi film dana #{{ $pz_day }} →</a>
+      <a href="{{ pzfilm_page_url('pogodi-film') }}" data-cta-click><span class="pz-daily-text">🎬 Igraj Pogodi film dana #{{ $pz_day }}</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </p>
-    <p class="pz-brza-end-more">Ostale igre: <a href="{{ pzfilm_page_url('ili') }}">Ili-Ili</a> · <a href="{{ pzfilm_page_url('tocak-srece') }}">Točak sreće</a></p>
+    <p class="pz-brza-end-more"><a href="{{ pzfilm_page_url('ili') }}">Ili-Ili</a> <a href="{{ pzfilm_page_url('tocak-srece') }}">Točak sreće</a></p>
   @endif
 </section>

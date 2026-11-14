@@ -133,8 +133,8 @@
       <li id="movie_name">{{ $title }}</li>
     </ul>
 
-    {{-- v4.3 (2a): Brza preporuka - prvo pitanje, sa glavnim žanrom filma i linkom "nešto slično ovom filmu" --}}
-    @include('components.brza-strip', ['izvor' => 'film_vrh', 'zanr' => pzfilm_movie_main_genre($movie_id), 'slicno' => (int) get_post_meta($movie_id, 'movie_id', true)])
+    {{-- v4.3 (2a): Brza preporuka - prvo pitanje, sa glavnim žanrom filma (v4.5: bez linka "nešto slično") --}}
+    @include('components.brza-strip', ['izvor' => 'film_vrh', 'zanr' => pzfilm_movie_main_genre($movie_id)])
 
     {{-- Share On Single Movie --}}
     <article class="share_on">

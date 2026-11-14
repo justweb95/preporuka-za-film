@@ -116,3 +116,47 @@
 .pf-genre-chip--daily { border-style: dashed; color: #B3C2CD; }
 @media (prefers-reduced-motion: reduce) { .pf-genre-chip { transition: none; } }
 .mq-genre-picker { margin: 0 0 18px; min-height: 72px; }
+
+/* v4.5: kategorija - "Naši blogovi o …" (kartice kao na /blog/, karusel sa scroll-snap) */
+.pz-cat-blogs { padding: 24px 0 48px; }
+.pz-cat-blogs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  h2 { color: var(--Light, #EDFEEC); font-family: "Red Hat Display", sans-serif; font-size: 28px; font-weight: 700; }
+}
+.pz-carousel-nav { display: flex; gap: 8px; }
+.pz-carousel-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(24, 191, 124, 0.5);
+  background: transparent;
+  color: var(--Green, #18BF7C);
+  cursor: pointer;
+  transition: background-color .2s ease;
+  &:hover { background: rgba(24, 191, 124, 0.12); }
+  &:disabled { opacity: .35; cursor: default; }
+}
+.blog_list.pz-cat-blogs.is-carousel .pz-cat-blogs-track {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding-bottom: 6px;
+  &::-webkit-scrollbar { display: none; }
+  .blog_post_item { flex: 0 0 calc(50% - 18px); scroll-snap-align: start; }
+}
+@media (max-width: 760px) {
+  .pz-cat-blogs-head h2 { font-size: 22px; }
+  .blog_list.pz-cat-blogs.is-carousel .pz-cat-blogs-track .blog_post_item { flex-basis: 85%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blog_list.pz-cat-blogs.is-carousel .pz-cat-blogs-track { scroll-behavior: auto; }
+}

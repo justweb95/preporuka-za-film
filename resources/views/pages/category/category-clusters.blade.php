@@ -1,8 +1,8 @@
 {{--
-  v4 (C2): "Naše liste i recenzije" na kategoriji žanra (pillar stranica klastera). Do 8 postova koji su
-  u ovoj kategoriji ili pominju njene filmove (pzfilm_category_cluster_posts). Samo prva strana; ako
-  nema postova, blok se ne prikazuje. Renderuje se na serveru, obični linkovi (bez CLS-a: slike imaju
-  dimenzije, blok je ispod liste filmova).
+  v4.2 (C2) / v4.5: "Naši blogovi o {žanr}" na kategoriji žanra. Do 8 postova koji su u ovoj kategoriji ili
+  pominju njene filmove (pzfilm_category_cluster_posts). Samo prva strana; bez postova se ne prikazuje.
+  Kartice = partials.blog-card (iste kao na /blog/). Više od 2 posta -> karusel (CSS scroll-snap + strelice,
+  par linija JS-a u category-page.js). Svi postovi su u HTML-u kao obični linkovi; slike lazy + srcset.
 --}}
 @php
   $pz_term = get_queried_object();
@@ -10,26 +10,37 @@
   $pz_cluster = ($pz_term instanceof WP_Term && $pz_paged === 1 && function_exists('pzfilm_category_cluster_posts'))
     ? pzfilm_category_cluster_posts($pz_term->term_id, 8)
     : [];
+  $pz_locative = [
+    'akcioni' => 'akcionim filmovima', 'avanturisticki' => 'avanturističkim filmovima', 'crtani' => 'crtanim filmovima',
+    'dokumentarni' => 'dokumentarnim filmovima', 'drama' => 'dramama', 'fantastika' => 'filmovima fantastike',
+    'horor' => 'horor filmovima', 'istorijski' => 'istorijskim filmovima', 'komedija' => 'komedijama',
+    'krimi' => 'krimi filmovima', 'ljubavni' => 'ljubavnim filmovima', 'misterija' => 'filmovima misterije',
+    'muzicki' => 'muzičkim filmovima', 'naucna-fantastika' => 'filmovima naučne fantastike',
+    'porodicni' => 'porodičnim filmovima', 'ratni' => 'ratnim filmovima', 'triler' => 'trilerima', 'vestern' => 'vesternima',
+  ];
+  $pz_title = 'Naši blogovi o ' . ($pz_term instanceof WP_Term ? ($pz_locative[$pz_term->slug] ?? 'filmovima') : 'filmovima');
+  $pz_is_carousel = count($pz_cluster) > 2;
 @endphp
 
 @if(!empty($pz_cluster))
-  <section class="sm-lists-section pz-cat-cluster" aria-labelledby="pz-cat-cluster-title">
-    <div class="container sm-lists-holder">
-      <h2 id="pz-cat-cluster-title">Naše liste i recenzije: {{ mb_strtolower($pz_term->name) }} filmovi</h2>
-      <ul class="sm-lists-grid">
-        @foreach($pz_cluster as $pid)
-          @php $pc = get_the_category($pid); $pc_name = $pc ? $pc[0]->name : 'Blog'; @endphp
-          <li>
-            <a class="sm-lists-card" href="{{ get_permalink($pid) }}">
-              @if(has_post_thumbnail($pid))
-                {!! get_the_post_thumbnail($pid, 'medium', ['loading' => 'lazy', 'decoding' => 'async', 'alt' => '']) !!}
-              @endif
-              <span class="sm-lists-meta">{{ $pc_name }}</span>
-              <span class="sm-lists-title">{{ get_the_title($pid) }}</span>
-            </a>
-          </li>
-        @endforeach
-      </ul>
+  <section class="blog_list pz-cat-blogs{{ $pz_is_carousel ? ' is-carousel' : '' }}" aria-labelledby="pz-cat-blogs-title" data-pz-carousel>
+    <div class="container pz-cat-blogs-head">
+      <h2 id="pz-cat-blogs-title">{{ $pz_title }}</h2>
+      @if($pz_is_carousel)
+        <div class="pz-carousel-nav">
+          <button type="button" class="pz-carousel-btn" data-pz-carousel-prev aria-label="Prethodni blogovi">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="pz-carousel-btn" data-pz-carousel-next aria-label="Sledeći blogovi">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      @endif
+    </div>
+    <div class="blog_list_holder container pz-cat-blogs-track" data-pz-carousel-track>
+      @foreach($pz_cluster as $pid)
+        @include('partials.blog-card', ['blog_post' => get_post($pid), 'lazy' => true, 'title_tag' => 'h3', 'sizes' => '(max-width: 760px) 85vw, 600px'])
+      @endforeach
     </div>
   </section>
 @endif

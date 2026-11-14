@@ -33,7 +33,7 @@
       @endphp
       @if(!empty($pz_genres))
         <div class="pf-genre-picker" id="pf-genre-picker" data-zanr="{{ $pz_zanr_name ? $pz_zanr : '' }}" data-zanr-name="{{ $pz_zanr_name }}">
-          <p class="pf-genre-title">{{ $pz_zanr_name ? 'Igraš po žanru: ' . $pz_zanr_name : 'Ili igraj po žanru – bez ograničenja' }}</p>
+          <p class="pf-genre-title">{{ $pz_zanr_name ? 'Igraš žanr ' . $pz_zanr_name : 'Ili igraj po žanru, bez ograničenja' }}</p>
           <ul class="pf-genre-chips">
             @foreach($pz_genres as $g)
               <li><a class="pf-genre-chip{{ $g['slug'] === $pz_zanr ? ' is-active' : '' }}" href="{{ add_query_arg('zanr', $g['slug'], $pz_base) }}" @if($g['slug'] === $pz_zanr) aria-current="true" @endif>{{ $g['name'] }}</a></li>

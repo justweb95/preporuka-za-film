@@ -79,7 +79,7 @@
         <div class="pzp-hero-text">
           <p class="pzp-eyebrow">
             <span class="pzp-eyebrow-dot" aria-hidden="true"></span>
-            {{ $v['role_word'] ? ucfirst($v['role_word']) : $dept_label }}@if($career_line) · {{ $career_line }}@endif
+            <span>{{ $v['role_word'] ? ucfirst($v['role_word']) : $dept_label }}</span>@if($career_line)<span class="pzp-eyebrow-sep" aria-hidden="true"></span><span>{{ $career_line }}</span>@endif
           </p>
           <h1 class="pzp-name">{{ $v['name'] }}</h1>
           @if($v['name_sr'])
@@ -164,7 +164,7 @@
                     <span class="pzp-trivia-num" aria-hidden="true">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</span>
                     <p>{{ pzfilm_annotate_sr_titles($t['text'], $annot) }}</p>
                     <a class="pzp-source" href="{{ $t['url'] }}" target="_blank" rel="noopener nofollow">
-                      Izvor: {{ preg_replace('~^https?://(www\.)?([^/]+).*$~', '$2', $t['url']) }}
+                      Izvor {{ preg_replace('~^https?://(www\.)?([^/]+).*$~', '$2', $t['url']) }}
                     </a>
                   </li>
                 @endforeach
@@ -241,7 +241,7 @@
                     @if(!empty($m['title_sr']) && mb_strtolower($m['title_sr']) !== mb_strtolower($m['title']))
                       <span class="pzp-movie-sr">{{ $m['title_sr'] }}</span>
                     @endif
-                    <span class="pzp-movie-meta">{{ $m['year'] }}@if(!empty($m['character'])) · {{ $m['character'] }}@endif</span>
+                    <span class="pzp-movie-meta">{{ $m['year'] }}@if(!empty($m['character'])), kao {{ $m['character'] }}@endif</span>
                   </span>
                 @if($m['permalink'])</a>@else</div>@endif
               </li>
@@ -265,7 +265,7 @@
         </div>
 
         @if(!empty($filmography))
-          <p class="pzp-muted">{{ $section_label }} · {{ count($filmography) }} {{ $film_word(count($filmography)) }}, od najnovijeg</p>
+          <p class="pzp-muted">{{ $section_label }}, {{ count($filmography) }} {{ $film_word(count($filmography)) }}, od najnovijeg</p>
           <ol class="pzp-timeline" id="pz-filmography-list" data-pzp-timeline>
             @php $prev_year = null; @endphp
             @foreach($filmography as $i => $m)
@@ -292,7 +292,7 @@
                     @if(!empty($m['title_sr']) && mb_strtolower($m['title_sr']) !== mb_strtolower($m['title']))
                       <span class="pzp-tl-sr">{{ $m['title_sr'] }}</span>
                     @endif
-                    <span class="pzp-tl-role">{{ $section_label === 'Režija' ? 'Režija' : ($m['character'] ? 'Uloga: ' . $m['character'] : 'Uloga nije navedena') }}</span>
+                    <span class="pzp-tl-role">{{ $section_label === 'Režija' ? 'Režija' : ($m['character'] ? 'kao ' . $m['character'] : 'Uloga nije navedena') }}</span>
                   </span>
                 </article>
               </li>
@@ -401,8 +401,8 @@
           @endforeach
         </ul>
         <p class="pzp-muted">
-          Podaci o filmografiji, datumu i mestu rođenja i fotografija: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
-          @if($v['sr_updated']) Tekst na srpskom ažuriran: <time datetime="{{ $v['sr_updated'] }}">{{ pzfilm_sr_date($v['sr_updated']) }}</time>.@endif
+          Podatke o filmografiji, datumu i mestu rođenja i fotografiju daje TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
+          @if($v['sr_updated']) Tekst na srpskom ažuriran <time datetime="{{ $v['sr_updated'] }}">{{ pzfilm_sr_date($v['sr_updated']) }}</time>.@endif
         </p>
       </section>
     </div>

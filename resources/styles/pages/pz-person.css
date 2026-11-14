@@ -745,3 +745,6 @@ a.pzp-movie:hover .pzp-movie-poster {
   .pzp-tl-title { font-size: 16px; }
   .pzp-section-head { flex-direction: column; align-items: flex-start; }
 }
+
+/* v4.5: nadnaslov bez znaka "·" - delovi razdvojeni malim krugom iz CSS-a */
+.pzp-eyebrow-sep { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .6; }

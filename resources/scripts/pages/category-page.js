@@ -105,6 +105,26 @@ function updateSortUi(sortValue) {
 // Povratak iz bfcache-a: skini stanje "učitava se" koje je ostalo od klika na sortiranje.
 window.addEventListener('pageshow', () => setCategoryLoadingState(false));
 
+// v4.5: karusel "Naši blogovi o …" - strelice pomeraju za širinu jedne kartice (prevlačenje radi samo po sebi).
+function initBlogCarousel() {
+  document.querySelectorAll('[data-pz-carousel].is-carousel').forEach((root) => {
+    const track = root.querySelector('[data-pz-carousel-track]');
+    const prev = root.querySelector('[data-pz-carousel-prev]');
+    const next = root.querySelector('[data-pz-carousel-next]');
+    if (!track || !prev || !next) return;
+    const step = () => (track.querySelector('.blog_post_item')?.getBoundingClientRect().width || track.clientWidth) + 36;
+    const sync = () => {
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+    next.addEventListener('click', () => track.scrollBy({ left: step() }));
+    track.addEventListener('scroll', sync, { passive: true });
+    sync();
+  });
+}
+initBlogCarousel();
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initCategorySortFilter);
 } else {

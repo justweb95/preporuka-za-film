@@ -11,14 +11,15 @@
 
 /** Dozvoljena mesta (parametar izvor i GA4 placement). */
 const PZFILM_CTA_PLACEMENTS = array(
-    'zaglavlje', 'kategorija_vrh', 'film_vrh', 'film_dno', 'blog_sredina', 'blog_kraj', 'glumac', '404',
+    'zaglavlje', 'blog_arhiva', 'kategorija_vrh', 'film_vrh', 'film_dno', 'blog_sredina', 'blog_kraj', 'glumac', '404',
     'pretraga_prazno', 'futer',
 );
 
 /** Prvo pitanje ankete: tekst, da li je višestruki izbor i odgovori (ključ = vrednost u URL-u p1). */
 function pzfilm_anketa_q1() {
     return array(
-        'text'    => 'Kakav film želite da gledate večeras?',
+        'text'    => 'Kakav film želite da gledate večeras?', // u anketi (ne menja se)
+        'text_ti' => 'Kakav film želiš da gledaš večeras?',   // v4.5: u traci, oblik sa "ti" kao ostatak sajta
         'multi'   => false, // radio - jedan odgovor
         'name'    => 'film',
         'options' => array(
@@ -133,4 +134,71 @@ function pzfilm_anketa_slicno( $tmdb_id ) {
     $orig = trim( (string) get_post_meta( $post_id, 'original_title', true ) );
     $date = (string) get_post_meta( $post_id, 'release_date', true );
     return array( 'title' => $orig ?: get_the_title( $post_id ), 'year' => $date ? substr( $date, 0, 4 ) : '' );
+}
+
+/**
+ * v4.5: ponderisana ocena filma - ISTA formula kao sortiranje "Najbolje ocenjeni" na kategoriji
+ * (category-list.blade.php je zove): WR = v/(v+m)*R + m/(v+m)*C, m = 300, C = 6.5; bez vote_count v = m.
+ */
+function pzfilm_movie_weighted_score( $movie_id ) {
+    $imdb = (float) str_replace( ',', '.', (string) get_post_meta( $movie_id, 'imdb_rating', true ) );
+    $vote = (float) str_replace( ',', '.', (string) get_post_meta( $movie_id, 'vote_average', true ) );
+    $raw = $imdb > 0 ? $imdb : $vote;
+    $count_raw = get_post_meta( $movie_id, 'vote_count', true );
+    $m = 300;
+    $c = 6.5;
+    $v = '' === $count_raw ? $m : max( 0, (int) $count_raw );
+    return $raw > 0 ? ( $v / ( $v + $m ) ) * $raw + ( $m / ( $v + $m ) ) * $c : 0;
+}
+
+/**
+ * v4.5 (5): rezervni predlog kad AI nije dostupan (limit, greška, timeout) - 6 najbolje ocenjenih filmova
+ * iz baze za žanr iz ankete (vrednost iz 3. pitanja, npr. "Action"), inače najbolje ocenjeni uopšte.
+ * Bez AI poziva. Keš 6 h po žanru.
+ */
+add_action( 'wp_ajax_pzfilm_anketa_fallback', 'pzfilm_anketa_fallback_ajax' );
+add_action( 'wp_ajax_nopriv_pzfilm_anketa_fallback', 'pzfilm_anketa_fallback_ajax' );
+
+function pzfilm_anketa_fallback_ajax() {
+    check_ajax_referer( 'pzfilm_global_nonce', 'nonce' );
+    if ( function_exists( 'pzfilm_rate_limit_or_die' ) ) {
+        pzfilm_rate_limit_or_die( 'anketa_fallback', 120 );
+    }
+    $values = array_filter( array_map( 'sanitize_text_field', explode( ',', (string) wp_unslash( $_POST['zanr'] ?? '' ) ) ) );
+    $by_value = array_flip( pzfilm_anketa_genre_map() ); // "Action" => "akcioni"
+    $slug = '';
+    foreach ( $values as $val ) {
+        if ( isset( $by_value[ $val ] ) && get_category_by_slug( $by_value[ $val ] ) ) {
+            $slug = $by_value[ $val ];
+            break;
+        }
+    }
+    $key = 'pzfilm_anketa_fb_' . ( $slug ?: 'sve' );
+    $out = get_transient( $key );
+    if ( ! is_array( $out ) ) {
+        $args = array( 'post_type' => 'movie', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'no_found_rows' => true );
+        if ( $slug ) {
+            $args['category_name'] = $slug;
+        }
+        $scored = array();
+        foreach ( get_posts( $args ) as $id ) {
+            $scored[ $id ] = pzfilm_movie_weighted_score( $id );
+        }
+        arsort( $scored );
+        $out = array();
+        foreach ( array_slice( array_keys( $scored ), 0, 6 ) as $id ) {
+            $poster = ltrim( (string) get_post_meta( $id, 'poster_path', true ), '/' );
+            $date = (string) get_post_meta( $id, 'release_date', true );
+            $out[] = array(
+                'title'  => html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ),
+                'url'    => get_permalink( $id ),
+                'year'   => $date ? substr( $date, 0, 4 ) : '',
+                'rating' => round( (float) get_post_meta( $id, 'vote_average', true ), 1 ),
+                'poster' => $poster ? 'https://image.tmdb.org/t/p/w185/' . $poster : '',
+            );
+        }
+        set_transient( $key, $out, 6 * HOUR_IN_SECONDS );
+    }
+    $genre = $slug ? get_category_by_slug( $slug ) : null;
+    wp_send_json_success( array( 'genre' => $genre ? $genre->name : '', 'movies' => $out ) );
 }

@@ -98,7 +98,7 @@
 
     <footer class="pz-watch-foot">
       <p>
-        Podaci: <a href="https://www.justwatch.com/" target="_blank" rel="noopener nofollow">JustWatch</a>
+        Podatke daje <a href="https://www.justwatch.com/" target="_blank" rel="noopener nofollow">JustWatch</a>
         preko <a href="https://www.themoviedb.org/" target="_blank" rel="noopener nofollow">TMDB</a>.
         @if($pz_watch['fetched_at'])
           Osveženo <time datetime="{{ wp_date('Y-m-d', $pz_watch['fetched_at']) }}">{{ wp_date('j. n. Y.', $pz_watch['fetched_at']) }}</time>

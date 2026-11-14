@@ -11,7 +11,7 @@
   ];
   $pz_h1 = ($category instanceof WP_Term && isset($pz_blog_h1[$category->slug]))
     ? $pz_blog_h1[$category->slug]
-    : (($category instanceof WP_Term) ? $category->name : 'Blog: top liste i recenzije filmova');
+    : (($category instanceof WP_Term) ? $category->name : 'Top liste i recenzije filmova');
 
 ?>
 
@@ -40,5 +40,9 @@
       <h1>{{ $pz_h1 }}</h1>
       <h2>Pratite aktuelnosti iz sveta kinematografije</h2>
     </div>
+    {{-- v4.5: Brza preporuka na /blog/ (jedini poziv na toj stranici; arhive kategorija bloga je nemaju) --}}
+    @if(is_page('blog'))
+      @include('components.brza-strip', ['izvor' => 'blog_arhiva'])
+    @endif
   </div>
 </section>

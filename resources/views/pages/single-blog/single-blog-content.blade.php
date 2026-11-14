@@ -39,7 +39,7 @@
       <p class="sb_date"><time datetime="{{ get_the_date('c', $blog_post) }}">{{ $post_date }}</time></p>
       @if($show_updated)
         <span class="line-devider" aria-hidden="true">-</span>
-        <p class="sb_date sb_updated">Ažurirano: <time datetime="{{ get_the_modified_date('c', $blog_post) }}">{{ pzfilm_sr_date(get_the_modified_date('Y-m-d', $blog_post)) }}</time></p>
+        <p class="sb_date sb_updated">Ažurirano <time datetime="{{ get_the_modified_date('c', $blog_post) }}">{{ pzfilm_sr_date(get_the_modified_date('Y-m-d', $blog_post)) }}</time></p>
       @endif
       <span class="line-devider" aria-hidden="true">-</span>
       <p class="sb_read_time">{{ $read_time }}/min čitanja</p>
@@ -74,7 +74,7 @@
 
     @if(!empty($genre_cats))
       <p class="sb_more_genre">
-        Više iz žanra:
+        Više iz žanra
         @foreach($genre_cats as $gi => $gc)
           <a href="{{ get_category_link($gc->term_id) }}">{{ mb_strtoupper(mb_substr(mb_strtolower($gc->name), 0, 1)) . mb_substr(mb_strtolower($gc->name), 1) }}</a>@if($gi < count($genre_cats) - 1), @endif
         @endforeach

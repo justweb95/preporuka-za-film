@@ -229,13 +229,16 @@
     </nav>
 
     <ul class="search-login-list">
-      {{-- v4.3 (2c): stalno vidljivo dugme "Brza preporuka" (meni "Preporuke" ostaje) --}}
+{{-- v4.5: dugme "Brza preporuka" u zaglavlju je ISKLJUČENO (Pavle). Za vraćanje: obriši ovaj
+     Blade komentar oko bloka (GA4 mesto 'zaglavlje' tada ponovo šalje cta_view/cta_click).
+      <!-- v4.3 (2c): stalno vidljivo dugme "Brza preporuka" (meni "Preporuke" ostaje) -->
       <li class="link-item pz-header-brza" data-pz-cta="zaglavlje" data-cta-type="dugme">
         <a class="pz-header-brza-btn" href="{{ pzfilm_anketa_url('zaglavlje') }}" data-cta-click>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
           <span>Brza preporuka</span>
         </a>
       </li>
+--}}
       <li class="link-item search">
         <input id="movie-search" class="link-search-input" type="text" aria-label="Search" placeholder="Pretraga..."> 
         <svg id="movie-search-submit" aria-label="Search" class="link-search-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -260,11 +263,14 @@
     </ul>
 
 
-    {{-- v4.3 (2c): Brza preporuka i na tabletu/telefonu (ispod 1280px lista iznad je skrivena) --}}
+{{-- v4.5: dugme "Brza preporuka" u zaglavlju je ISKLJUČENO (Pavle). Za vraćanje: obriši ovaj
+     Blade komentar oko bloka (GA4 mesto 'zaglavlje' tada ponovo šalje cta_view/cta_click).
+    <!-- v4.3 (2c): Brza preporuka i na tabletu/telefonu (ispod 1280px lista iznad je skrivena) -->
     <a class="pz-header-brza-mobile" href="{{ pzfilm_anketa_url('zaglavlje') }}" data-pz-cta="zaglavlje" data-cta-type="dugme" data-cta-click aria-label="Brza preporuka">
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
       <span>Brza preporuka</span>
     </a>
+--}}
     <svg class="burger-open-btn" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect y="0.00012207" width="40" height="40" rx="20" fill="#22374A"/>
       <path fill-rule="evenodd" clip-rule="evenodd" d="M20 11.0001H11V13.2501H20V11.0001ZM11 21.1251V18.8751H29V21.1251H11ZM20 26.7501H29V29.0001H20V26.7501Z" fill="#EDFEEC"/>

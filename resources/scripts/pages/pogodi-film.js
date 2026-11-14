@@ -174,8 +174,7 @@ function startCountdown(el) {
 
 function streakText(s) {
   if (!s.count) return '';
-  const d = s.count % 10 === 1 && s.count % 100 !== 11 ? 'dan' : 'dana';
-  return `Niz: ${s.count} ${d} zaredom${s.best > s.count ? ` · rekord ${s.best}` : ''}`;
+  return `Niz od ${s.count} dana zaredom${s.best > s.count ? `. Rekord ${s.best}` : ''}`;
 }
 
 /** Panel posle igre (i na početnoj ako je danas već odigrano): niz, odbrojavanje, deljenje, druge igre. */
@@ -189,7 +188,7 @@ function renderAfterPanel(host, record) {
       <p class="pf-after-streak"></p>
       <p class="pf-after-countdown" aria-live="off"></p>
       <div class="pf-after-share"></div>
-      <p class="pf-after-more">Dok čekaš: <a href="../filmski-kviz/">Filmski kviz</a> · <a href="../vise-manje/">Više ili manje</a> · <a href="../anketa/">Brza preporuka</a></p>`;
+      <p class="pf-after-more">Dok čekaš igraj <a href="../filmski-kviz/">Filmski kviz</a> <a href="../vise-manje/">Više ili manje</a> <a href="../anketa/">Brza preporuka</a></p>`;
     host.appendChild(panel);
   }
   const s = readStreak();
@@ -221,7 +220,7 @@ async function initGame() {
   const played = getPlayedTodayRecord();
   if (isGenreMode) {
     // Po žanru se igra bez ograničenja - dnevna brava ne važi.
-    startButton.textContent = `Počni: ${genreName}`;
+    startButton.textContent = `Igraj žanr ${genreName}`;
     startButton.dataset.label = startButton.textContent;
   } else if (played) {
     startButton.hidden = true;
@@ -434,11 +433,11 @@ function endGenreGame(won) {
     panel.innerHTML = `
       <p class="pf-after-streak"></p>
       <div class="pf-after-share"><button type="button" class="pz-share-btn pf-next-btn">Sledeća zagonetka →</button></div>
-      <p class="pf-after-more"><a class="pf-daily-link" href="${window.location.pathname}">Zagonetka dana</a> · <a href="../filmski-kviz/">Filmski kviz</a> · <a href="../vise-manje/">Više ili manje</a></p>`;
+      <p class="pf-after-more"><a class="pf-daily-link" href="${window.location.pathname}">Zagonetka dana</a> <a href="../filmski-kviz/">Filmski kviz</a> <a href="../vise-manje/">Više ili manje</a></p>`;
     host.appendChild(panel);
     panel.querySelector('.pf-next-btn').addEventListener('click', () => { panel.remove(); startGame(); });
   }
-  panel.querySelector('.pf-after-streak').textContent = `Žanr: ${genreName}`;
+  panel.querySelector('.pf-after-streak').textContent = `Igraš žanr ${genreName}`;
   const log = attemptLog.slice();
   mountShareButton(panel.querySelector('.pf-after-share'), () => ({
     game: 'pogodi_film',

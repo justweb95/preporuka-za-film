@@ -84,6 +84,52 @@ const pzCtx = (() => {
   return out;
 })();
 
+/* ---------- v4.5 (5): rezervni predlog kad AI nije dostupan ---------- */
+function pzWithTimeout(promise, ms) {
+  let t;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { t = setTimeout(() => reject(new Error('pz-timeout')), ms); }),
+  ]).finally(() => clearTimeout(t));
+}
+
+function pzEscape(str) {
+  return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function pzShowFallback(reason) {
+  const box = document.getElementById('pz-anketa-fallback');
+  if (!box) return;
+  document.querySelectorAll('.qa').forEach((q) => { if (!q.closest('.advance-recommendation-result')) q.style.setProperty('display', 'none', 'important'); });
+  box.hidden = false;
+  const genres = Array.isArray(allAnswers[2]) ? allAnswers[2] : [];
+  try { if (typeof window.gtag === 'function') window.gtag('event', 'anketa_fallback', { game_name: 'anketa', reason, zanr: genres.join(','), ...pzGaParams() }); } catch (e) { /* bez merenja */ }
+  const grid = document.getElementById('pz-fb-grid');
+  const text = document.getElementById('pz-fb-text');
+  grid.innerHTML = '';
+  try {
+    const body = new URLSearchParams({ action: 'pzfilm_anketa_fallback', nonce: pzfilm_globals.nonce, zanr: genres.join(',') });
+    const res = await fetch(pzfilm_globals.ajaxurl, { method: 'POST', credentials: 'same-origin', body });
+    const data = await res.json();
+    const movies = data?.data?.movies || [];
+    if (data?.data?.genre) text.textContent = `Dok se oslobodi, evo najbolje ocenjenih filmova iz žanra ${data.data.genre}.`;
+    grid.innerHTML = movies.map((m) => `
+      <li><a class="pz-fb-card" href="${pzEscape(m.url)}">
+        ${m.poster ? `<img src="${pzEscape(m.poster)}" alt="" width="185" height="278" loading="lazy" decoding="async">` : '<span class="pz-fb-noimg"></span>'}
+        <span class="pz-fb-title">${pzEscape(m.title)}</span>
+        <span class="pz-fb-meta">${pzEscape(m.year)}${m.rating ? ` ★ ${pzEscape(String(m.rating).replace('.', ','))}` : ''}</span>
+      </a></li>`).join('');
+  } catch (e) {
+    text.textContent = 'Pokušaj ponovo za par minuta.';
+  }
+}
+
+document.getElementById('pz-fb-retry')?.addEventListener('click', () => {
+  const box = document.getElementById('pz-anketa-fallback');
+  if (box) box.hidden = true;
+  changeQuestionHandler(6); // isti odgovori, novi AI pokušaj
+});
+
 function pzGaParams(extra = {}) {
   return { izvor: pzCtx.izvor || 'direktno', p1: pzCtx.p1.join(',') || '', ...extra };
 }
@@ -129,7 +175,14 @@ if (allQuestionsCompontents[currentQuestionIndex]) {
 
     // Call ai
     const createdPropmt = buildPromt(allAnswers, pzCtx.similar);
-    const recommendation = await callPerplexity(createdPropmt);
+    // v4.5 (5): limit AI poziva (429), greška ili 20 s bez odgovora -> poruka + predlog iz baze (bez AI).
+    let recommendation;
+    try {
+      recommendation = await pzWithTimeout(callPerplexity(createdPropmt), 20000);
+    } catch (err) {
+      pzShowFallback(err && err.message === 'pz-timeout' ? 'timeout' : 'greska');
+      return;
+    }
 
     let recommendation_movie_array;
     let isOkay = false;

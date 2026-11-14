@@ -94,7 +94,7 @@ function renderGenreNote(label) {
   if (!label || !cardsContainer) return;
   const note = document.createElement('p');
   note.className = 'movie-quiz-genre-note';
-  note.innerHTML = `Kviz: <strong>${label}</strong> · <a href="${window.location.pathname}">Prikaži sve filmove</a>`;
+  note.innerHTML = `Kviz <strong>${label}</strong> <a href="${window.location.pathname}">Prikaži sve filmove</a>`;
   cardsContainer.parentNode.insertBefore(note, cardsContainer);
 }
 

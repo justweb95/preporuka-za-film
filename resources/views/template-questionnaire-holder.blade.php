@@ -36,6 +36,13 @@
         @include('pages/questions/fifth-question')
         @include('pages/questions/six-question')
         @include('pages/questions/loader')
+        {{-- v4.5 (5): kad AI nije dostupan (limit, greška, 20 s bez odgovora) - poruka i predlog iz baze, bez AI --}}
+        <article class="question-holder container pz-anketa-fallback" id="pz-anketa-fallback" hidden aria-live="polite">
+          <h2 class="questionnaire-header">Brza preporuka je trenutno zauzeta</h2>
+          <p class="pz-fb-text" id="pz-fb-text">Dok se oslobodi, evo najbolje ocenjenih filmova iz naše baze.</p>
+          <ul class="pz-fb-grid" id="pz-fb-grid"></ul>
+          <div class="pz-fb-actions"><button type="button" class="pz-btn-primary" id="pz-fb-retry">Pokušaj ponovo</button></div>
+        </article>
         @include('pages/questions/results')
   
         {{-- Trailer pop up component --}}      

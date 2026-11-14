@@ -940,7 +940,7 @@ function pzfilm_annotate_sr_titles( $text, $credits ) {
  * (pri prvom zahtevu crawler-a) i čuva u uploads/pz-og/; v= se menja kad se promeni slika ili ime.
  * ---------------------------------------------------------------------- */
 
-const PZFILM_OG_VERSION = 2;
+const PZFILM_OG_VERSION = 3;
 
 function pzfilm_person_og_image_url( $post_id ) {
     $profile = (string) get_post_meta( $post_id, 'profile_path', true );
@@ -1067,7 +1067,7 @@ function pzfilm_person_og_render( $post_id, $file ) {
     }
     $lines = array_slice( $lines, 0, 2 );
 
-    $role = trim( ucfirst( (string) $v['role_word'] ) . ( ! empty( $v['stats']['count'] ) ? ' · ' . $v['stats']['count'] . ' filmova' : '' ), ' ·' );
+    $role = trim( ucfirst( (string) $v['role_word'] ) . ( ! empty( $v['stats']['count'] ) ? ', ' . $v['stats']['count'] . ' filmova' : '' ), ' ,' );
     $block_h = 40 + count( $lines ) * ( $size + 18 ) + ( $name_sr ? 56 : 0 );
     $y = (int) ( ( $H - $block_h ) / 2 ) + 10;
 
