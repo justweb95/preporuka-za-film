@@ -145,7 +145,7 @@
               </p>
               <strong>Rezultat:</strong>
               <p>Personalizovan film koji se podudara sa vašim preferencama</p>
-              <a href="{{ home_url() }}/ili" class="about-cta-button about-cta-primary">Odigraj Igru</a>
+              <a href="{{ pzfilm_page_url('ili') }}" class="about-cta-button about-cta-primary">Odigraj Igru</a>
             </div>
           </div>
 
@@ -164,7 +164,7 @@
               </p>
               <strong>Rezultat:</strong>
               <p>Nasumična preporuka iz vašeg izbora - element sreće!</p>
-              <a href="{{ home_url() }}/tocak-srece" class="about-cta-button about-cta-primary">Odigraj Igru</a>
+              <a href="{{ pzfilm_page_url('tocak-srece') }}" class="about-cta-button about-cta-primary">Odigraj Igru</a>
             </div>
           </div>
         </div>
@@ -240,7 +240,7 @@
       <p>
         Počni da koristi naš AI sistem i otkri filmove koji su napravljeni za tebe
       </p>
-      <a href="{{ home_url() }}/anketa" class="about-cta-button about-cta-primary">Počni Odmah</a>
+      <a href="{{ pzfilm_page_url('anketa') }}" class="about-cta-button about-cta-primary">Počni Odmah</a>
       <a href="{{ home_url() }}/kontakt" class="about-cta-button about-cta-secondary">Kontaktiraj Nas</a>
     </section>
     

@@ -1,0 +1,266 @@
+/* =========================================================================
+   v4.3: "Brza preporuka" - traka "Prvo pitanje" (2a), završni blok (2b), dugme u zaglavlju (2c).
+   Fiksne visine (bez CLS-a): prostor za Poništi/Nastavi je rezervisan od početka.
+   Animacije samo CSS; isključene uz prefers-reduced-motion.
+   ========================================================================= */
+
+/* ---------- 2a: traka "Prvo pitanje" ---------- */
+.pz-brza {
+  --pzb-h: 132px;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  min-height: var(--pzb-h);
+  margin: 18px 0 22px;
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: linear-gradient(100deg, #0f1f2c 0%, #142839 55%, #12303a 100%);
+  border: 1px solid rgba(237, 254, 236, 0.1);
+  box-shadow: 0 16px 30px -22px rgba(0, 0, 0, 0.9);
+  font-family: "Red Hat Display", sans-serif;
+  color: #EDFEEC;
+  text-align: left;
+}
+.pz-brza-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--Green, #18BF7C);
+}
+.pz-brza-q {
+  margin-top: 6px;
+  font-family: "Unbounded", sans-serif;
+  font-size: clamp(17px, 1.7vw, 22px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: #fff;
+}
+.pz-brza-similar {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #9ff0cd;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+.pz-brza-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pz-brza-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pz-brza-chip {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(237, 254, 236, 0.28);
+  background: rgba(6, 19, 30, 0.35);
+  color: #EDFEEC;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+  &:hover { border-color: var(--Green, #18BF7C); }
+  &:active { transform: scale(.96); }
+  &:focus-visible { outline: 2px solid var(--Green, #18BF7C); outline-offset: 2px; }
+  &[aria-pressed="true"] { background: #EDFEEC; border-color: #EDFEEC; color: #06131E; }
+}
+/* Jednokratno "zasijavanje" čipova kad traka uđe u vidno polje (klasa is-in-view iz brza-strip.js) */
+.pz-brza.is-in-view .pz-brza-chip {
+  animation: pzb-glow 1.1s ease-out 1;
+}
+.pz-brza.is-in-view .pz-brza-chip:nth-child(2) { animation-delay: .08s; }
+.pz-brza.is-in-view .pz-brza-chip:nth-child(3) { animation-delay: .16s; }
+.pz-brza.is-in-view .pz-brza-chip:nth-child(4) { animation-delay: .24s; }
+.pz-brza.is-in-view .pz-brza-chip:nth-child(5) { animation-delay: .32s; }
+@keyframes pzb-glow {
+  0% { box-shadow: 0 0 0 0 rgba(24, 191, 124, 0); }
+  40% { box-shadow: 0 0 0 4px rgba(24, 191, 124, 0.35), 0 0 18px rgba(24, 191, 124, 0.35); }
+  100% { box-shadow: 0 0 0 0 rgba(24, 191, 124, 0); }
+}
+/* Poništi / Nastavi: prostor rezervisan (visibility), pojava je kratak fade - okolina se ne pomera */
+.pz-brza-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 42px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .2s ease, visibility 0s linear .2s;
+}
+.pz-brza.has-choice .pz-brza-actions { visibility: visible; opacity: 1; transition: opacity .2s ease; }
+.pz-brza-reset {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #B3C2CD;
+  font: 700 14px "Red Hat Display", sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  &:hover { color: #fff; }
+}
+.pz-brza-next, .pz-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 22px;
+  border-radius: 40px;
+  background: var(--Green, #18BF7C);
+  color: #06131E;
+  font: 800 15px "Red Hat Display", sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color .2s ease, transform .15s ease;
+  &:hover, &:focus-visible { background: #22d18d; }
+  &:focus-visible { outline: 2px solid #EDFEEC; outline-offset: 3px; }
+  &:active { transform: scale(.97); }
+}
+.pz-brza-next--static { align-self: flex-start; }
+.pz-brza-wrap { padding: 8px 0 24px; }
+
+/* ---------- 2b: završni blok "Ne možeš da se odlučiš?" (po uzoru na blok na dnu filma) ---------- */
+.pz-brza-end {
+  margin: 28px 0 8px;
+  padding: 24px;
+  min-height: 150px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(24, 191, 124, 0.14), rgba(34, 55, 74, 0.6));
+  border: 1px solid rgba(24, 191, 124, 0.3);
+  text-align: center;
+  font-family: "Red Hat Display", sans-serif;
+  color: #EDFEEC;
+}
+.pz-brza-end-title { font-family: "Unbounded", sans-serif; font-size: 20px; font-weight: 700; color: #fff; }
+.pz-brza-end-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+.pz-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 22px;
+  border-radius: 40px;
+  border: 1px solid var(--Green, #18BF7C);
+  color: #EDFEEC;
+  font: 800 15px "Red Hat Display", sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color .2s ease;
+  &:hover, &:focus-visible { background: rgba(24, 191, 124, 0.15); }
+}
+.pz-brza-end-daily {
+  margin-top: 16px;
+  min-height: 24px;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  a { color: var(--Green, #18BF7C); text-decoration: none; &:hover { text-decoration: underline; } }
+}
+.pz-brza-end-more { margin-top: 6px; font-size: 13px; color: #8FA3B3; a { color: #B3C2CD; } }
+
+/* ---------- glumac: jedan red posle filmografije ---------- */
+.pzp-brza-line {
+  margin-top: -24px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(24, 191, 124, 0.08);
+  border: 1px solid rgba(24, 191, 124, 0.25);
+  color: #EDFEEC;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  a { color: var(--Green, #18BF7C); font-weight: 800; text-decoration: none; &:hover { text-decoration: underline; } }
+}
+
+/* ---------- 2c: dugme u zaglavlju ---------- */
+.pz-header-brza-btn, .pz-header-brza-mobile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 40px;
+  background: var(--Green, #18BF7C);
+  color: #06131E !important;
+  font: 800 15px "Red Hat Display", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .2s ease, transform .15s ease;
+  &:hover, &:focus-visible { background: #22d18d; }
+  &:active { transform: scale(.97); }
+}
+.pz-header-brza-mobile { display: none; padding: 9px 14px; font-size: 14px; margin-left: auto; margin-right: 10px; }
+@media (max-width: 1279px) {
+  .pz-header-brza-mobile { display: inline-flex; }
+}
+@media (max-width: 480px) {
+  /* telefon: logotip zauzima širinu - samo ikonica (aria-label "Brza preporuka") */
+  .pz-header-brza-mobile { width: 40px; height: 40px; padding: 0; justify-content: center; margin-right: 8px; }
+  .pz-header-brza-mobile span { display: none; }
+}
+
+/* Anketa: tekstualni napredak */
+.pz-progress-label { margin-top: 8px; text-align: center; color: #B3C2CD; font: 700 14px "Red Hat Display", sans-serif; min-height: 20px; }
+
+/* ---------- telefon: pitanje gore, čipovi u jednom redu sa skrolom, dugmad ispod; fiksna visina ---------- */
+@media (max-width: 760px) {
+  .pz-brza {
+    --pzb-h: 212px;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    height: var(--pzb-h);
+    padding: 16px;
+    align-content: start;
+  }
+  .pz-brza:has(.pz-brza-similar) { --pzb-h: 240px; }
+  .pz-brza-q { font-size: 17px; }
+  .pz-brza-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 2px 16px;
+    &::-webkit-scrollbar { display: none; }
+  }
+  .pz-brza-actions { justify-content: space-between; }
+  .pz-brza-end { padding: 20px 16px; }
+  .pzp-brza-line { margin-top: -12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-brza.is-in-view .pz-brza-chip { animation: none; }
+  .pz-brza-chip, .pz-brza-actions, .pz-brza.has-choice .pz-brza-actions, .pz-brza-next, .pz-btn-primary, .pz-btn-secondary,
+  .pz-header-brza-btn, .pz-header-brza-mobile { transition: none; }
+  .pz-brza-chip:active, .pz-brza-next:active, .pz-btn-primary:active, .pz-header-brza-btn:active, .pz-header-brza-mobile:active { transform: none; }
+}
+
+/* Traka unutar teksta posta (blog_sredina): stilovi sadržaja posta (p, a sa velikim razmakom) ne smeju
+   da je izobliče - specifičnost viša od .single_blog_content ... .single_blog_content_text p/a. */
+.single_blog_content_text .pz-brza.pz-brza.pz-brza { margin: 32px 0; }
+.single_blog_content_text .pz-brza.pz-brza.pz-brza p {
+  margin: 0 !important; /* mobilno pravilo za p u postu ima još višu specifičnost */
+  color: inherit;
+  line-height: 1.25;
+}
+.single_blog_content_text .pz-brza.pz-brza.pz-brza p.pz-brza-kicker {
+  font: 800 12px/1.3 "Red Hat Display", sans-serif;
+  letter-spacing: .12em;
+  color: var(--Green, #18BF7C);
+}
+.single_blog_content_text .pz-brza.pz-brza.pz-brza p.pz-brza-q {
+  margin-top: 6px !important;
+  font-family: "Unbounded", sans-serif;
+  font-size: clamp(17px, 1.7vw, 22px);
+  font-weight: 700;
+  color: #fff;
+}
+.single_blog_content_text .pz-brza.pz-brza.pz-brza a.pz-brza-next {
+  color: #06131E;
+  text-decoration: none;
+  font: 800 15px/1.2 "Red Hat Display", sans-serif !important;
+  letter-spacing: .04em;
+  padding: 11px 22px;
+}

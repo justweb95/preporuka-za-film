@@ -21,6 +21,10 @@
 
   // v4 (C2): žanr kategorije posta (WP kategorije bez roditelja, osim pomoćnih) za red "Više iz žanra".
   $genre_cats = array_values(array_filter(get_the_category($blog_post->ID), static fn($c) => 0 === (int) $c->parent && !in_array($c->slug, ['blog', 'uncategorized', 'nepoznato'], true)));
+
+  // v4.3 (2a, blog_sredina): traka "Prvo pitanje" pre H2 najbližeg polovini teksta (samo uz bar 4 H2,
+  // nikad u listi/tabeli). Sadržaj posta u bazi se ne menja - ubacuje se pri prikazu.
+  $content = pzfilm_insert_mid_strip($content, view('components.brza-strip', ['izvor' => 'blog_sredina', 'zanr' => $genre_cats[0]->slug ?? ''])->render());
 @endphp
 
 <section class="single_blog_content">
@@ -76,11 +80,8 @@
         @endforeach
       </p>
     @endif
-    {{-- v4.2 (B4) --}}
-    @php $pz_pf = get_page_by_path('pogodi-film'); @endphp
-    @if($pz_pf)
-      <p class="sb_play_daily">Igraj: <a href="{{ get_permalink($pz_pf) }}">Pogodi film dana</a></p>
-    @endif
+    {{-- v4.3 (2b, blog_kraj): završni blok sa redom "Igraj: Pogodi film dana #N" (ranije poseban red iz v4.2 B4) --}}
+    @include('components.brza-end', ['izvor' => 'blog_kraj', 'daily' => true])
 
     <article class="share_on">
       <p class="share-on-text">Podeli na:</p>

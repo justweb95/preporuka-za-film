@@ -56,8 +56,10 @@
     <div class="category-header">
       {{-- v4 (C4): ispravno veliko/malo slovo (ranije "Najbolji LJubavni filmovi") --}}
       <h1>Najbolji {{ mb_strtolower($category_name) }} filmovi</h1>
-      <h2>Ne možeš se odlučiti? koristi nasu <a href="{{ home_url() }}/anketa">AI pretragu</a></h2>
+      {{-- v4.3: umesto reda "Ne možeš se odlučiti? koristi nasu AI pretragu" - traka Brza preporuka (jedini poziv na kategoriji) --}}
     </div>
+
+    @include('components.brza-strip', ['izvor' => 'kategorija_vrh', 'zanr' => $category->slug])
 
     <div class="category-top-controls">
       {{-- Category drop-down --}}

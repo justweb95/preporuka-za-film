@@ -312,6 +312,11 @@
         @endif
       </section>
 
+      {{-- v4.3 (glumac): jedan red posle filmografije --}}
+      <p class="pzp-brza-line" data-pz-cta="glumac" data-cta-type="dugme">
+        Voliš filmove sa {{ $v['name_sr'] ?: $v['name'] }}? <a href="{{ pzfilm_anketa_url('glumac') }}" data-cta-click>Brza preporuka ti nalazi sledeći →</a>
+      </p>
+
       {{-- ============ Partneri ============ --}}
       @if(!empty($v['partners']))
         <section class="pzp-section pz-reveal" id="pz-partners" aria-labelledby="pz-partners-h">

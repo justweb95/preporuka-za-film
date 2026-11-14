@@ -10,6 +10,6 @@
     </ul>
   
     <h1>Rezultati pretrage za: <span>"{{ get_search_query() }}"</span></h1>  
-    <h2>Ne možeš se odlučiti? koristi nasu <a href="{{ home_url() }}/anketa">AI pretragu</a></h2>
+    <h2>Ne možeš se odlučiti? koristi nasu <a href="{{ pzfilm_page_url('anketa') }}">AI pretragu</a></h2>
   </div>
 </section>

@@ -111,6 +111,7 @@ require_once get_template_directory() . '/profile-controller.php';
 
 // Game Controller
 require_once get_template_directory() . '/games-controller.php';
+require_once get_template_directory() . '/brza-preporuka.php'; // v4.3: Brza preporuka (anketa) - pozivi
 
 // Google AdSense — konfiguracija reklamnih mesta
 require_once get_template_directory() . '/ads-controller.php';

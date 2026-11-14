@@ -12,6 +12,8 @@ domReady(async () => {
   await import('./partials/header-scroll.js');
   await import('./partials/search.js');
   await import('./partials/ad-fallback.js');
+  // v4.3: Brza preporuka - traka "Prvo pitanje", završni blok, GA4 cta_view/cta_click (sve stranice).
+  (await import('./partials/brza-strip.js')).initBrzaPreporuka();
 
   // Define routes and their corresponding scripts
   const routes = {

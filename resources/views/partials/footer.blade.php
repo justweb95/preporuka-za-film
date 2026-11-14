@@ -12,7 +12,7 @@
     <section class="footer-cta">
       <h2 class="footer-title">Najbrža besplatna preporuka za film</h2>
       <p class="footer-text">Odgovorite na 6 kratkih pitanja, i uživajte u najboljim filmovima za vas.</p>
-      <a href="{{ url('/anketa') }}" class="footer-btn">POČNI ODMAH</a>
+      <a href="{{ pzfilm_anketa_url('futer') }}" class="footer-btn" data-pz-cta="futer" data-cta-type="dugme" data-cta-click>Brza preporuka</a>
     </section>
     
     <ul class="footer-content">

@@ -7,7 +7,8 @@
 // });
 
 
-function buildPromt(movieData) {
+// v4.3: similarTo = "Naslov (godina)" kad je anketa otvorena sa ?slicno= (film postoji na sajtu).
+function buildPromt(movieData, similarTo = '') {
     let prompt = ` 
       You are a best movie recommendation engine. Strictly follow these rules:
 
@@ -32,7 +33,7 @@ function buildPromt(movieData) {
       4. Release Period: ${movieData[3]}
       5. Age Rating: ${movieData[4]}
       6. Theme: ${movieData[5]}
-
+${similarTo ? `      7. Similar to the movie: ${similarTo} (recommend movies similar in tone and style, not the movie itself)\n` : ''}
       Processing Steps:
       1. Analyze user criteria using Natural Language Processing (NLP).
       2. Cross-reference potential movies with TMDB and IMDb databases.

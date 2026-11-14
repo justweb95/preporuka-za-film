@@ -1,21 +1,13 @@
 <article class="question-holder container qa" id="first-question">
-  <h2 class="questionnaire-header">1. Kakav film želite da gledate večeras?</h2>
+  {{-- v4.3: pitanje i odgovori iz pzfilm_anketa_q1() (isti izvor kao traka "Prvo pitanje") --}}
+  @php $pz_q1 = pzfilm_anketa_q1(); @endphp
+  <h2 class="questionnaire-header">1. {{ $pz_q1['text'] }}</h2>
   <form id="form-holder-0">
-      <label for="uzbudljiv">
-        <input type="radio" id="uzbudljiv" name="film" value="Exciting">Uzbudljiv
+    @foreach($pz_q1['options'] as $pz_key => $pz_opt)
+      <label for="{{ $pz_key }}">
+        <input type="{{ $pz_q1['multi'] ? 'checkbox' : 'radio' }}" id="{{ $pz_key }}" name="{{ $pz_q1['name'] }}" value="{{ $pz_opt['value'] }}">{{ $pz_opt['label'] }}
       </label>
-      <label for="smesna">
-        <input type="radio" id="smesna" name="film" value="Funny">Smešan
-      </label>
-      <label for="emotivan">
-        <input type="radio" id="emotivan" name="film" value="Emotional">Emotivan
-      </label>
-      <label for="opustajuci">
-        <input type="radio" id="opustajuci" name="film" value="Relaxing">Opuštajući
-      </label>
-      <label for="svejedno">
-        <input type="radio" id="svejedno" name="film" value="Doesn't matter">Svejedno
-      </label>
+    @endforeach
   </form>
   <div class="form-control">
     <button onclick="backQuestion()" class="back-btn">

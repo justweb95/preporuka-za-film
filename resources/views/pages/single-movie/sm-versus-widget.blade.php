@@ -28,12 +28,13 @@
       <a href="#" class="sm-versus-cta-btn" data-versus-cta-link>Pogledaj pobednika</a>
     </div>
 
-    <div class="sm-versus-games-teaser">
-      <p class="sm-versus-games-teaser-title">Ne možeš da se odlučiš? Neka odluči igra!</p>
-      <p class="sm-versus-games-teaser-text">Dva brza načina da za par sekundi nađeš savršen film za večeras.</p>
+    {{-- v4.3 (2b, film_dno): "Brza preporuka" + "Više ili manje" (ranije Ili-Ili + Više ili manje). Glasanje iznad je bez poziva. --}}
+    <div class="sm-versus-games-teaser" data-pz-cta="film_dno" data-cta-type="blok">
+      <p class="sm-versus-games-teaser-title">Ne možeš da se odlučiš?</p>
+      <p class="sm-versus-games-teaser-text">Brza preporuka postavi 6 kratkih pitanja i predloži film za večeras. Ili zaigraj Više ili manje.</p>
       <div class="sm-versus-games-teaser-actions">
-        <a href="{{ home_url() }}/ili" class="sm-versus-games-teaser-btn">Igraj Ili-Ili</a>
-        <a href="{{ home_url() }}/vise-manje" class="sm-versus-games-teaser-btn sm-versus-games-teaser-btn--alt">Igraj Više ili Manje</a>
+        <a href="{{ pzfilm_anketa_url('film_dno') }}" class="sm-versus-games-teaser-btn" data-cta-click>Brza preporuka</a>
+        <a href="{{ pzfilm_page_url('vise-manje') }}" class="sm-versus-games-teaser-btn sm-versus-games-teaser-btn--alt" data-cta-click>Igraj Više ili manje</a>
       </div>
     </div>
   </div>

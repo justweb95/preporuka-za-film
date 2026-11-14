@@ -133,14 +133,12 @@
       <li id="movie_name">{{ $title }}</li>
     </ul>
 
+    {{-- v4.3 (2a): Brza preporuka - prvo pitanje, sa glavnim žanrom filma i linkom "nešto slično ovom filmu" --}}
+    @include('components.brza-strip', ['izvor' => 'film_vrh', 'zanr' => pzfilm_movie_main_genre($movie_id), 'slicno' => (int) get_post_meta($movie_id, 'movie_id', true)])
+
     {{-- Share On Single Movie --}}
     <article class="share_on">
-      <div class="try-free">
-      <p class="try-free-text">
-        Ne napuštaj sajt bez preporuke! <br> Naš <strong>AI sistem</strong> za 30 sekundi ti otkriva film koji ćeš voleti potpuno besplatno.
-      </p>
-        <a class="try-free-btn" href="{{ home_url() }}/anketa">Probaj Besplatno</a>
-      </div>
+      {{-- v4.3: traka "Ne napuštaj sajt bez preporuke! … Probaj Besplatno" zamenjena trakom Brza preporuka (iznad) --}}
       
       <div class="share-link-header">
         <p class="share-on-text">Podeli na:</p>

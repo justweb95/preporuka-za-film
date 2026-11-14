@@ -59,13 +59,47 @@ function showToast(message, duration) {
 // Here is the function to show the next question
 let pzAnketaStarted = false; // v4.2 (B6): game_start jednom, pri prelasku na 2. pitanje
 
+// v4.3: parametri iz poziva (traka "Prvo pitanje" i ostala mesta). Prihvata se samo ono što postoji u
+// pitanjima ankete (p1 = id odgovora 1. pitanja, zanr = kategorija sa parom u 3. pitanju, slicno = film
+// koji postoji na sajtu - server ga potvrđuje u #pz-anketa-ctx). Nepoznate vrednosti se tiho ignorišu.
+const pzCtxEl = document.getElementById('pz-anketa-ctx');
+const pzCtx = (() => {
+  const out = { izvor: '', p1: [], zanrValue: '', similar: '' };
+  if (!pzCtxEl) return out;
+  let params;
+  try { params = new URLSearchParams(window.location.search); } catch (e) { return out; }
+  let genreMap = {};
+  let allowed = [];
+  try { genreMap = JSON.parse(pzCtxEl.dataset.genreMap || '{}'); allowed = JSON.parse(pzCtxEl.dataset.izvori || '[]'); } catch (e) { /* prazno */ }
+  const izvor = params.get('izvor') || '';
+  if (allowed.includes(izvor)) out.izvor = izvor;
+  const form0 = document.getElementById('form-holder-0');
+  (params.get('p1') || '').split(',').map((x) => x.trim()).filter(Boolean).forEach((id) => {
+    const input = form0 && form0.querySelector(`input[id="${CSS.escape(id)}"]`);
+    if (input) out.p1.push(id);
+  });
+  const zanr = params.get('zanr') || '';
+  if (genreMap[zanr]) out.zanrValue = genreMap[zanr];
+  out.similar = pzCtxEl.dataset.slicno || '';
+  return out;
+})();
+
+function pzGaParams(extra = {}) {
+  return { izvor: pzCtx.izvor || 'direktno', p1: pzCtx.p1.join(',') || '', ...extra };
+}
+
 async function changeQuestionHandler(currentQuestionIndex) {
   if (!pzAnketaStarted && currentQuestionIndex >= 2 && currentQuestionIndex <= 6) {
     pzAnketaStarted = true;
-    trackGame('game_start', 'anketa');
+    trackGame('game_start', 'anketa', pzGaParams());
   }
   handleProgressNumber(currentQuestionIndex);
   handleProgressCheckbox(currentQuestionIndex);
+  const pzLabel = document.getElementById('pz-progress-label');
+  if (pzLabel) {
+    pzLabel.hidden = currentQuestionIndex > 5;
+    pzLabel.textContent = `Pitanje ${Math.min(currentQuestionIndex + 1, 6)} od 6`;
+  }
 
 
 // Filter out those whose parent has 'advance-recommendation-result'
@@ -94,7 +128,7 @@ if (allQuestionsCompontents[currentQuestionIndex]) {
     removeadvertisementBanner();
 
     // Call ai
-    const createdPropmt = buildPromt(allAnswers);
+    const createdPropmt = buildPromt(allAnswers, pzCtx.similar);
     const recommendation = await callPerplexity(createdPropmt);
 
     let recommendation_movie_array;
@@ -115,7 +149,7 @@ if (allQuestionsCompontents[currentQuestionIndex]) {
 
         // v4.2 (B2, B6): merenje + deljenje preporuke.
         const pzTitle = (document.querySelector('#result-content-title')?.textContent || '').trim();
-        trackGame('game_complete', 'anketa', { recommended: pzTitle });
+        trackGame('game_complete', 'anketa', pzGaParams({ recommended: pzTitle }));
         mountShareButton(document.querySelector('#results'), () => ({
           game: 'anketa',
           text: `Brza preporuka mi je za 6 pitanja izabrala film: ${pzTitle}. Probaj i ti:`,
@@ -316,5 +350,39 @@ function extractPureJSON(response) {
   return cleaned.slice(jsonStart, jsonEnd);
 }
 
+
+// v4.3: unapred popunjeni odgovori iz poziva. Žanr se označava u 3. pitanju; sa p1 anketa kreće od
+// 2. pitanja (prvi odgovor upisan, "Nazad" vraća na 1. pitanje).
+(function pzApplyContext() {
+  if (pzCtx.zanrValue) {
+    const g = document.querySelector(`#form-holder-2 input[value="${CSS.escape(pzCtx.zanrValue)}"]`);
+    if (g) g.checked = true;
+  }
+  if (pzCtx.p1.length) {
+    const form0 = document.getElementById('form-holder-0');
+    const values = [];
+    pzCtx.p1.forEach((id) => {
+      const input = form0.querySelector(`input[id="${CSS.escape(id)}"]`);
+      if (input) { input.checked = true; values.push(input.value); }
+    });
+    if (values.length) {
+      allAnswers.push(values);
+      currentQuestionIndex = 1;
+      pzAnketaStarted = true;
+      trackGame('game_start', 'anketa', pzGaParams());
+      const back = document.querySelector('#second-question .back-btn, .qa:nth-of-type(2) .back-btn');
+      if (back) { back.disabled = false; back.style.pointerEvents = ''; back.style.opacity = ''; }
+    }
+  }
+})();
+
+// v4.3 (GA4): klik na preporučeni film.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('#results .result-cta-read-more, #results a[href*="/single-movie/"]');
+  if (!link) return;
+  const slide = link.closest('.slide, li, .result-data-holder');
+  const title = ((slide && slide.querySelector('.result-content-title')) || document.getElementById('result-content-title'))?.textContent.trim() || '';
+  try { if (typeof window.gtag === 'function') window.gtag('event', 'anketa_result_click', { game_name: 'anketa', ...pzGaParams({ movie: title }) }); } catch (err) { /* bez merenja */ }
+});
 
 changeQuestionHandler(currentQuestionIndex);

@@ -14,7 +14,7 @@
     @include('pages.category.category-hero')
     @include('pages.category.category-list')
     @include('pages.category.category-clusters')
-    @include('pages.category.category-games')
+    {{-- v4.3: blok "Filmske igre" (v4.2 B4) uklonjen - na kategoriji je jedini poziv traka u hero delu --}}
   @else
     @include('pages.blog.blog-hero')
     @include('pages.blog.blog-list')
