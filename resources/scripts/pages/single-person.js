@@ -1,3 +1,5 @@
+import { initPzEnhance } from '@scripts/partials/pz-enhance.js';
+
 const FILMOGRAPHY_LOADING_TEXT = 'Ucitavanje filmografije....';
 
 function renderMovieCard(container, movie) {
@@ -90,6 +92,8 @@ function initLazyFilmography() {
 
   const personId = section.dataset.personId;
   if (!personId || typeof pzfilm_globals === 'undefined') return;
+  // B3: filmografija je već renderovana na serveru - AJAX samo kao rezerva kad keša još nema.
+  if (section.dataset.serverRendered) return;
 
   let started = false;
 
@@ -144,4 +148,65 @@ function initLazyFilmography() {
   io.observe(section);
 }
 
+// B3: "Koji glumac ti je draži?" - isti obrazac i ista tabela glasova kao glasanje za filmove.
+const VOTER_TOKEN_KEY = 'pzfilm_voter_token';
+function voterToken() {
+  try {
+    let t = localStorage.getItem(VOTER_TOKEN_KEY);
+    if (!t) {
+      t = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      localStorage.setItem(VOTER_TOKEN_KEY, t);
+    }
+    return t;
+  } catch (e) {
+    return '';
+  }
+}
+
+function initPersonVersus() {
+  const section = document.querySelector('[data-person-versus]');
+  if (!section || typeof pzfilm_globals === 'undefined') return;
+  const a = Number(section.dataset.a);
+  const b = Number(section.dataset.b);
+  const cards = Array.from(section.querySelectorAll('.sm-versus-card-inner'));
+  let voted = false;
+
+  const render = (stats) => {
+    cards.forEach((inner) => {
+      const id = Number(inner.dataset.voteId);
+      const pct = stats.movie_a_id === id ? stats.movie_a_percent : stats.movie_b_percent;
+      inner.classList.add('sm-versus-card-inner--voted');
+      inner.classList.toggle('sm-versus-card-inner--winner', id === stats.winner_id);
+      inner.querySelector('[data-versus-percent]').hidden = false;
+      inner.querySelector('[data-versus-percent-bar]').style.width = `${pct}%`;
+      inner.querySelector('[data-versus-percent-text]').textContent = `${pct}%`;
+      inner.querySelector('[data-versus-choose-btn]')?.remove();
+    });
+  };
+
+  cards.forEach((inner) => {
+    inner.addEventListener('click', async (event) => {
+      if (voted) return; // posle glasanja kartica je običan link ka glumcu
+      event.preventDefault();
+      voted = true;
+      const body = new FormData();
+      body.append('action', 'pzfilm_person_versus_vote');
+      body.append('a', String(a));
+      body.append('b', String(b));
+      body.append('winner', inner.dataset.voteId);
+      body.append('voter_token', voterToken());
+      body.append('nonce', pzfilm_globals.nonce);
+      try {
+        const res = await fetch(pzfilm_globals.ajaxurl, { method: 'POST', credentials: 'include', body });
+        const data = await res.json();
+        if (data?.success) render(data.data);
+      } catch (e) {
+        voted = false;
+      }
+    });
+  });
+}
+
 initLazyFilmography();
+initPersonVersus();
+initPzEnhance();

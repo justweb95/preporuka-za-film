@@ -192,36 +192,15 @@
 					$preload_image = 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2' . $poster_path;
 				}
 			} elseif (is_singular('pz_person')) {
+				// B3: title/description/JSON-LD iz person-page.php (srpska transkripcija, uvodna rečenica).
 				$og_type = 'profile';
-				$person_name = get_the_title() ?: '';
-				$cache = get_post_meta(get_the_ID(), 'tmdb_person_cache', true);
-				$bio = is_array($cache) ? (($cache['details']['biography'] ?? '') ?: '') : '';
-				$bio = trim(wp_strip_all_tags((string) $bio));
-
-				// ✅ FIX: Glumci ranije uopste nisu imali svoj meta title (padao je na sajt-wide
-				// default), focus keyword je ime glumca/glumice.
-				$meta_title = $person_name . ' - Biografija, Filmovi i Uloge | Preporuka Za Film';
-
-				// ✅ FIX: Bolje handling bio teksta - isti obrazac trim+cutoff kao svuda drugde na
-				// sajtu (Google ionako sece description na ~155-160 karaktera, ne racuna se u recima).
-				if (!empty($bio)) {
-					$meta_description = $person_name . ' - ' . wp_trim_words($bio, 25, '...');
-					if (strlen($meta_description) > 160) {
-						$meta_description = substr($meta_description, 0, 157) . '...';
-					}
-				} else {
-					$meta_description = $person_name . ' - filmografija, uloge i filmovi na Preporuka Za Film.';
-				}
-
+				$pz_person_view = pzfilm_person_view(get_the_ID());
+				$meta_title = $pz_person_view['meta_title'];
 				$og_title = $meta_title;
-
-				$profile_path = is_array($cache) ? ($cache['details']['profile_path'] ?? '') : '';
-				if (empty($profile_path)) {
-					$profile_path = get_post_meta(get_the_ID(), 'profile_path', true);
-				}
-				if (!empty($profile_path)) {
-					$og_image = 'https://media.themoviedb.org/t/p/w780' . $profile_path;
-					$preload_image = 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2' . $profile_path;
+				$meta_description = $pz_person_view['meta_description'];
+				if (!empty($pz_person_view['image_large'])) {
+					$og_image = $pz_person_view['image_large'];
+					$preload_image = $pz_person_view['image'];
 				}
 			} elseif (is_singular('post')) {
 				$post_title = get_the_title();
@@ -325,45 +304,7 @@
 				// B2: Movie JSON-LD (aggregateRating samo iz naših ocena u komentarima).
 				$page_schema = $pz_movie_seo['schema'];
 			} elseif (is_singular('pz_person')) {
-				$cache = get_post_meta(get_the_ID(), 'tmdb_person_cache', true);
-				$details = is_array($cache) ? ($cache['details'] ?? []) : [];
- 
-				$profile_path = $details['profile_path'] ?? '';
-				if (empty($profile_path)) {
-					$profile_path = get_post_meta(get_the_ID(), 'profile_path', true);
-				}
-				$image = !empty($profile_path) ? ('https://media.themoviedb.org/t/p/w780' . $profile_path) : $og_image;
- 
-				$tmdb_id = $details['tmdb_id'] ?? get_post_meta(get_the_ID(), 'tmdb_person_id', true);
-				$same_as = [];
-				if (!empty($tmdb_id)) {
-					$same_as[] = 'https://www.themoviedb.org/person/' . (int) $tmdb_id;
-				}
-				if (!empty($details['imdb_id'])) {
-					$same_as[] = 'https://www.imdb.com/name/' . $details['imdb_id'];
-				}
- 
-				$page_schema = [
-					'@context' => 'https://schema.org',
-					'@type' => 'Person',
-					'name' => get_the_title() ?: '',
-					'url' => $meta_url,
-					'image' => $image,
-					'description' => $meta_description,
-				];
- 
-				if (!empty($details['birthday'])) {
-					$page_schema['birthDate'] = $details['birthday'];
-				}
-				if (!empty($details['place_of_birth'])) {
-					$page_schema['birthPlace'] = [
-						'@type' => 'Place',
-						'name' => $details['place_of_birth'],
-					];
-				}
-				if (!empty($same_as)) {
-					$page_schema['sameAs'] = $same_as;
-				}
+				$page_schema = $pz_person_view['schema'];
 			}
 			
 			// B1: ručno uneti Yoast SEO naslov / meta opis (post, stranica, kategorija, početna) imaju prednost.

@@ -100,6 +100,9 @@ require_once get_template_directory() . '/seo-controller.php';
 require_once get_template_directory() . '/movie-page.php';
 require_once get_template_directory() . '/admin-tools.php';
 
+// B3: stranica glumca (keš v3, srpski tekstovi, partneri, SEO, uvoz)
+require_once get_template_directory() . '/person-page.php';
+
 // Not Activated User Redirect
 require_once get_template_directory() . '/auth-controller.php';
 

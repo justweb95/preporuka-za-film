@@ -281,3 +281,169 @@
 @media (prefers-reduced-motion: no-preference) {
   html:has(#gde-gledati) { scroll-behavior: smooth; }
 }
+
+/* =========================================================================
+   B3: stranica glumca (dopuna postojećeg single-person-page.css)
+   ========================================================================= */
+.pz-person-v3 {
+  .pz-person-photo img { aspect-ratio: 2 / 3; }
+  .pz-person-title-sr { color: #B3C2CD; font-weight: 700; }
+  .pz-person-facts { margin: 18px 0 0; }
+  .pz-person-facts dd { margin: 0; }
+  .pz-person-intro {
+    margin-top: 18px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(237, 254, 236, 0.92);
+  }
+  .pz-person-muted {
+    color: #8FA3B3;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .pz-person-bio-sr p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: rgba(237, 254, 236, 0.92);
+    & + p { margin-top: 12px; }
+  }
+  .pz-person-trivia {
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    li { font-size: 15px; line-height: 1.6; color: rgba(237, 254, 236, 0.92); }
+  }
+  .pz-person-source-link {
+    margin-left: 6px;
+    color: var(--Green, #18BF7C);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .pz-person-known {
+    list-style: none;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .pz-person-movie-card {
+    height: 100%;
+    color: #EDFEEC;
+  }
+  .pz-person-movie-card--plain { cursor: default; }
+  .pz-person-movie-poster {
+    display: block;
+    aspect-ratio: 2 / 3;
+    background: #0d1c28;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  }
+  .pz-person-movie-body { display: flex; flex-direction: column; gap: 4px; padding: 10px; }
+  .pz-person-movie-title { font-weight: 700; font-size: 14px; }
+  .pz-person-movie-sr { color: #B3C2CD; font-weight: 500; }
+  .pz-person-movie-meta { font-size: 12px; color: #8FA3B3; }
+
+  /* Filmografija */
+  .pz-filmography {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    th {
+      text-align: left;
+      color: #8FA3B3;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(237, 254, 236, 0.12);
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(237, 254, 236, 0.06);
+      vertical-align: top;
+    }
+    tr:hover td { background: rgba(24, 191, 124, 0.06); }
+    a { color: #EDFEEC; font-weight: 600; text-decoration: none; }
+    a:hover { color: var(--Green, #18BF7C); text-decoration: underline; }
+  }
+  .pz-filmography-year { width: 70px; color: #B3C2CD; font-variant-numeric: tabular-nums; }
+  .pz-filmography-role { color: #B3C2CD; }
+  .pz-filmography:not(.is-expanded) .pz-row-more { display: none; }
+  .pz-show-more {
+    margin-top: 12px;
+    border: 1px solid var(--Green, #18BF7C);
+    background: transparent;
+    color: #EDFEEC;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: "Red Hat Display", sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s ease;
+    &:hover { background: rgba(24, 191, 124, 0.15); }
+  }
+
+  /* Brojke */
+  .pz-person-numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    div { background: #152533; border-radius: 12px; padding: 14px; }
+    dt { color: #8FA3B3; font-size: 13px; margin-bottom: 6px; }
+    dd { margin: 0; font-weight: 700; font-size: 16px; }
+    dd span { color: #8FA3B3; font-weight: 500; font-size: 13px; }
+    a { color: #EDFEEC; }
+  }
+
+  /* Partneri */
+  .pz-person-partners {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pz-partner-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-decoration: none;
+    color: #EDFEEC;
+    border-radius: 12px;
+    padding: 8px;
+    background: #152533;
+    transition: transform .2s ease, background-color .2s ease;
+    &:hover { transform: translateY(-3px); background: #1c3043; }
+  }
+  .pz-partner-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 138 / 175;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0d1c28;
+    font-size: 40px;
+    font-weight: 900;
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+  .pz-partner-name { font-weight: 700; font-size: 14px; }
+  .pz-partner-count { font-size: 12px; color: #8FA3B3; }
+
+  .pz-person-versus { margin-top: 26px; border-radius: 14px; }
+
+  .pz-person-sources ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+    a { color: var(--Green, #18BF7C); word-break: break-all; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-person-v3 .pz-partner-card, .pz-person-v3 .pz-person-movie-card { transition: none; }
+}
+@media (max-width: 900px) {
+  .pz-person-v3 .pz-person-known, .pz-person-v3 .pz-person-partners { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .pz-person-v3 .pz-person-known, .pz-person-v3 .pz-person-partners { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pz-person-v3 .pz-person-photo { max-width: 220px; }
+  .pz-person-v3 .pz-filmography-role { display: none; }
+}

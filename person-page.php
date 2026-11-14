@@ -1,0 +1,812 @@
+<?php
+/**
+ * B3 - stranica glumca (pz_person): podaci, srpski tekstovi, SEO.
+ *
+ *  - Google prevod biografija pri poseti je UGAŠEN (bio je glavni uzrok sporog TTFB-a).
+ *  - TMDB podaci (detalji + filmografija) se čuvaju u tmdb_person_cache (v3, sa izračunatim brojkama).
+ *    Sinhrono se povlače samo pri PRVOJ poseti glumca koji nikad nije učitan; zastareo keš (30 dana)
+ *    osvežava se u pozadini (Action Scheduler), nikad ne usporava stranicu.
+ *  - Srpska polja (ručni unos / uvoz): pz_name_sr, pz_bio_sr, pz_trivia_sr [{text,url}],
+ *    pz_meta_desc_sr, pz_sr_updated.
+ *  - Uvoz JSON-a: pzfilm_sr_import() (admin: Alati -> PZ SEO alati; WP-CLI: wp pz import-sr).
+ */
+
+const PZFILM_PERSON_CACHE_VERSION = 3;
+const PZFILM_PERSON_TTL = 30 * DAY_IN_SECONDS;
+
+const PZFILM_TMDB_GENRES = array(
+    28 => 'Akcioni', 12 => 'Avanturistički', 16 => 'Animirani', 35 => 'Komedija', 80 => 'Krimi',
+    99 => 'Dokumentarni', 18 => 'Drama', 10751 => 'Porodični', 14 => 'Fantastika', 36 => 'Istorijski',
+    27 => 'Horor', 10402 => 'Muzički', 9648 => 'Misterija', 10749 => 'Ljubavni', 878 => 'Naučna fantastika',
+    10770 => 'TV film', 53 => 'Triler', 10752 => 'Ratni', 37 => 'Vestern',
+);
+
+const PZFILM_DEPARTMENTS = array(
+    'Acting' => 'Gluma', 'Directing' => 'Režija', 'Writing' => 'Scenario', 'Production' => 'Produkcija',
+    'Sound' => 'Muzika', 'Camera' => 'Kamera', 'Editing' => 'Montaža', 'Art' => 'Scenografija',
+    'Costume & Make-Up' => 'Kostim i šminka', 'Visual Effects' => 'Vizuelni efekti', 'Crew' => 'Filmska ekipa',
+    'Lighting' => 'Rasveta', 'Creator' => 'Autor',
+);
+
+/* -------------------------------------------------------------------------
+ * Gašenje starog punjenja keša (prevod + sinhroni TMDB pri svakoj zastareloj poseti)
+ * ---------------------------------------------------------------------- */
+add_action(
+    'after_setup_theme',
+    static function () {
+        remove_action( 'template_redirect', 'pzfilm_maybe_populate_person_cache', 9 );
+    },
+    20
+);
+
+/* -------------------------------------------------------------------------
+ * Pomoćne funkcije
+ * ---------------------------------------------------------------------- */
+
+function pzfilm_sr_month( $m, $genitive = true ) {
+    $gen = array( 1 => 'januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra' );
+    $nom = array( 1 => 'januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar' );
+    return ( $genitive ? $gen : $nom )[ (int) $m ] ?? '';
+}
+
+/** "1967-07-26" => "26. jula 1967." */
+function pzfilm_sr_date( $ymd ) {
+    if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', (string) $ymd, $m ) ) {
+        return '';
+    }
+    return (int) $m[3] . '. ' . pzfilm_sr_month( (int) $m[2] ) . ' ' . $m[1] . '.';
+}
+
+/** Srpska latinica -> ćirilica (za alternateName). */
+function pzfilm_latin_to_cyrillic( $text ) {
+    $map = array(
+        'Dž' => 'Џ', 'DŽ' => 'Џ', 'dž' => 'џ', 'Lj' => 'Љ', 'LJ' => 'Љ', 'lj' => 'љ', 'Nj' => 'Њ', 'NJ' => 'Њ', 'nj' => 'њ',
+        'A' => 'А', 'B' => 'Б', 'V' => 'В', 'G' => 'Г', 'D' => 'Д', 'Đ' => 'Ђ', 'E' => 'Е', 'Ž' => 'Ж', 'Z' => 'З', 'I' => 'И',
+        'J' => 'Ј', 'K' => 'К', 'L' => 'Л', 'M' => 'М', 'N' => 'Н', 'O' => 'О', 'P' => 'П', 'R' => 'Р', 'S' => 'С', 'T' => 'Т',
+        'Ć' => 'Ћ', 'U' => 'У', 'F' => 'Ф', 'H' => 'Х', 'C' => 'Ц', 'Č' => 'Ч', 'Š' => 'Ш',
+        'a' => 'а', 'b' => 'б', 'v' => 'в', 'g' => 'г', 'd' => 'д', 'đ' => 'ђ', 'e' => 'е', 'ž' => 'ж', 'z' => 'з', 'i' => 'и',
+        'j' => 'ј', 'k' => 'к', 'l' => 'л', 'm' => 'м', 'n' => 'н', 'o' => 'о', 'p' => 'п', 'r' => 'р', 's' => 'с', 't' => 'т',
+        'ć' => 'ћ', 'u' => 'у', 'f' => 'ф', 'h' => 'х', 'c' => 'ц', 'č' => 'ч', 'š' => 'ш',
+    );
+    return strtr( (string) $text, $map );
+}
+
+/** tmdb_id => movie post ID za naše filmove (jedan upit). */
+function pzfilm_movie_posts_by_tmdb_ids( $tmdb_ids ) {
+    global $wpdb;
+    $tmdb_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $tmdb_ids ) ) ) );
+    if ( empty( $tmdb_ids ) ) {
+        return array();
+    }
+    $placeholders = implode( ',', array_fill( 0, count( $tmdb_ids ), '%s' ) );
+    $rows = $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT pm.meta_value AS tmdb_id, MIN(p.ID) AS post_id FROM {$wpdb->postmeta} pm
+             JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_type = 'movie' AND p.post_status = 'publish'
+             WHERE pm.meta_key = 'movie_id' AND pm.meta_value IN ($placeholders) GROUP BY pm.meta_value",
+            array_map( 'strval', $tmdb_ids )
+        )
+    );
+    $map = array();
+    foreach ( $rows as $r ) {
+        $map[ (int) $r->tmdb_id ] = (int) $r->post_id;
+    }
+    return $map;
+}
+
+/* -------------------------------------------------------------------------
+ * TMDB keš glumca (v3)
+ * ---------------------------------------------------------------------- */
+
+function pzfilm_person_credit_row( $c ) {
+    $date = sanitize_text_field( $c['release_date'] ?? '' );
+    $poster = sanitize_text_field( $c['poster_path'] ?? '' );
+    return array(
+        'tmdb_id'      => absint( $c['id'] ?? 0 ),
+        'title'        => sanitize_text_field( $c['title'] ?? '' ),
+        'original'     => sanitize_text_field( $c['original_title'] ?? '' ),
+        'release_date' => $date,
+        'year'         => $date ? substr( $date, 0, 4 ) : '',
+        'character'    => sanitize_text_field( $c['character'] ?? '' ),
+        'job'          => sanitize_text_field( $c['job'] ?? '' ),
+        'poster_path'  => $poster,
+        'poster_url'   => $poster ? pzfilm_tmdb_movie_poster_url( $poster ) : '',
+        'permalink'    => '',
+        'vote_average' => isset( $c['vote_average'] ) ? round( (float) $c['vote_average'], 1 ) : 0,
+        'vote_count'   => absint( $c['vote_count'] ?? 0 ),
+        'popularity'   => isset( $c['popularity'] ) ? (float) $c['popularity'] : 0,
+        'genre_ids'    => array_map( 'absint', (array) ( $c['genre_ids'] ?? array() ) ),
+    );
+}
+
+/** Pravi v3 keš iz TMDB detalja + combined_credits (samo filmovi). Brojke se računaju iz PUNE liste. */
+function pzfilm_build_person_cache_v3( $details, $credits ) {
+    $acting = array();
+    $seen = array();
+    foreach ( (array) ( $credits['cast'] ?? array() ) as $c ) {
+        if ( 'movie' !== ( $c['media_type'] ?? '' ) || empty( $c['id'] ) || isset( $seen[ $c['id'] ] ) || empty( $c['title'] ) ) {
+            continue;
+        }
+        $seen[ $c['id'] ] = true;
+        $acting[] = pzfilm_person_credit_row( $c );
+    }
+    $directed = array();
+    $seen = array();
+    foreach ( (array) ( $credits['crew'] ?? array() ) as $c ) {
+        if ( 'movie' !== ( $c['media_type'] ?? '' ) || 'Director' !== ( $c['job'] ?? '' ) || empty( $c['id'] ) || isset( $seen[ $c['id'] ] ) ) {
+            continue;
+        }
+        $seen[ $c['id'] ] = true;
+        $directed[] = pzfilm_person_credit_row( $c );
+    }
+
+    $by_date_desc = static function ( $a, $b ) {
+        $ad = $a['release_date'] ?: '0000';
+        $bd = $b['release_date'] ?: '0000';
+        return $ad === $bd ? ( $b['popularity'] <=> $a['popularity'] ) : strcmp( $bd, $ad );
+    };
+    usort( $acting, $by_date_desc );
+    usort( $directed, $by_date_desc );
+
+    $dept = sanitize_text_field( $details['known_for_department'] ?? '' );
+    $main = ( 'Directing' === $dept && $directed ) ? $directed : $acting;
+    $released = array_values( array_filter( $main, static fn( $m ) => '' !== $m['year'] && $m['release_date'] <= gmdate( 'Y-m-d' ) ) );
+
+    $stats = array( 'count' => 0, 'first' => null, 'last' => null, 'best' => null, 'top_genre' => '' );
+    $stats['count'] = count( $released ); // samo objavljeni filmovi (bez najavljenih)
+    if ( $released ) {
+        $stats['first'] = end( $released );
+        $stats['last'] = $released[0];
+        foreach ( array( 500, 100, 30 ) as $min_votes ) {
+            $pool = array_filter( $released, static fn( $m ) => $m['vote_count'] >= $min_votes );
+            if ( $pool ) {
+                usort( $pool, static fn( $a, $b ) => $b['vote_average'] <=> $a['vote_average'] );
+                $stats['best'] = reset( $pool );
+                break;
+            }
+        }
+        $genres = array();
+        foreach ( $released as $m ) {
+            foreach ( $m['genre_ids'] as $g ) {
+                $genres[ $g ] = ( $genres[ $g ] ?? 0 ) + 1;
+            }
+        }
+        arsort( $genres );
+        $top = array_key_first( $genres );
+        if ( $top && isset( PZFILM_TMDB_GENRES[ $top ] ) && count( $released ) >= 3 ) {
+            $stats['top_genre'] = PZFILM_TMDB_GENRES[ $top ];
+        }
+    }
+
+    $profile_path = sanitize_text_field( $details['profile_path'] ?? '' );
+    return array(
+        'v'                  => PZFILM_PERSON_CACHE_VERSION,
+        'updated_at'         => time(),
+        'details_updated_at' => time(),
+        'movies_updated_at'  => time(),
+        'details'            => array(
+            'tmdb_id'              => absint( $details['id'] ?? 0 ),
+            'name'                 => sanitize_text_field( $details['name'] ?? '' ),
+            'known_for_department' => $dept,
+            'biography_language'   => '',
+            'biography'            => '', // engleska TMDB biografija se ne prikazuje i ne čuva
+            'birthday'             => sanitize_text_field( $details['birthday'] ?? '' ),
+            'deathday'             => sanitize_text_field( $details['deathday'] ?? '' ),
+            'place_of_birth'       => sanitize_text_field( $details['place_of_birth'] ?? '' ),
+            'gender'               => absint( $details['gender'] ?? 0 ),
+            'imdb_id'              => sanitize_text_field( $details['imdb_id'] ?? '' ),
+            'homepage'             => esc_url_raw( $details['homepage'] ?? '' ),
+            'popularity'           => isset( $details['popularity'] ) ? (float) $details['popularity'] : 0,
+            'profile_path'         => $profile_path,
+            'profile_url'          => $profile_path ? pzfilm_tmdb_profile_image_url( $profile_path ) : '',
+        ),
+        'movies'             => array_slice( $acting, 0, 200 ), // i stari AJAX endpoint čita 'movies'
+        'directed'           => array_slice( $directed, 0, 100 ),
+        'stats'              => $stats,
+    );
+}
+
+/** Povlači sa TMDB-a i upisuje v3 keš. Vraća keš ili WP_Error. */
+function pzfilm_person_refresh_cache( $post_id ) {
+    $post_id = absint( $post_id );
+    $tmdb_person_id = absint( get_post_meta( $post_id, 'tmdb_person_id', true ) );
+    if ( ! $tmdb_person_id ) {
+        return new WP_Error( 'no_tmdb_id', 'Glumac nema TMDB ID.' );
+    }
+    $details = pzfilm_tmdb_get( '/person/' . $tmdb_person_id, array( 'language' => 'en-US' ), 0 );
+    if ( is_wp_error( $details ) ) {
+        return $details;
+    }
+    $credits = pzfilm_tmdb_get( '/person/' . $tmdb_person_id . '/combined_credits', array( 'language' => 'en-US' ), 0 );
+    if ( is_wp_error( $credits ) ) {
+        return $credits;
+    }
+    $cache = pzfilm_build_person_cache_v3( $details, $credits );
+    update_post_meta( $post_id, 'tmdb_person_cache', $cache );
+    if ( ! empty( $cache['details']['profile_path'] ) ) {
+        update_post_meta( $post_id, 'profile_path', $cache['details']['profile_path'] );
+    }
+    delete_transient( 'pzfilm_partners_' . $post_id );
+    return $cache;
+}
+
+add_action(
+    'pzfilm_person_refresh',
+    static function ( $post_id ) {
+        $res = pzfilm_person_refresh_cache( $post_id );
+        if ( is_wp_error( $res ) && 'tmdb_rate_limited' === $res->get_error_code() && function_exists( 'as_schedule_single_action' ) ) {
+            as_schedule_single_action( time() + 120, 'pzfilm_person_refresh', array( (int) $post_id ), 'pzfilm' );
+        }
+    }
+);
+
+function pzfilm_person_schedule_refresh( $post_id ) {
+    if ( ! function_exists( 'as_schedule_single_action' ) ) {
+        return;
+    }
+    $args = array( (int) $post_id );
+    if ( ! as_has_scheduled_action( 'pzfilm_person_refresh', $args, 'pzfilm' ) ) {
+        as_schedule_single_action( time() + 5, 'pzfilm_person_refresh', $args, 'pzfilm' );
+    }
+}
+
+/**
+ * Keš za prikaz. Sinhroni TMDB poziv (2 zahteva) samo ako glumac nema v3 keš - to se desi jednom po
+ * glumcu; zastareo v3 keš se prikazuje odmah, a osvežavanje ide u pozadinu (Action Scheduler).
+ */
+function pzfilm_person_cache_for_render( $post_id ) {
+    $cache = get_post_meta( $post_id, 'tmdb_person_cache', true );
+    $cache = is_array( $cache ) ? $cache : array();
+    $is_v3 = ( (int) ( $cache['v'] ?? 0 ) ) >= PZFILM_PERSON_CACHE_VERSION;
+    $fresh = $is_v3 && ( time() - absint( $cache['updated_at'] ?? 0 ) ) < PZFILM_PERSON_TTL;
+
+    if ( $fresh ) {
+        return $cache;
+    }
+
+    $rate_limited_until = absint( get_post_meta( $post_id, 'tmdb_person_rate_limited_until', true ) );
+    // Bez v3 keša (nikad učitan ili stari format bez brojki/režije) => jednom sinhrono, posle samo u pozadini.
+    $never_loaded = ! $is_v3;
+
+    if ( $never_loaded && ( ! $rate_limited_until || time() > $rate_limited_until ) ) {
+        $res = pzfilm_person_refresh_cache( $post_id );
+        if ( ! is_wp_error( $res ) ) {
+            return $res;
+        }
+        if ( 'tmdb_rate_limited' === $res->get_error_code() ) {
+            update_post_meta( $post_id, 'tmdb_person_rate_limited_until', time() + 600 );
+        }
+    }
+
+    pzfilm_person_schedule_refresh( $post_id );
+    return $cache;
+}
+
+/* -------------------------------------------------------------------------
+ * Partneri na ekranu (iz naših filmova)
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Do $limit glumaca sa najviše zajedničkih filmova NA NAŠEM SAJTU (najmanje 2). Keš 1 dan.
+ * Vraća [ [post_id, name, url, image, count], ... ].
+ */
+function pzfilm_person_partners( $post_id, $our_movie_ids, $limit = 6 ) {
+    $key = 'pzfilm_partners_' . (int) $post_id;
+    $cached = get_transient( $key );
+    if ( is_array( $cached ) ) {
+        return $cached;
+    }
+
+    $self_tmdb = absint( get_post_meta( $post_id, 'tmdb_person_id', true ) );
+    $self_name = get_the_title( $post_id );
+    $counts = array();
+    $names_only = array();
+
+    foreach ( array_unique( array_map( 'intval', (array) $our_movie_ids ) ) as $movie_id ) {
+        $pc = get_post_meta( $movie_id, 'tmdb_people_cache', true );
+        if ( is_array( $pc ) && ! empty( $pc['cast'] ) ) {
+            foreach ( array_slice( $pc['cast'], 0, 15 ) as $p ) {
+                $tid = absint( $p['tmdb_id'] ?? 0 );
+                if ( ! $tid || $tid === $self_tmdb ) {
+                    continue;
+                }
+                $counts[ 't' . $tid ]['count'] = ( $counts[ 't' . $tid ]['count'] ?? 0 ) + 1;
+                $counts[ 't' . $tid ]['name'] = $p['name'] ?? '';
+                $counts[ 't' . $tid ]['tmdb_id'] = $tid;
+                $counts[ 't' . $tid ]['image'] = $p['profile_url'] ?? '';
+            }
+        } else {
+            foreach ( array_slice( array_filter( (array) get_post_meta( $movie_id, 'cast', true ) ), 0, 15 ) as $n ) {
+                if ( $n === $self_name ) {
+                    continue;
+                }
+                $counts[ 'n' . $n ]['count'] = ( $counts[ 'n' . $n ]['count'] ?? 0 ) + 1;
+                $counts[ 'n' . $n ]['name'] = $n;
+                $counts[ 'n' . $n ]['tmdb_id'] = 0;
+                $counts[ 'n' . $n ]['image'] = '';
+                $names_only[] = $n;
+            }
+        }
+    }
+
+    // Spoji "samo ime" sa unosima po TMDB ID-ju istog imena.
+    foreach ( $counts as $k => $row ) {
+        if ( 0 === strpos( $k, 'n' ) ) {
+            foreach ( $counts as $k2 => $row2 ) {
+                if ( 0 === strpos( $k2, 't' ) && $row2['name'] === $row['name'] ) {
+                    $counts[ $k2 ]['count'] += $row['count'];
+                    unset( $counts[ $k ] );
+                    break;
+                }
+            }
+        }
+    }
+
+    $counts = array_filter( $counts, static fn( $r ) => $r['count'] >= 2 );
+    uasort( $counts, static fn( $a, $b ) => $b['count'] <=> $a['count'] );
+
+    // Samo glumci koji imaju našu stranicu (link je poenta sekcije).
+    global $wpdb;
+    $out = array();
+    foreach ( $counts as $row ) {
+        $pid = 0;
+        if ( $row['tmdb_id'] ) {
+            $pid = (int) $wpdb->get_var( $wpdb->prepare( "SELECT pm.post_id FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID=pm.post_id AND p.post_status='publish' AND p.post_type='pz_person' WHERE pm.meta_key='tmdb_person_id' AND pm.meta_value=%s LIMIT 1", (string) $row['tmdb_id'] ) );
+        }
+        if ( ! $pid ) {
+            $pid = (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type='pz_person' AND post_status='publish' AND post_title=%s LIMIT 1", $row['name'] ) );
+        }
+        if ( ! $pid ) {
+            continue;
+        }
+        $image = $row['image'];
+        if ( ! $image ) {
+            $pp = get_post_meta( $pid, 'profile_path', true );
+            $image = $pp ? pzfilm_tmdb_profile_image_url( $pp ) : '';
+        }
+        $out[] = array(
+            'post_id' => $pid,
+            'name'    => get_the_title( $pid ),
+            'name_sr' => (string) get_post_meta( $pid, 'pz_name_sr', true ),
+            'url'     => get_permalink( $pid ),
+            'image'   => $image,
+            'count'   => (int) $row['count'],
+        );
+        if ( count( $out ) >= $limit ) {
+            break;
+        }
+    }
+
+    set_transient( $key, $out, DAY_IN_SECONDS );
+    return $out;
+}
+
+/* -------------------------------------------------------------------------
+ * "Koji glumac ti je draži?" - ista tabela i logika kao glasanje za filmove
+ * ---------------------------------------------------------------------- */
+function pzfilm_person_versus_vote_ajax() {
+    check_ajax_referer( 'pzfilm_global_nonce', 'nonce' );
+    pzfilm_rate_limit_or_die( 'person_versus_vote', 120 );
+
+    $a = isset( $_POST['a'] ) ? absint( $_POST['a'] ) : 0;
+    $b = isset( $_POST['b'] ) ? absint( $_POST['b'] ) : 0;
+    $winner = isset( $_POST['winner'] ) ? absint( $_POST['winner'] ) : 0;
+
+    if ( ! $a || ! $b || $a === $b || ! in_array( $winner, array( $a, $b ), true )
+        || 'pz_person' !== get_post_type( $a ) || 'pz_person' !== get_post_type( $b ) ) {
+        wp_send_json_error( array( 'message' => 'Neispravan glas.' ), 400 );
+    }
+
+    list( $pair_a, $pair_b ) = pzfilm_normalize_versus_pair( $a, $b );
+    $voter = pzfilm_get_voter_token();
+
+    global $wpdb;
+    $table = $wpdb->prefix . 'pzfilm_movie_versus_votes';
+    $existing = $wpdb->get_var( $wpdb->prepare( "SELECT winner_id FROM {$table} WHERE movie_a_id=%d AND movie_b_id=%d AND voter_token=%s LIMIT 1", $pair_a, $pair_b, $voter ) );
+    if ( ! $existing ) {
+        $wpdb->insert(
+            $table,
+            array( 'movie_a_id' => $pair_a, 'movie_b_id' => $pair_b, 'winner_id' => $winner, 'voter_token' => $voter, 'created_at' => current_time( 'mysql' ) ),
+            array( '%d', '%d', '%d', '%s', '%s' )
+        );
+    }
+    $stats = pzfilm_get_versus_stats( $pair_a, $pair_b );
+    $stats['winner_id'] = $existing ? (int) $existing : $winner;
+    wp_send_json_success( $stats );
+}
+add_action( 'wp_ajax_pzfilm_person_versus_vote', 'pzfilm_person_versus_vote_ajax' );
+add_action( 'wp_ajax_nopriv_pzfilm_person_versus_vote', 'pzfilm_person_versus_vote_ajax' );
+
+/* -------------------------------------------------------------------------
+ * Sve za prikaz + SEO
+ * ---------------------------------------------------------------------- */
+
+function pzfilm_person_trivia( $post_id ) {
+    $items = get_post_meta( $post_id, 'pz_trivia_sr', true );
+    $out = array();
+    foreach ( (array) $items as $t ) {
+        $text = trim( (string) ( $t['text'] ?? '' ) );
+        $url = esc_url_raw( (string) ( $t['url'] ?? '' ) );
+        if ( '' !== $text && '' !== $url ) {
+            $out[] = array( 'text' => $text, 'url' => $url );
+        }
+    }
+    return $out;
+}
+
+function pzfilm_person_view( $post_id ) {
+    static $memo = array();
+    $post_id = absint( $post_id );
+    if ( isset( $memo[ $post_id ] ) ) {
+        return $memo[ $post_id ];
+    }
+
+    $name = trim( html_entity_decode( get_the_title( $post_id ), ENT_QUOTES, 'UTF-8' ) );
+    $cache = pzfilm_person_cache_for_render( $post_id );
+    $d = is_array( $cache['details'] ?? null ) ? $cache['details'] : array();
+    $tmdb_id = absint( get_post_meta( $post_id, 'tmdb_person_id', true ) ) ?: absint( $d['tmdb_id'] ?? 0 );
+
+    $name_sr = trim( (string) get_post_meta( $post_id, 'pz_name_sr', true ) );
+    if ( mb_strtolower( $name_sr ) === mb_strtolower( $name ) ) {
+        $name_sr = '';
+    }
+    $bio_sr = trim( (string) get_post_meta( $post_id, 'pz_bio_sr', true ) );
+    $trivia = pzfilm_person_trivia( $post_id );
+    $meta_desc_sr = trim( (string) get_post_meta( $post_id, 'pz_meta_desc_sr', true ) );
+    $sr_updated = (string) get_post_meta( $post_id, 'pz_sr_updated', true );
+
+    $dept = (string) ( $d['known_for_department'] ?? '' );
+    $gender = (int) ( $d['gender'] ?? 0 );
+    $is_director = 'Directing' === $dept;
+    if ( $is_director ) {
+        $role_word = 1 === $gender ? 'rediteljka' : ( 2 === $gender ? 'reditelj' : 'reditelj/rediteljka' );
+    } elseif ( 'Acting' === $dept || '' === $dept ) {
+        $role_word = 1 === $gender ? 'glumica' : ( 2 === $gender ? 'glumac' : '' );
+    } else {
+        $role_word = '';
+    }
+    $born_word = 1 === $gender ? 'rođena' : ( 2 === $gender ? 'rođen' : '' );
+    $known_word = 1 === $gender ? 'poznata' : ( 2 === $gender ? 'poznat' : '' );
+    $died_word = 1 === $gender ? 'preminula' : ( 2 === $gender ? 'preminuo' : '' );
+
+    // Filmografija (gluma; za reditelje i režija) sa linkovima na naše filmove.
+    $acting = (array) ( $cache['movies'] ?? array() );
+    $directed = (array) ( $cache['directed'] ?? array() );
+    $all_tmdb = array_merge( array_column( $acting, 'tmdb_id' ), array_column( $directed, 'tmdb_id' ) );
+    $ours = pzfilm_movie_posts_by_tmdb_ids( $all_tmdb );
+    $link = static function ( $rows ) use ( $ours ) {
+        foreach ( $rows as $i => $m ) {
+            $pid = $ours[ (int) ( $m['tmdb_id'] ?? 0 ) ] ?? 0;
+            $rows[ $i ]['post_id'] = $pid;
+            $rows[ $i ]['permalink'] = $pid ? get_permalink( $pid ) : '';
+            $rows[ $i ]['title_sr'] = $pid ? html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' ) : '';
+            $rows[ $i ]['year'] = $m['year'] ?? ( ! empty( $m['release_date'] ) ? substr( $m['release_date'], 0, 4 ) : '' );
+        }
+        return $rows;
+    };
+    $acting = $link( $acting );
+    $directed = $link( $directed );
+    $main = ( $is_director && $directed ) ? $directed : $acting;
+
+    // Poznat po: najgledaniji (vote_count), bez "Himself/Herself" uloga.
+    $pool = array_values(
+        array_filter(
+            $main,
+            static fn( $m ) => ! preg_match( '/\b(himself|herself|themselves|self|narrator \(voice\))\b/i', (string) ( $m['character'] ?? '' ) ) && ! empty( $m['year'] )
+        )
+    );
+    usort( $pool, static fn( $a, $b ) => ( $b['vote_count'] ?? 0 ) <=> ( $a['vote_count'] ?? 0 ) ?: ( $b['popularity'] ?? 0 ) <=> ( $a['popularity'] ?? 0 ) );
+    $known_for = array_slice( $pool, 0, 6 );
+
+    $stats = is_array( $cache['stats'] ?? null ) ? $cache['stats'] : array();
+    $on_site = count( array_filter( $main, static fn( $m ) => ! empty( $m['post_id'] ) ) );
+    $stats['on_site'] = $on_site;
+    if ( ! empty( $stats['best']['tmdb_id'] ) ) {
+        $bpid = $ours[ (int) $stats['best']['tmdb_id'] ] ?? 0;
+        $stats['best']['permalink'] = $bpid ? get_permalink( $bpid ) : '';
+        $stats['best']['title_sr'] = $bpid ? html_entity_decode( get_the_title( $bpid ), ENT_QUOTES, 'UTF-8' ) : '';
+    }
+    if ( ! empty( $stats['first']['tmdb_id'] ) ) {
+        $fpid = $ours[ (int) $stats['first']['tmdb_id'] ] ?? 0;
+        $stats['first']['permalink'] = $fpid ? get_permalink( $fpid ) : '';
+        $stats['first']['title_sr'] = $fpid ? html_entity_decode( get_the_title( $fpid ), ENT_QUOTES, 'UTF-8' ) : '';
+    }
+
+    $our_movie_ids = array_values( array_filter( array_column( $main, 'post_id' ) ) );
+    $partners = pzfilm_person_partners( $post_id, $our_movie_ids, 6 );
+    $list_posts = function_exists( 'pzfilm_posts_mentioning_movies' ) ? pzfilm_posts_mentioning_movies( $our_movie_ids, 6 ) : array();
+
+    $career = '';
+    if ( ! empty( $stats['first']['year'] ) ) {
+        $last_year = (int) ( $stats['last']['year'] ?? 0 );
+        $career = $stats['first']['year'] . '–' . ( $last_year && $last_year < (int) gmdate( 'Y' ) - 1 ? $last_year : 'danas' );
+        if ( ! empty( $d['deathday'] ) && $last_year ) {
+            $career = $stats['first']['year'] . '–' . $last_year;
+        }
+    }
+
+    // Uvodna rečenica iz podataka.
+    $title_for = static function ( $m ) {
+        $t = $m['title'] ?? '';
+        if ( ! empty( $m['title_sr'] ) && mb_strtolower( $m['title_sr'] ) !== mb_strtolower( $t ) ) {
+            $t .= ' (' . $m['title_sr'] . ')';
+        }
+        return $t;
+    };
+    $display = $name . ( $name_sr ? ' (' . $name_sr . ')' : '' );
+    if ( $role_word ) {
+        $was = ! empty( $d['deathday'] ) ? ( 1 === $gender ? 'bila ' : ( 2 === $gender ? 'bio ' : '' ) ) : '';
+        $intro = $display . ' je ' . $was . $role_word;
+    } else {
+        $intro = $display;
+    }
+    $bd = pzfilm_sr_date( $d['birthday'] ?? '' );
+    if ( $bd ) {
+        if ( $born_word ) {
+            $intro .= ( $role_word ? ', ' : ' je ' ) . $born_word . ' ' . $bd;
+        } else {
+            $intro .= ( $role_word ? ', ' : ' – ' ) . 'datum rođenja: ' . $bd;
+        }
+        if ( ! empty( $d['place_of_birth'] ) ) {
+            $intro .= ' (' . $d['place_of_birth'] . ')';
+        }
+    }
+    $intro = rtrim( $intro, '.' ) . '.';
+    if ( '' === trim( $role_word . $bd ) ) {
+        $intro = $display . ' – ' . ( $is_director ? 'režija' : 'gluma' ) . ', filmografija i uloge.';
+    }
+    $kf_titles = array_map( $title_for, array_slice( $known_for, 0, 3 ) );
+    if ( $kf_titles ) {
+        $list = count( $kf_titles ) > 1 ? implode( ', ', array_slice( $kf_titles, 0, -1 ) ) . ' i ' . end( $kf_titles ) : $kf_titles[0];
+        $intro .= ' ' . ( $known_word ? ucfirst( $known_word ) . ' je po filmovima ' : 'Najpoznatiji filmovi: ' ) . $list . '.';
+    }
+
+    // Head
+    $suffixes = array( '– biografija, filmovi i uloge', '– biografija i filmovi', '– biografija' );
+    $meta_title = '';
+    foreach ( array( $name_sr ? "$name ($name_sr)" : $name, $name ) as $base ) {
+        foreach ( $suffixes as $suf ) {
+            if ( mb_strlen( $base . ' ' . $suf ) <= 65 ) {
+                $meta_title = $base . ' ' . $suf;
+                break 2;
+            }
+        }
+    }
+    if ( '' === $meta_title ) {
+        $meta_title = pzfilm_mb_trim_to( $name, 65 );
+    }
+    $meta_description = $meta_desc_sr ?: pzfilm_mb_trim_to( $intro, 160 );
+
+    $profile_path = (string) ( $d['profile_path'] ?? '' ) ?: (string) get_post_meta( $post_id, 'profile_path', true );
+    $image = $profile_path ? 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2' . $profile_path : '';
+    $image_large = $profile_path ? 'https://media.themoviedb.org/t/p/w780' . $profile_path : '';
+
+    $schema = array(
+        '@context'    => 'https://schema.org',
+        '@type'       => 'Person',
+        'name'        => $name,
+        'url'         => get_permalink( $post_id ),
+        'description' => $meta_description,
+    );
+    $alt = array();
+    if ( $name_sr ) {
+        $alt[] = $name_sr;
+        $alt[] = pzfilm_latin_to_cyrillic( $name_sr );
+    }
+    if ( $alt ) {
+        $schema['alternateName'] = array_values( array_unique( $alt ) );
+    }
+    if ( $image_large ) {
+        $schema['image'] = $image_large;
+    }
+    if ( ! empty( $d['birthday'] ) ) {
+        $schema['birthDate'] = $d['birthday'];
+    }
+    if ( ! empty( $d['place_of_birth'] ) ) {
+        $schema['birthPlace'] = array( '@type' => 'Place', 'name' => $d['place_of_birth'] );
+    }
+    if ( ! empty( $d['deathday'] ) ) {
+        $schema['deathDate'] = $d['deathday'];
+    }
+    if ( $role_word ) {
+        $schema['jobTitle'] = ucfirst( str_replace( 'reditelj/rediteljka', 'Režija', $role_word ) );
+    }
+    $same_as = array();
+    if ( $tmdb_id ) {
+        $same_as[] = 'https://www.themoviedb.org/person/' . $tmdb_id;
+    }
+    if ( ! empty( $d['imdb_id'] ) ) {
+        $same_as[] = 'https://www.imdb.com/name/' . $d['imdb_id'] . '/';
+    }
+    if ( $same_as ) {
+        $schema['sameAs'] = $same_as;
+    }
+
+    return $memo[ $post_id ] = compact(
+        'name', 'name_sr', 'bio_sr', 'trivia', 'meta_desc_sr', 'sr_updated', 'd', 'tmdb_id', 'dept', 'gender', 'is_director',
+        'role_word', 'acting', 'directed', 'main', 'known_for', 'stats', 'partners', 'list_posts', 'career', 'intro',
+        'meta_title', 'meta_description', 'image', 'image_large', 'schema'
+    );
+}
+
+/* -------------------------------------------------------------------------
+ * Admin meta box za srpska polja
+ * ---------------------------------------------------------------------- */
+
+add_action(
+    'add_meta_boxes',
+    static function () {
+        add_meta_box( 'pzfilm_person_sr', 'Srpski tekstovi (SEO)', 'pzfilm_person_sr_metabox', 'pz_person', 'normal', 'high' );
+    }
+);
+
+function pzfilm_person_sr_metabox( $post ) {
+    wp_nonce_field( 'pzfilm_person_sr', 'pzfilm_person_sr_nonce' );
+    $trivia_lines = array();
+    foreach ( pzfilm_person_trivia( $post->ID ) as $t ) {
+        $trivia_lines[] = $t['text'] . ' | ' . $t['url'];
+    }
+    $updated = get_post_meta( $post->ID, 'pz_sr_updated', true );
+    ?>
+    <p><label><strong>Ime na srpskom (latinica)</strong> – npr. Džejson Stejtam; ćirilica se dobija automatski<br>
+        <input type="text" name="pz_name_sr" class="widefat" value="<?php echo esc_attr( get_post_meta( $post->ID, 'pz_name_sr', true ) ); ?>"></label></p>
+    <p><label><strong>Biografija (150–250 reči)</strong><br>
+        <textarea name="pz_bio_sr" class="widefat" rows="10"><?php echo esc_textarea( get_post_meta( $post->ID, 'pz_bio_sr', true ) ); ?></textarea></label></p>
+    <p><label><strong>Zanimljivosti</strong> – jedna po redu, format: <code>tekst | https://izvor</code><br>
+        <textarea name="pz_trivia_sr" class="widefat" rows="6"><?php echo esc_textarea( implode( "\n", $trivia_lines ) ); ?></textarea></label></p>
+    <p><label><strong>Meta opis (140–160 znakova)</strong><br>
+        <input type="text" name="pz_meta_desc_sr" class="widefat" maxlength="200" value="<?php echo esc_attr( get_post_meta( $post->ID, 'pz_meta_desc_sr', true ) ); ?>"></label></p>
+    <p class="description">Poslednja izmena srpskih tekstova: <?php echo $updated ? esc_html( $updated ) : '–'; ?></p>
+    <?php
+}
+
+add_action(
+    'save_post_pz_person',
+    static function ( $post_id ) {
+        if ( ! isset( $_POST['pzfilm_person_sr_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['pzfilm_person_sr_nonce'] ) ), 'pzfilm_person_sr' ) ) {
+            return;
+        }
+        if ( wp_is_post_autosave( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+            return;
+        }
+        $before = array(
+            get_post_meta( $post_id, 'pz_name_sr', true ),
+            get_post_meta( $post_id, 'pz_bio_sr', true ),
+            get_post_meta( $post_id, 'pz_trivia_sr', true ),
+            get_post_meta( $post_id, 'pz_meta_desc_sr', true ),
+        );
+        $trivia = array();
+        foreach ( preg_split( '/\r\n|\r|\n/', (string) wp_unslash( $_POST['pz_trivia_sr'] ?? '' ) ) as $line ) {
+            $parts = array_map( 'trim', explode( '|', $line ) );
+            if ( count( $parts ) >= 2 && '' !== $parts[0] ) {
+                $url = esc_url_raw( array_pop( $parts ) );
+                if ( $url ) {
+                    $trivia[] = array( 'text' => sanitize_text_field( implode( ' | ', $parts ) ), 'url' => $url );
+                }
+            }
+        }
+        $after = array(
+            sanitize_text_field( wp_unslash( $_POST['pz_name_sr'] ?? '' ) ),
+            sanitize_textarea_field( wp_unslash( $_POST['pz_bio_sr'] ?? '' ) ),
+            $trivia,
+            sanitize_text_field( wp_unslash( $_POST['pz_meta_desc_sr'] ?? '' ) ),
+        );
+        $keys = array( 'pz_name_sr', 'pz_bio_sr', 'pz_trivia_sr', 'pz_meta_desc_sr' );
+        foreach ( $keys as $i => $k ) {
+            if ( '' === $after[ $i ] || array() === $after[ $i ] ) {
+                delete_post_meta( $post_id, $k );
+            } else {
+                update_post_meta( $post_id, $k, $after[ $i ] );
+            }
+        }
+        if ( $before != $after ) { // phpcs:ignore Universal.Operators.StrictComparisons
+            update_post_meta( $post_id, 'pz_sr_updated', current_time( 'Y-m-d' ) );
+        }
+    }
+);
+
+/* -------------------------------------------------------------------------
+ * Uvoz JSON-a sa validacijom
+ * ---------------------------------------------------------------------- */
+
+/**
+ * $data: [ {tmdb_id, name, pz_name_sr, pz_bio_sr, pz_trivia_sr: [{text,url}], pz_meta_desc_sr}, ... ]
+ * ili { "people": [ ... ] }. $dry_run = true => samo provera.
+ */
+function pzfilm_sr_import( $data, $dry_run = true ) {
+    $people = isset( $data['people'] ) && is_array( $data['people'] ) ? $data['people'] : $data;
+    $report = array( 'dry_run' => $dry_run, 'total' => 0, 'valid' => 0, 'invalid' => 0, 'missing' => 0, 'written' => 0, 'rows' => array() );
+    global $wpdb;
+
+    foreach ( (array) $people as $p ) {
+        if ( ! is_array( $p ) ) {
+            continue;
+        }
+        $report['total']++;
+        $msgs = array();
+        $tmdb_id = absint( $p['tmdb_id'] ?? 0 );
+        $name_sr = trim( (string) ( $p['pz_name_sr'] ?? '' ) );
+        $bio = trim( (string) ( $p['pz_bio_sr'] ?? '' ) );
+        $meta = trim( (string) ( $p['pz_meta_desc_sr'] ?? '' ) );
+        $trivia = is_array( $p['pz_trivia_sr'] ?? null ) ? $p['pz_trivia_sr'] : array();
+
+        if ( ! $tmdb_id ) {
+            $msgs[] = 'nema tmdb_id';
+        }
+        if ( '' === $name_sr ) {
+            $msgs[] = 'prazno pz_name_sr';
+        }
+        if ( '' === $bio ) {
+            $msgs[] = 'prazno pz_bio_sr';
+        } else {
+            $words = count( preg_split( '/\s+/u', $bio ) );
+            if ( $words < 150 || $words > 250 ) {
+                $msgs[] = "biografija ima $words reči (150–250)";
+            }
+            if ( ! preg_match( '/[čćžšđČĆŽŠĐ]/u', $bio ) ) {
+                $msgs[] = 'biografija bez dijakritike';
+            }
+            if ( preg_match( '/\p{Cyrillic}/u', $bio ) ) {
+                $msgs[] = 'biografija sadrži ćirilicu';
+            }
+        }
+        if ( '' === $meta ) {
+            $msgs[] = 'prazno pz_meta_desc_sr';
+        } else {
+            $len = mb_strlen( $meta );
+            if ( $len < 140 || $len > 160 ) {
+                $msgs[] = "meta opis ima $len znakova (140–160)";
+            }
+            if ( ! preg_match( '/[čćžšđČĆŽŠĐ]/u', $meta ) ) {
+                $msgs[] = 'meta opis bez dijakritike';
+            }
+        }
+        if ( count( $trivia ) < 3 || count( $trivia ) > 5 ) {
+            $msgs[] = 'zanimljivosti: ' . count( $trivia ) . ' (treba 3–5)';
+        }
+        $clean_trivia = array();
+        foreach ( $trivia as $i => $t ) {
+            $text = trim( (string) ( $t['text'] ?? '' ) );
+            $url = trim( (string) ( $t['url'] ?? '' ) );
+            if ( '' === $text ) {
+                $msgs[] = 'zanimljivost ' . ( $i + 1 ) . ' bez teksta';
+            }
+            if ( ! preg_match( '~^https?://[^\s]+\.[^\s]+~i', $url ) ) {
+                $msgs[] = 'zanimljivost ' . ( $i + 1 ) . ' bez ispravnog URL-a';
+            } elseif ( preg_match( '~imdb\.com/.*/trivia~i', $url ) ) {
+                $msgs[] = 'zanimljivost ' . ( $i + 1 ) . ': IMDb trivia nije dozvoljen izvor';
+            }
+            $clean_trivia[] = array( 'text' => sanitize_text_field( $text ), 'url' => esc_url_raw( $url ) );
+        }
+
+        $post_id = $tmdb_id ? (int) $wpdb->get_var( $wpdb->prepare( "SELECT pm.post_id FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID=pm.post_id AND p.post_type='pz_person' AND p.post_status='publish' WHERE pm.meta_key='tmdb_person_id' AND pm.meta_value=%s ORDER BY pm.post_id ASC LIMIT 1", (string) $tmdb_id ) ) : 0;
+
+        $row = array( 'tmdb_id' => $tmdb_id, 'name_sr' => $name_sr, 'post_id' => $post_id, 'status' => '', 'messages' => $msgs );
+
+        if ( $msgs ) {
+            $report['invalid']++;
+            $row['status'] = 'greška';
+        } else {
+            $report['valid']++;
+            $row['status'] = $post_id ? ( $dry_run ? 'spremno' : 'upisano' ) : 'nema na sajtu';
+        }
+        if ( ! $post_id ) {
+            $report['missing']++;
+            if ( ! $msgs ) {
+                $row['messages'][] = 'glumac ne postoji na sajtu - preskočen (ne pravi se novi post)';
+            }
+        }
+
+        if ( ! $dry_run && ! $msgs && $post_id ) {
+            update_post_meta( $post_id, 'pz_name_sr', sanitize_text_field( $name_sr ) );
+            update_post_meta( $post_id, 'pz_bio_sr', sanitize_textarea_field( $bio ) );
+            update_post_meta( $post_id, 'pz_trivia_sr', $clean_trivia );
+            update_post_meta( $post_id, 'pz_meta_desc_sr', sanitize_text_field( $meta ) );
+            update_post_meta( $post_id, 'pz_sr_updated', current_time( 'Y-m-d' ) );
+            delete_transient( 'pzfilm_partners_' . $post_id );
+            $report['written']++;
+        }
+        $report['rows'][] = $row;
+    }
+    return $report;
+}
