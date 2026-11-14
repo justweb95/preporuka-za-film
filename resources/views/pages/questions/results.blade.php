@@ -1,6 +1,6 @@
 <article class="question-holder container qa" id="results">  
   {{-- Results --}}
-  <h1 class="questionnaire-header">Preporuka za tebe</h1>   
+  <h2 class="questionnaire-header">Preporuka za tebe</h2>   
   <div class="result-data-holder">
     {{-- Image --}}
     <span class="result-poster-holder" id="result-poster-holder">

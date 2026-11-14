@@ -1,5 +1,5 @@
 <article class="question-holder container qa" id="six-question" style="display: none !important;">
-  <h1 class="questionnaire-header">6. Izaberi neku drugu kategoriju koja te interesuje:</h1>
+  <h2 class="questionnaire-header">6. Izaberi neku drugu kategoriju koja te interesuje:</h2>
   <form id="form-holder-5">
       <label for="no-other-category">
         <input type="radio" id="no-other-category" name="film" value="I dont Want Other Category">Ne želim drugu kategoriju

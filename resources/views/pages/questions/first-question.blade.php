@@ -1,5 +1,5 @@
 <article class="question-holder container qa" id="first-question">
-  <h1 class="questionnaire-header">1. Kakav film želite da gledate večeras?</h1>
+  <h2 class="questionnaire-header">1. Kakav film želite da gledate večeras?</h2>
   <form id="form-holder-0">
       <label for="uzbudljiv">
         <input type="radio" id="uzbudljiv" name="film" value="Exciting">Uzbudljiv

@@ -54,7 +54,8 @@
   
     {{-- Category Header --}}
     <div class="category-header">
-      <h1>Najbolji {{ $category_name}} filmovi</h1>
+      {{-- v4 (C4): ispravno veliko/malo slovo (ranije "Najbolji LJubavni filmovi") --}}
+      <h1>Najbolji {{ mb_strtolower($category_name) }} filmovi</h1>
       <h2>Ne možeš se odlučiti? koristi nasu <a href="{{ home_url() }}/anketa">AI pretragu</a></h2>
     </div>
 

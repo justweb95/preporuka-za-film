@@ -6,6 +6,8 @@
 @section('content')
   {{-- This will be holder question --}}
   <section class="questionnaire-holder">
+    {{-- v4 (C4): jedan H1 = naslov stranice (pitanja su H2). Vizuelno skriven da izgled kviza ostane isti. --}}
+    <h1 class="pz-visually-hidden">Brza preporuka za film</h1>
 
     {{-- Mobilni slot iznad pitanja. Van .questionnaire-holder-container jer je
          to flex red — unutra bi kao flex stavka pravio horizontalni scroll. --}}

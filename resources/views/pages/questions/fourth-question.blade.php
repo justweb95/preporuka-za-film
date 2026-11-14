@@ -1,5 +1,5 @@
 <article class="question-holder container qa" id="fourth-question" style="display: none !important;">
-  <h1 class="questionnaire-header">4. Koliko bi voleo/ la da film bude star?</h1>
+  <h2 class="questionnaire-header">4. Koliko bi voleo/ la da film bude star?</h2>
   <form id="form-holder-3">
     <label for="nije-bitno">
       <input type="radio" id="nije-bitno" name="film" value="Doesn't matter">Nije bitno

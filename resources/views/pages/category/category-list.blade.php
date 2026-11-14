@@ -27,7 +27,16 @@
 
     $imdb_rating = (float) str_replace(',', '.', (string) $imdb_raw);
     $vote_rating = (float) str_replace(',', '.', (string) $vote_raw);
-    $score = $imdb_rating > 0 ? $imdb_rating : $vote_rating;
+    $raw_score = $imdb_rating > 0 ? $imdb_rating : $vote_rating;
+
+    // v4 (C4): ponderisana ocena (kao IMDb Top 250) - film sa malo glasova ne može na vrh.
+    // WR = v/(v+m)*R + m/(v+m)*C; m = 300 glasova (TMDB vote_count), C = 6.5. Bez podatka o
+    // broju glasova: v = m (pola težine), da stariji unosi ne padnu na dno. ?sort= vrednosti iste.
+    $vote_count_raw = get_post_meta($movie_id, 'vote_count', true);
+    $pz_m = 300;
+    $pz_c = 6.5;
+    $pz_v = $vote_count_raw === '' ? $pz_m : max(0, (int) $vote_count_raw);
+    $score = $raw_score > 0 ? ($pz_v / ($pz_v + $pz_m)) * $raw_score + ($pz_m / ($pz_v + $pz_m)) * $pz_c : 0;
 
     $release_timestamp = strtotime((string) $release_raw);
     $year_sort = $release_timestamp ? (int) date('Y', $release_timestamp) : 0;

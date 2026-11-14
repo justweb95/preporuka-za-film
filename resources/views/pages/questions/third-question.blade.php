@@ -1,5 +1,5 @@
 <article class="question-holder container qa" id="third-question"  style="display: none !important;">
-  <h1 class="questionnaire-header">3. Izaberi žanrove koji te zanimaju?</h1>
+  <h2 class="questionnaire-header">3. Izaberi žanrove koji te zanimaju?</h2>
   <form id="form-holder-2">
       <label for="akcija">
         <input type="checkbox" id="akcija" name="film" value="Action">Akcija

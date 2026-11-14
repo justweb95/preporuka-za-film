@@ -372,3 +372,68 @@
 }
 #za-koga-je { scroll-margin-top: 90px; }
 @media (prefers-reduced-motion: no-preference) { html:has(#za-koga-je) { scroll-behavior: smooth; } }
+
+/* ---------- v4: potpis na postu (ranije h4/h5, isti izgled) + "Više iz žanra" ---------- */
+.single_blog_content_header .sb_author,
+.single_blog_content_header .sb_date,
+.single_blog_content_header .sb_read_time,
+.single_blog_content_header .line-devider {
+  color: var(--Light, #EDFEEC);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 145%;
+}
+.single_blog_content_header .sb_author a {
+  color: var(--Green, #18BF7C);
+  font-weight: 700;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+.single_blog_content_header .sb_updated { color: #B3C2CD; }
+@media (max-width: 550px) {
+  .single_blog_content_header .sb_author,
+  .single_blog_content_header .sb_date,
+  .single_blog_content_header .sb_read_time,
+  .single_blog_content_header .line-devider { font-size: 16px; }
+}
+.sb_more_genre {
+  margin: 28px 0 8px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: rgba(24, 191, 124, 0.08);
+  border: 1px solid rgba(24, 191, 124, 0.3);
+  color: #EDFEEC;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  a { color: var(--Green, #18BF7C); font-weight: 800; }
+}
+
+/* ---------- v4: stranica autora ---------- */
+.pz-author-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  text-align: left;
+}
+.pz-author-avatar img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 3px #06131E, 0 0 0 5px rgba(24, 191, 124, 0.6); }
+.pz-author-bio {
+  max-width: 760px;
+  margin-top: 18px;
+  color: rgba(237, 254, 236, 0.88);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+/* v4: vizuelno skriven, ali dostupan čitačima i pretraživačima (npr. H1 na /anketa/) */
+.pz-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -20,6 +20,7 @@
 			$meta_title = get_bloginfo('name') . ' - Preporuke Za Filmove';  // ✅ FIX: Default title
 			$og_title = $meta_title;
 			$article_published_time = '';
+			$article_modified_time = '';
 			$article_author = '';
  
 			if (is_singular()) {
@@ -213,19 +214,23 @@
 					$post_excerpt = wp_trim_words(wp_strip_all_tags((string) get_the_content()), 25, '...');
 				}
 
+				// v4 (C4): bez sufiksa teme (" - Kompletan Vodic", " - Recenzija Filma"). Vrednost dolazi iz
+				// Yoast-a (ručno SEO polje ili Yoast šablon za postove); tema je ispisuje tačno jednom (B1).
 				$seo_title = $post_title;
-				$categories = get_the_category();
-				if (!empty($categories)) {
-					$cat_name = $categories[0]->name;
-					if ($cat_name === 'Recenzije') {
-						$seo_title .= ' - Recenzija Filma';
-					} elseif ($cat_name === 'Top Liste') {
-						$seo_title .= ' - Kompletan Vodic';
+				$og_title = $post_title;
+				if (pzfilm_yoast_active() && function_exists('YoastSEO')) {
+					try {
+						$pz_yoast_meta = YoastSEO()->meta->for_current_page();
+						if ($pz_yoast_meta) {
+							$seo_title = trim(wp_strip_all_tags(html_entity_decode((string) $pz_yoast_meta->title, ENT_QUOTES, 'UTF-8'))) ?: $post_title;
+							$og_title = trim(wp_strip_all_tags(html_entity_decode((string) $pz_yoast_meta->open_graph_title, ENT_QUOTES, 'UTF-8'))) ?: $seo_title;
+						}
+					} catch (\Throwable $e) {
+						$seo_title = $post_title;
 					}
 				}
 
 				$meta_title = $seo_title;
-				$og_title = $post_title;
 				$meta_description = $post_excerpt;
 				
 				// ✅ FIX: Ensure description nije duzi od 160 karaktera
@@ -235,12 +240,30 @@
 				
 				$og_type = 'article';
 				$article_published_time = get_the_date('c');
-				$article_author = 'Preporuka Za Film';
+				$article_modified_time = get_the_modified_date('c'); // v4 (C3)
+				$article_author = get_author_posts_url((int) get_post_field('post_author', get_the_ID())); // v4 (C3): URL stranice autora
 
 				$featured_image = get_the_post_thumbnail_url(get_the_ID(), 'large');
 				if (!empty($featured_image)) {
 					$og_image = $featured_image;
 				}
+			} elseif (is_author()) {
+				// v4 (C3): stranica autora. Opis iz WP biografije autora ako postoji (bez izmišljanja).
+				$pz_author = get_queried_object();
+				if ($pz_author instanceof WP_User) {
+					$meta_title = $pz_author->display_name . ' – autor na Preporuka za film';
+					$og_title = $meta_title;
+					$pz_author_bio = trim(wp_strip_all_tags((string) get_the_author_meta('description', $pz_author->ID)));
+					$meta_description = $pz_author_bio !== ''
+						? (mb_strlen($pz_author_bio) > 160 ? mb_substr($pz_author_bio, 0, 157) . '...' : $pz_author_bio)
+						: 'Tekstovi autora ' . $pz_author->display_name . ' na sajtu Preporuka za film: top liste, recenzije i filmske vesti.';
+					$og_type = 'profile';
+				}
+			} elseif (is_page('blog')) {
+				// v4 (C1): /blog/ ima sopstveni title i opis (ranije: title početne i opis kviza).
+				$meta_title = 'Blog o Filmovima: Top Liste, Recenzije i Vesti - Preporuka Za Film';
+				$meta_description = 'Top liste filmova po žanrovima i godinama, recenzije novih i kultnih naslova i filmske vesti na srpskom. Sve na jednom mestu.';
+				$og_title = $meta_title;
 			} elseif (is_search()) {
 				$meta_title = 'Pretraga Filmova - ' . get_bloginfo('name');
 				$meta_description = 'Pretrazite filmove, glumce i tekstove na sajtu Preporuka Za Film.';
@@ -363,6 +386,10 @@
 		<?php endif; ?>
 		<?php if (!empty($article_published_time)) : ?>
 			<meta property="article:published_time" content="<?php echo esc_attr($article_published_time); ?>">
+		<?php endif; ?>
+		<?php if (!empty($article_modified_time)) : ?>
+			<meta property="article:modified_time" content="<?php echo esc_attr($article_modified_time); ?>">
+			<meta property="og:updated_time" content="<?php echo esc_attr($article_modified_time); ?>">
 		<?php endif; ?>
 		<?php if (!empty($article_author)) : ?>
 			<meta property="article:author" content="<?php echo esc_attr($article_author); ?>">

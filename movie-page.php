@@ -683,3 +683,173 @@ function pzfilm_movie_seo( $post_id ) {
         'schema'           => $schema,
     );
 }
+
+/* -------------------------------------------------------------------------
+ * v4 (C2): klasteri - postovi za kategoriju žanra ("Naše liste i recenzije")
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Do $limit objavljenih postova (najnoviji prvo) koji su u kategoriji žanra ILI pominju film iz nje
+ * (indeks pz_mentioned_movies iz B2). Keš 12 h; poništava se pri čuvanju bilo kog posta.
+ */
+function pzfilm_category_cluster_posts( $term_id, $limit = 8 ) {
+    global $wpdb;
+    $term_id = absint( $term_id );
+    if ( ! $term_id ) {
+        return array();
+    }
+    $key = 'pzfilm_cluster_' . $term_id . '_' . (int) get_option( 'pzfilm_cluster_ver', 1 );
+    $cached = get_transient( $key );
+    if ( is_array( $cached ) ) {
+        return array_slice( $cached, 0, $limit );
+    }
+
+    // 1) Postovi direktno u kategoriji.
+    $ids = get_posts(
+        array(
+            'post_type'        => 'post',
+            'post_status'      => 'publish',
+            'cat'              => $term_id,
+            'numberposts'      => 20,
+            'fields'           => 'ids',
+            'no_found_rows'    => true,
+            'suppress_filters' => true,
+        )
+    );
+
+    // 2) Postovi koji pominju film iz ove kategorije.
+    $rows = $wpdb->get_results(
+        "SELECT pm.post_id, pm.meta_value FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+         WHERE pm.meta_key = 'pz_mentioned_movies' AND p.post_type = 'post' AND p.post_status = 'publish' AND pm.meta_value <> 'a:0:{}'"
+    );
+    $by_post = array();
+    $all_movies = array();
+    foreach ( $rows as $r ) {
+        $list = array_filter( array_map( 'intval', (array) maybe_unserialize( $r->meta_value ) ) );
+        if ( $list ) {
+            $by_post[ (int) $r->post_id ] = $list;
+            $all_movies = array_merge( $all_movies, $list );
+        }
+    }
+    if ( $all_movies ) {
+        $all_movies = array_values( array_unique( $all_movies ) );
+        $in = implode( ',', array_map( 'intval', $all_movies ) );
+        $in_cat = array_map(
+            'intval',
+            $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT tr.object_id FROM {$wpdb->term_relationships} tr JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+                     WHERE tt.taxonomy = 'category' AND tt.term_id = %d AND tr.object_id IN ($in)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                    $term_id
+                )
+            )
+        );
+        foreach ( $by_post as $pid => $list ) {
+            if ( array_intersect( $list, $in_cat ) ) {
+                $ids[] = $pid;
+            }
+        }
+    }
+
+    $ids = array_values( array_unique( array_map( 'intval', $ids ) ) );
+    if ( $ids ) {
+        $ids = get_posts(
+            array(
+                'post_type'        => 'post',
+                'post_status'      => 'publish',
+                'post__in'         => $ids,
+                'orderby'          => 'date',
+                'order'            => 'DESC',
+                'numberposts'      => 20,
+                'fields'           => 'ids',
+                'suppress_filters' => true,
+            )
+        );
+    }
+    set_transient( $key, $ids, 12 * HOUR_IN_SECONDS );
+    return array_slice( $ids, 0, $limit );
+}
+
+add_action(
+    'save_post_post',
+    static function () {
+        update_option( 'pzfilm_cluster_ver', (int) get_option( 'pzfilm_cluster_ver', 1 ) + 1, false );
+    }
+);
+
+/* -------------------------------------------------------------------------
+ * v4 (C6): canonical za dvostruke filmove (pz_canonical_to = ID ili URL originalnog filma).
+ * Kad je popunjeno, canonical stranice pokazuje na original (Yoast filter -> i dalje JEDAN canonical).
+ * Bez brisanja, bez 301, bez noindex-a. Popunjava se ručno u adminu.
+ * ---------------------------------------------------------------------- */
+
+/** URL originalnog filma za duplikat, ili '' (prazno / neispravno / pokazuje na samog sebe). */
+function pzfilm_movie_canonical_target( $post_id ) {
+    $raw = trim( (string) get_post_meta( $post_id, 'pz_canonical_to', true ) );
+    if ( '' === $raw ) {
+        return '';
+    }
+    if ( ctype_digit( $raw ) ) {
+        $target = get_post( (int) $raw );
+        if ( ! $target || 'movie' !== $target->post_type || 'publish' !== $target->post_status || (int) $raw === (int) $post_id ) {
+            return '';
+        }
+        return (string) get_permalink( $target );
+    }
+    $url = esc_url_raw( $raw );
+    $home = wp_parse_url( home_url(), PHP_URL_HOST );
+    if ( ! $url || wp_parse_url( $url, PHP_URL_HOST ) !== $home || untrailingslashit( $url ) === untrailingslashit( get_permalink( $post_id ) ) ) {
+        return ''; // samo naš sajt, i ne sam na sebe
+    }
+    return $url;
+}
+
+$pzfilm_canonical_filter = static function ( $canonical ) {
+    if ( is_singular( 'movie' ) ) {
+        $target = pzfilm_movie_canonical_target( get_queried_object_id() );
+        if ( '' !== $target ) {
+            return $target;
+        }
+    }
+    return $canonical;
+};
+add_filter( 'wpseo_canonical', $pzfilm_canonical_filter, 20 );
+add_filter( 'get_canonical_url', $pzfilm_canonical_filter, 20 ); // bez Yoast-a (WP core rel=canonical) + og:url teme
+
+add_action(
+    'add_meta_boxes_movie',
+    static function () {
+        add_meta_box( 'pzfilm_canonical_to', 'Duplikat filma – canonical', 'pzfilm_canonical_metabox', 'movie', 'side', 'default' );
+    }
+);
+
+function pzfilm_canonical_metabox( $post ) {
+    wp_nonce_field( 'pzfilm_canonical_to', 'pzfilm_canonical_to_nonce' );
+    $val = (string) get_post_meta( $post->ID, 'pz_canonical_to', true );
+    $target = pzfilm_movie_canonical_target( $post->ID );
+    ?>
+    <p><label for="pz_canonical_to">ID ili URL originalnog filma</label>
+        <input type="text" id="pz_canonical_to" name="pz_canonical_to" class="widefat" value="<?php echo esc_attr( $val ); ?>" placeholder="npr. 12345"></p>
+    <p class="description">Popuni samo ako je ovo dvostruka stranica istog filma. Canonical će pokazivati na original; stranica se ne briše i nema preusmeravanja.</p>
+    <?php if ( '' !== $val ) : ?>
+        <p><?php echo '' !== $target ? 'Canonical → <a href="' . esc_url( $target ) . '" target="_blank">' . esc_html( $target ) . '</a>' : '<strong style="color:#b32d2e">Neispravna vrednost – ignoriše se.</strong>'; ?></p>
+    <?php endif;
+}
+
+add_action(
+    'save_post_movie',
+    static function ( $post_id ) {
+        if ( ! isset( $_POST['pzfilm_canonical_to_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['pzfilm_canonical_to_nonce'] ) ), 'pzfilm_canonical_to' ) ) {
+            return;
+        }
+        if ( wp_is_post_autosave( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+            return;
+        }
+        $val = trim( sanitize_text_field( wp_unslash( $_POST['pz_canonical_to'] ?? '' ) ) );
+        if ( '' === $val ) {
+            delete_post_meta( $post_id, 'pz_canonical_to' );
+        } else {
+            update_post_meta( $post_id, 'pz_canonical_to', ctype_digit( $val ) ? $val : esc_url_raw( $val ) );
+        }
+    }
+);

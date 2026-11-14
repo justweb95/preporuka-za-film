@@ -1,5 +1,5 @@
 <article class="question-holder container qa" id="second-question" style="display: none !important;">
-  <h1 class="questionnaire-header">2. Šta najviše odgovara tvojoj prilici?</h1>
+  <h2 class="questionnaire-header">2. Šta najviše odgovara tvojoj prilici?</h2>
   <form id="form-holder-1">
     <label for="gledam-film-sam">
       <input type="radio" id="gledam-film-sam" name="film" value="Watching movie alone">Gledam film sam

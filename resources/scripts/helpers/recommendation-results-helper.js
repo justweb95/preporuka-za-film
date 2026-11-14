@@ -86,7 +86,7 @@ export function populateMultipleResults(resultsArray) {
   container.innerHTML = '';
 
   // Dodaj H1
-  const header = document.createElement('h1');
+  const header = document.createElement('h2'); // v4: jedini H1 na /anketa/ je naslov stranice
   header.className = 'questionnaire-header';
   header.textContent = 'Preporuka za tebe';
   container.appendChild(header);
