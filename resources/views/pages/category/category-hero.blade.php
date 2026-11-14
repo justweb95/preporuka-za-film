@@ -54,8 +54,35 @@
   
     {{-- Category Header --}}
     <div class="category-header">
-      {{-- v4 (C4): ispravno veliko/malo slovo (ranije "Najbolji LJubavni filmovi") --}}
-      <h1>Najbolji {{ mb_strtolower($category_name) }} filmovi</h1>
+      {{-- v4.4 (v4.1): gramatički ispravan H1, ključna reč žanra ostaje. Yoast title/opis se ne menjaju.
+           Nova kategorija bez unosa: "Najbolji {naziv malim slovima} filmovi" kao ranije. --}}
+      @php
+        $pz_h1_map = [
+          'akcioni' => 'Najbolji akcioni filmovi',
+          'avanturisticki' => 'Najbolji avanturistički filmovi',
+          'blog' => 'Blog o filmovima',
+          'crtani' => 'Najbolji crtani filmovi',
+          'dokumentarni' => 'Najbolji dokumentarni filmovi',
+          'drama' => 'Najbolje drame',
+          'fantastika' => 'Najbolji filmovi fantastike',
+          'horor' => 'Najbolji horor filmovi',
+          'istorijski' => 'Najbolji istorijski filmovi',
+          'komedija' => 'Najbolje komedije',
+          'krimi' => 'Najbolji krimi filmovi',
+          'ljubavni' => 'Najbolji ljubavni filmovi',
+          'misterija' => 'Najbolji filmovi misterije',
+          'muzicki' => 'Najbolji muzički filmovi',
+          'naucna-fantastika' => 'Najbolji filmovi naučne fantastike',
+          'nepoznato' => 'Filmovi nepoznatog žanra',
+          'porodicni' => 'Najbolji porodični filmovi',
+          'ratni' => 'Najbolji ratni filmovi',
+          'triler' => 'Najbolji trileri',
+          'uncategorized' => 'Filmovi bez kategorije',
+          'vestern' => 'Najbolji vesterni',
+        ];
+        $pz_h1 = $pz_h1_map[$category_link] ?? ('Najbolji ' . mb_strtolower($category_name) . ' filmovi');
+      @endphp
+      <h1>{{ $pz_h1 }}</h1>
       {{-- v4.3: umesto reda "Ne možeš se odlučiti? koristi nasu AI pretragu" - traka Brza preporuka (jedini poziv na kategoriji) --}}
     </div>
 
