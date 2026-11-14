@@ -504,3 +504,16 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - **CRLF:** `functions.php`, `tmdbControler.js`, `footer/single/video-popup.blade.php` imaju CRLF krajeve redova.
   Python `open()` ih tiho pretvara u LF - posle izmene skriptom vrati CRLF (`sed -i 's/\r$//; s/$/\r/'`).
 - **Release tagovi:** `release-2026-11-14-security` (samo tačka 0), `release-2026-11-14-seo-v3` (sve).
+- **Dopuna pre deploy-a (2026-11-14, posle podne):**
+  - Limit po IP-u (`pzfilm_rate_limit_or_die`) i na Perplexity endpoint-ima: `call_perplexity` 30/h
+    (+ upit do 20.000 znakova), `pzfilm_for_who` i `refresh_movie_description` 20/h, broje se samo
+    plaćeni pozivi. Urađeno na `fix/security`, spojeno u `feature/seo-templates-v3`.
+  - Ime glumca: `pz_name_sr` = oblik iz GSC pretrage; novo polje `pz_name_alt_sr` (niz) = drugi oblici
+    (npr. srpska Wikipedija) → samo u schema `alternateName` (latinica + ćirilica). Meta box + uvoz.
+  - Pravilo za biografije: činjenica oko koje se izvori (TMDb, engleska Wikipedija, Wikidata) ne slažu
+    ne ide u biografiju. Spisak izbačenih podataka: `docs/DNEVNIK-IZMENA.md`.
+  - `admin-tools.php`: nedeljno osvežavanje „Gde gledati“ (`pzfilm_watch_weekly` → paketi
+    `pzfilm_watch_refresh_batch`, opcije `pzfilm_watch_auto`, `pzfilm_watch_state`, meta
+    `pz_watch_checked_at`) i popunjavanje v3 keša glumaca iz `data/glumci-top100-gsc.csv`
+    (`pzfilm_person_prewarm_batch`, opcija `pzfilm_prewarm_state`).
+  - Deploy postupak: `docs/DEPLOY.md`. Dnevnik izmena: `docs/DNEVNIK-IZMENA.md`.
