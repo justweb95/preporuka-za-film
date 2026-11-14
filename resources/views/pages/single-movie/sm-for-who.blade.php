@@ -21,7 +21,7 @@
   Sadrzaj se generise AI-jem i cuva u post meta 'pzfilm_for_who_cache' - isti "default tekst ->
   proveri -> generisi -> sacuvaj" princip kao refresh_movie_description.
 --}}
-<section class="sm-for-who-section" data-for-who aria-label="Za koga je i za koga nije ovaj film">
+<section class="sm-for-who-section" id="za-koga-je" data-for-who aria-label="Za koga je i za koga nije ovaj film">
   <div class="sm-for-who-orbs" aria-hidden="true">
     <span class="sm-for-who-orb sm-for-who-orb--green sm-for-who-orb--1"></span>
     <span class="sm-for-who-orb sm-for-who-orb--green sm-for-who-orb--2"></span>

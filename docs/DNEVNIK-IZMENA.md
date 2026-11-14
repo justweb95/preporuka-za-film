@@ -4,6 +4,12 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-14 | Film – dugmad u hero delu | Trejler · Gledaj na Amazonu · Gde gledati (sidro ka sekciji ispod) | Trejler · Gde gledati (popup) · Da li je za mene? (vodi na „Za koga je ovaj film“); Amazon je u popup-u kad je film tamo dostupan |
+| 2026-11-14 | Film – „Gde gledati“ | Sekcija ispod hero dela; svaki servis vodio na JustWatch/TMDB stranicu | Popup + traka „Dostupno u Srbiji“; servis vodi direktno na pretragu filma na servisu (Netflix, Prime Video, Disney+, Apple TV, Google Play, MUBI) ili na sajt servisa; Amazon kupovina/iznajmljivanje sa affiliate tagom `preporukazafi-20` (`PZFILM_PROVIDER_AFFILIATE` u movie-page.php) |
+| 2026-11-14 | Film – trejler | Sekcija ispod hero dela + popup | Samo popup na dugmetu „Trejler“ (VideoObject schema ostaje) |
+| 2026-11-14 | Glumac – ceo šablon | Sadržaj u jednostavnim sekcijama | Novi dizajn: zaglavlje sa zamućenom pozadinom, „Na srpskom“ ime u fontu naslova, „N godina na filmu“, navigacija, bočni panel, kartice zanimljivosti, filmografija kao cik-cak vremenska linija sa filterom |
+| 2026-11-14 | Glumac – slika za deljenje (og:image) | TMDB portret 2:3 (mreže ga seku) | Generisana slika 1200×630 (portret, ime, srpsko ime), keš u uploads/pz-og/, + og:image:width/height/alt |
+| 2026-11-14 | Footer – TMDB napomena | Mala, uz copyright | Puna širina, centrirano, između navigacije i copyright-a |
 | 2026-11-14 | Bezbednost – AJAX `call_perplexity` (anketa, napredna preporuka) | Nonce provera, ali bez ograničenja broja zahteva; upit bez ograničenja dužine | Nonce + najviše 30 zahteva na sat po IP adresi (429 posle toga); upit duži od 20.000 znakova se odbija |
 | 2026-11-14 | Bezbednost – film, „Za koga je / za koga nije“ (`pzfilm_for_who`) | Nonce, bez ograničenja po IP-u | Nonce + najviše 20 plaćenih generisanja na sat po IP-u; odgovori iz baze se ne broje |
 | 2026-11-14 | Bezbednost – film, opis (`refresh_movie_description`) | Nonce, bez ograničenja po IP-u | Nonce + najviše 20 prevoda (TMDb + Perplexity) na sat po IP-u; opis iz baze se ne broji |

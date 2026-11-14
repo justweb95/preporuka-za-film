@@ -199,7 +199,10 @@
 				$og_title = $meta_title;
 				$meta_description = $pz_person_view['meta_description'];
 				if (!empty($pz_person_view['image_large'])) {
-					$og_image = $pz_person_view['image_large'];
+					// Slika za deljenje 1200x630 (portret 2:3 mreže loše seku); rezerva: TMDB portret.
+					$pz_og_card = function_exists('pzfilm_person_og_image_url') ? pzfilm_person_og_image_url(get_the_ID()) : '';
+					$og_image = $pz_og_card ?: $pz_person_view['image_large'];
+					if ($pz_og_card) { $og_image_w = 1200; $og_image_h = 630; $og_image_alt = $pz_person_view['name'] . ($pz_person_view['name_sr'] ? ' (' . $pz_person_view['name_sr'] . ')' : ''); }
 					$preload_image = $pz_person_view['image'];
 				}
 			} elseif (is_singular('post')) {
@@ -352,6 +355,12 @@
 		<meta property="og:url" content="<?php echo esc_url($meta_url); ?>">
 		<meta property="og:type" content="<?php echo esc_attr($og_type); ?>">
 		<meta property="og:image" content="<?php echo esc_url($og_image); ?>">
+		<?php if (!empty($og_image_w)) : ?>
+			<meta property="og:image:width" content="<?php echo (int) $og_image_w; ?>">
+			<meta property="og:image:height" content="<?php echo (int) $og_image_h; ?>">
+			<meta property="og:image:type" content="image/jpeg">
+			<meta property="og:image:alt" content="<?php echo esc_attr($og_image_alt); ?>">
+		<?php endif; ?>
 		<?php if (!empty($article_published_time)) : ?>
 			<meta property="article:published_time" content="<?php echo esc_attr($article_published_time); ?>">
 		<?php endif; ?>

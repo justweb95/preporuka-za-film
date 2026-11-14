@@ -1,6 +1,6 @@
 {{--
   "Gde gledati" - popup (dizajn v4). Otvara ga dugme "Gde gledati" i traka sa logoima u hero delu
-  (data-watch-open). Ceo sadržaj je u HTML-u (SEO); bez JS-a link #gde-gledati otvara popup preko :target (CSS).
+  (data-watch-open). Ceo sadržaj je u HTML-u (SEO).
   Podaci: TMDB watch/providers (izvor JustWatch), podrazumevano Srbija, uz HR/BA/ME/MK.
   Podaci se osvežavaju u pozadini (PZ SEO alati / nedeljno), nikad tokom renderovanja.
 --}}
@@ -12,6 +12,8 @@
   $pz_movie_title = $pz_seo['title'];
   $pz_poster = ltrim((string) get_post_meta(get_the_ID(), 'poster_path', true), '/');
   $pz_tmdb = get_post_meta(get_the_ID(), 'movie_id', true);
+  // Servisi se pretražuju po originalnom naslovu (srpski naslov servisi uglavnom ne znaju).
+  $pz_search_title = trim((string) get_post_meta(get_the_ID(), 'original_title', true)) ?: $pz_movie_title;
   $pz_group_icons = [
     'flatrate' => '<path fill="currentColor" d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 14H3V5h18v12Zm-11-2 6-4-6-4v8Z"/>',
     'free'     => '<path fill="currentColor" d="M20 6h-2.18A3 3 0 0 0 12 3.76 3 3 0 0 0 6.18 6H4a2 2 0 0 0-2 2v3h1v9h18v-9h1V8a2 2 0 0 0-2-2Zm-5-1a1 1 0 1 1 0 2h-2a1 1 0 0 1 2-2Zm-6 0a1 1 0 0 1 1 1v1H9a1 1 0 0 1 0-2Zm2 14H5v-8h6v8Zm0-10H4V8h7v1Zm8 10h-6v-8h6v8Zm1-10h-7V8h7v1Z"/>',
@@ -67,7 +69,8 @@
                   <ul class="pz-watch-list">
                     @foreach($row[$g] as $p)
                       <li>
-                        <a class="pz-watch-provider" href="{{ $link }}" target="_blank" rel="noopener nofollow">
+                        @php $pz_href = pzfilm_provider_link($p['name'], $pz_search_title, $link); @endphp
+                        <a class="pz-watch-provider" href="{{ $pz_href }}" target="_blank" rel="noopener nofollow{{ pzfilm_provider_link_is_sponsored($pz_href) ? ' sponsored' : '' }}">
                           @if(!empty($p['logo_path']))
                             <img src="https://media.themoviedb.org/t/p/w92{{ $p['logo_path'] }}" alt="" width="52" height="52" loading="lazy" decoding="async">
                           @else

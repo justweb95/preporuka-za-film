@@ -54,14 +54,14 @@
         </a>
       </li>
     </ul>
+    <p class="footer-tmdb">
+      <a href="https://www.themoviedb.org/" target="_blank" rel="noopener nofollow" aria-label="TMDB">
+        <img src="@asset('images/partials/tmdb-logo.svg')" alt="TMDB" width="90" height="12" loading="lazy" decoding="async">
+      </a>
+      <span>This product uses the TMDB API but is not endorsed or certified by TMDB. Podaci o filmovima i glumcima: TMDB; podaci o dostupnosti na servisima: JustWatch.</span>
+    </p>
     <div class="footer-info">
       <p class="footer-par">Copyright © 2026 preporukazafilm.com. Sva prava zadržana</p>
-      <p class="footer-tmdb">
-        <a href="https://www.themoviedb.org/" target="_blank" rel="noopener nofollow" aria-label="TMDB">
-          <img src="@asset('images/partials/tmdb-logo.svg')" alt="TMDB" width="90" height="12" loading="lazy" decoding="async">
-        </a>
-        <span>This product uses the TMDB API but is not endorsed or certified by TMDB. Podaci o filmovima i glumcima: TMDB; podaci o dostupnosti na servisima: JustWatch.</span>
-      </p>
       <div class="footer-link">
         <a class="privacy-policy" href="{{ home_url() }}/o-nama">O Nama</a>
         /

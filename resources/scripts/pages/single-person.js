@@ -207,6 +207,17 @@ function initPersonVersus() {
   });
 }
 
+// Cik-cak levo/desno samo za vidljive redove (posle filtera i "prikaži još").
+function restripeTimeline(list) {
+  let n = 0;
+  list.querySelectorAll('.pzp-tl-row').forEach((row) => {
+    if (row.offsetParent === null) return;
+    row.classList.toggle('is-left', n % 2 === 0);
+    row.classList.toggle('is-right', n % 2 === 1);
+    n += 1;
+  });
+}
+
 // Filmografija: "Svi" / "Na našem sajtu".
 function initFilmographyFilter() {
   const list = document.querySelector('[data-pzp-timeline]');
@@ -216,6 +227,7 @@ function initFilmographyFilter() {
     btn.addEventListener('click', () => {
       const site = btn.dataset.pzpFilter === 'site';
       list.classList.toggle('is-filter-site', site);
+      restripeTimeline(list);
       buttons.forEach((b) => {
         const on = b === btn;
         b.classList.toggle('is-active', on);
@@ -245,5 +257,9 @@ function initSectionNav() {
 initLazyFilmography();
 initPersonVersus();
 initFilmographyFilter();
+document.querySelector('[data-show-more]')?.addEventListener('click', () => {
+  const list = document.querySelector('[data-pzp-timeline]');
+  if (list) restripeTimeline(list);
+});
 initSectionNav();
 initPzEnhance();

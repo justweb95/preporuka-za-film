@@ -77,6 +77,12 @@ function initWatchModal(root = document) {
   const modal = root.querySelector('[data-watch-modal]');
   if (!modal || typeof modal.showModal !== 'function') return;
   const close = () => { if (modal.open) modal.close(); };
+  // Posle zatvaranja (X, klik van prozora, Esc) skloni #gde-gledati iz adrese.
+  modal.addEventListener('close', () => {
+    if (window.location.hash === '#gde-gledati') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  });
   root.querySelectorAll('[data-watch-open]').forEach((el) => {
     el.addEventListener('click', (e) => { e.preventDefault(); modal.showModal(); });
   });

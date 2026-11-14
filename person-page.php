@@ -876,3 +876,182 @@ function pzfilm_annotate_sr_titles( $text, $credits ) {
     }
     return $text;
 }
+
+/* -------------------------------------------------------------------------
+ * Slika za deljenje (og:image) 1200x630: zamućena pozadina, portret, ime i srpsko ime.
+ * TMDB portret je 2:3 i mreže (Facebook, WhatsApp, Viber) ga loše seku. Slika se pravi jednom
+ * (pri prvom zahtevu crawler-a) i čuva u uploads/pz-og/; v= se menja kad se promeni slika ili ime.
+ * ---------------------------------------------------------------------- */
+
+const PZFILM_OG_VERSION = 2;
+
+function pzfilm_person_og_image_url( $post_id ) {
+    $profile = (string) get_post_meta( $post_id, 'profile_path', true );
+    if ( '' === $profile || ! function_exists( 'imagecreatetruecolor' ) ) {
+        return '';
+    }
+    $sig = substr( md5( PZFILM_OG_VERSION . '|' . $profile . '|' . get_the_title( $post_id ) . '|' . get_post_meta( $post_id, 'pz_name_sr', true ) ), 0, 10 );
+    return add_query_arg( array( 'pz_og' => (int) $post_id, 'v' => $sig ), home_url( '/' ) );
+}
+
+add_action(
+    'init',
+    static function () {
+        if ( empty( $_GET['pz_og'] ) ) {
+            return;
+        }
+        $post_id = absint( $_GET['pz_og'] );
+        $v = isset( $_GET['v'] ) ? preg_replace( '/[^a-f0-9]/', '', (string) $_GET['v'] ) : '';
+        $post = $post_id ? get_post( $post_id ) : null;
+        if ( ! $post || 'pz_person' !== $post->post_type || 'publish' !== $post->post_status || '' === $v ) {
+            status_header( 404 );
+            exit;
+        }
+        $up = wp_upload_dir();
+        $dir = trailingslashit( $up['basedir'] ) . 'pz-og';
+        $file = $dir . '/person-' . $post_id . '-' . $v . '.jpg';
+        if ( ! file_exists( $file ) ) {
+            // Pravljenje slike je skupo (preuzimanje + GD) - limit po IP-u; gotova slika se ne broji.
+            if ( function_exists( 'pzfilm_rate_limit' ) && ! pzfilm_rate_limit( 'og_image', 60 ) ) {
+                status_header( 429 );
+                exit;
+            }
+            wp_mkdir_p( $dir );
+            foreach ( (array) glob( $dir . '/person-' . $post_id . '-*.jpg' ) as $old ) {
+                @unlink( $old ); // stare verzije (promenjena slika ili ime)
+            }
+            if ( ! pzfilm_person_og_render( $post_id, $file ) ) {
+                $fallback = 'https://media.themoviedb.org/t/p/w780' . get_post_meta( $post_id, 'profile_path', true );
+                wp_redirect( $fallback, 302 );
+                exit;
+            }
+        }
+        header( 'Content-Type: image/jpeg' );
+        header( 'Content-Length: ' . filesize( $file ) );
+        header( 'Cache-Control: public, max-age=2592000' );
+        readfile( $file );
+        exit;
+    },
+    1
+);
+
+function pzfilm_person_og_render( $post_id, $file ) {
+    $profile = (string) get_post_meta( $post_id, 'profile_path', true );
+    $res = wp_remote_get( 'https://media.themoviedb.org/t/p/w780' . $profile, array( 'timeout' => 12 ) );
+    if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+        return false;
+    }
+    $src = @imagecreatefromstring( wp_remote_retrieve_body( $res ) );
+    if ( ! $src ) {
+        return false;
+    }
+    $W = 1200;
+    $H = 630;
+    $sw = imagesx( $src );
+    $sh = imagesy( $src );
+    $im = imagecreatetruecolor( $W, $H );
+
+    // Pozadina: portret razvučen preko cele slike, jako zamućen (blur na umanjenoj kopiji = brže i mekše).
+    $small = imagecreatetruecolor( 120, 63 );
+    $crop_h = (int) round( $sw * $H / $W );
+    imagecopyresampled( $small, $src, 0, 0, 0, (int) max( 0, ( $sh - $crop_h ) * 0.25 ), 120, 63, $sw, min( $sh, $crop_h ) );
+    for ( $i = 0; $i < 6; $i++ ) {
+        imagefilter( $small, IMG_FILTER_GAUSSIAN_BLUR );
+    }
+    // Uvećanje u dva koraka + blur posle svakog, da pozadina ne bude "kockasta".
+    $mid = imagecreatetruecolor( 400, 210 );
+    imagecopyresampled( $mid, $small, 0, 0, 0, 0, 400, 210, 120, 63 );
+    imagedestroy( $small );
+    for ( $i = 0; $i < 4; $i++ ) {
+        imagefilter( $mid, IMG_FILTER_GAUSSIAN_BLUR );
+    }
+    imagecopyresampled( $im, $mid, 0, 0, 0, 0, $W, $H, 400, 210 );
+    imagedestroy( $mid );
+    for ( $i = 0; $i < 3; $i++ ) {
+        imagefilter( $im, IMG_FILTER_GAUSSIAN_BLUR );
+    }
+
+    // Tamni sloj (brand #06131E), jači sa desne strane gde je tekst.
+    for ( $x = 0; $x < $W; $x += 4 ) {
+        $alpha = (int) max( 8, 50 - ( $x / $W ) * 46 ); // 127 = providno, 0 = puno
+        imagefilledrectangle( $im, $x, 0, $x + 3, $H, imagecolorallocatealpha( $im, 6, 19, 30, $alpha ) );
+    }
+
+    // Portret sa zelenim okvirom.
+    $ph = 510;
+    $pw = 340;
+    $px = 70;
+    $py = (int) ( ( $H - $ph ) / 2 );
+    $green = imagecolorallocate( $im, 24, 191, 124 );
+    imagefilledrectangle( $im, $px - 4, $py - 4, $px + $pw + 3, $py + $ph + 3, $green );
+    imagecopyresampled( $im, $src, $px, $py, 0, 0, $pw, $ph, $sw, (int) min( $sh, round( $sw * 1.5 ) ) );
+    imagedestroy( $src );
+
+    $fonts = get_template_directory() . '/resources/fonts/';
+    $f_head = $fonts . 'Unbounded/Unbounded-VariableFont_wght.ttf';
+    $f_body = $fonts . 'Red_Hat_Display/RedHatDisplay-VariableFont_wght.ttf';
+    $white = imagecolorallocate( $im, 255, 255, 255 );
+    $light = imagecolorallocate( $im, 179, 194, 205 );
+    $tx = $px + $pw + 60;
+    $max_w = $W - $tx - 60;
+
+    $v = pzfilm_person_view( $post_id );
+    $name = html_entity_decode( (string) $v['name'], ENT_QUOTES, 'UTF-8' );
+    $name_sr = (string) $v['name_sr'];
+
+    // Ime: smanjuje se dok ne stane u najviše dva reda.
+    $lines = array();
+    $size = 54;
+    for ( ; $size >= 34; $size -= 4 ) {
+        $lines = pzfilm_og_wrap( $name, $f_head, $size, $max_w );
+        if ( count( $lines ) <= 2 ) {
+            break;
+        }
+    }
+    $lines = array_slice( $lines, 0, 2 );
+
+    $role = trim( ucfirst( (string) $v['role_word'] ) . ( ! empty( $v['stats']['count'] ) ? ' · ' . $v['stats']['count'] . ' filmova' : '' ), ' ·' );
+    $block_h = 40 + count( $lines ) * ( $size + 18 ) + ( $name_sr ? 56 : 0 );
+    $y = (int) ( ( $H - $block_h ) / 2 ) + 10;
+
+    if ( $role ) {
+        imagettftext( $im, 22, 0, $tx, $y, $green, $f_body, mb_strtoupper( $role ) );
+    }
+    $y += 26;
+    foreach ( $lines as $line ) {
+        $y += $size + 18;
+        imagettftext( $im, $size, 0, $tx, $y, $white, $f_head, $line );
+    }
+    if ( $name_sr ) {
+        $y += 56;
+        imagettftext( $im, 30, 0, $tx, $y, $green, $f_head, $name_sr );
+    }
+
+    // Potpis sajta dole desno.
+    imagefilledellipse( $im, $tx + 8, $H - 58, 14, 14, $green );
+    imagettftext( $im, 22, 0, $tx + 26, $H - 50, $light, $f_body, 'preporukazafilm.com' );
+
+    $ok = imagejpeg( $im, $file, 86 );
+    imagedestroy( $im );
+    return $ok;
+}
+
+/** Prelama tekst na redove koji staju u $max_w piksela. */
+function pzfilm_og_wrap( $text, $font, $size, $max_w ) {
+    $lines = array();
+    $cur = '';
+    foreach ( preg_split( '/\s+/u', trim( $text ) ) as $word ) {
+        $try = '' === $cur ? $word : $cur . ' ' . $word;
+        $box = imagettfbbox( $size, 0, $font, $try );
+        if ( abs( $box[2] - $box[0] ) > $max_w && '' !== $cur ) {
+            $lines[] = $cur;
+            $cur = $word;
+        } else {
+            $cur = $try;
+        }
+    }
+    if ( '' !== $cur ) {
+        $lines[] = $cur;
+    }
+    return $lines;
+}

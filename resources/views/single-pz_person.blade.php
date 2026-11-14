@@ -36,6 +36,19 @@
     }
     if (!$hero_bg && $v['image']) { $hero_bg = $v['image']; }
 
+    // Zaglavlje: umesto "aktivna 1991–danas" - koliko godina je na filmu (ili raspon ako je karijera završena).
+    $career_line = '';
+    if (!empty($s['first']['year'])) {
+      $first_y = (int) $s['first']['year'];
+      $last_y = !empty($s['last']['year']) ? (int) $s['last']['year'] : 0;
+      $ended = !empty($d['deathday']) || ($last_y && $last_y < (int) wp_date('Y') - 5);
+      if ($ended && $last_y) {
+        $career_line = 'na filmu ' . $first_y . '–' . $last_y;
+      } else {
+        $yrs = (int) wp_date('Y') - $first_y;
+        $career_line = $yrs >= 2 ? $yrs . ' ' . $age_word($yrs) . ' na filmu' : 'na filmu od ' . $first_y . '.';
+      }
+    }
     $on_site_count = count(array_filter($filmography, static fn($m) => !empty($m['permalink'])));
     $film_word = static fn($n) => ($n % 10 === 1 && $n % 100 !== 11) ? 'film' : 'filmova';
 
@@ -66,11 +79,14 @@
         <div class="pzp-hero-text">
           <p class="pzp-eyebrow">
             <span class="pzp-eyebrow-dot" aria-hidden="true"></span>
-            {{ $v['role_word'] ? ucfirst($v['role_word']) : $dept_label }}@if($v['career']) · aktivn{{ $fem ? 'a' : 'o' }} {{ $v['career'] }}@endif
+            {{ $v['role_word'] ? ucfirst($v['role_word']) : $dept_label }}@if($career_line) · {{ $career_line }}@endif
           </p>
           <h1 class="pzp-name">{{ $v['name'] }}</h1>
           @if($v['name_sr'])
-            <p class="pzp-name-sr">{{ $v['name_sr'] }}</p>
+            <p class="pzp-name-sr">
+              <span class="pzp-name-sr-label">Na srpskom</span>
+              <span class="pzp-name-sr-text" lang="sr">{{ $v['name_sr'] }}</span>
+            </p>
           @endif
 
           <ul class="pzp-chips" aria-label="Osnovni podaci">
@@ -251,28 +267,31 @@
             @php $prev_year = null; @endphp
             @foreach($filmography as $i => $m)
               @php $yr = $m['year'] ?: '—'; @endphp
-              <li class="pzp-tl-row{{ $i >= $visible_rows ? ' pz-row-more' : '' }}{{ $m['permalink'] ? ' is-on-site' : '' }}">
-                <span class="pzp-tl-year{{ $yr === $prev_year ? ' is-repeat' : '' }}">{{ $yr }}</span>
-                <span class="pzp-tl-dot" aria-hidden="true"></span>
-                <span class="pzp-tl-card">
-                  <span class="pzp-tl-thumb">
+              <li class="pzp-tl-row {{ $i % 2 ? 'is-right' : 'is-left' }}{{ $i >= $visible_rows ? ' pz-row-more' : '' }}{{ $m['permalink'] ? ' is-on-site' : '' }}">
+                <span class="pzp-tl-year{{ $yr === $prev_year ? ' is-repeat' : '' }}"><span>{{ $yr }}</span></span>
+                <article class="pzp-tl-card">
+                  <span class="pzp-tl-poster">
                     @if(!empty($m['poster_path']))
-                      <img src="https://media.themoviedb.org/t/p/w92{{ $m['poster_path'] }}" alt="" width="34" height="51" loading="lazy" decoding="async">
+                      <img src="https://media.themoviedb.org/t/p/w185{{ $m['poster_path'] }}" alt="{{ $m['title'] }}" width="96" height="144" loading="lazy" decoding="async">
+                    @else
+                      <span class="pzp-tl-poster-empty" aria-hidden="true">{{ mb_substr($m['title'], 0, 1) }}</span>
                     @endif
                   </span>
                   <span class="pzp-tl-text">
-                    @if($m['permalink'])
-                      <a class="pzp-tl-title" href="{{ $m['permalink'] }}">{{ $m['title'] }}</a>
-                    @else
-                      <span class="pzp-tl-title">{{ $m['title'] }}</span>
-                    @endif
+                    <span class="pzp-tl-meta">
+                      <span class="pzp-tl-year-inline">{{ $yr }}</span>
+                      @if(!empty($m['vote_average']) && !empty($m['vote_count']) && $m['vote_count'] >= 20)<span class="pzp-tl-rating">★ {{ number_format((float) $m['vote_average'], 1, ',', '') }}</span>@endif
+                      @if($m['permalink'])<span class="pzp-tl-badge">Na sajtu</span>@endif
+                    </span>
+                    <h3 class="pzp-tl-title">
+                      @if($m['permalink'])<a href="{{ $m['permalink'] }}">{{ $m['title'] }}</a>@else{{ $m['title'] }}@endif
+                    </h3>
                     @if(!empty($m['title_sr']) && mb_strtolower($m['title_sr']) !== mb_strtolower($m['title']))
                       <span class="pzp-tl-sr">{{ $m['title_sr'] }}</span>
                     @endif
-                    <span class="pzp-tl-role">{{ $section_label === 'Režija' ? 'Režija' : ($m['character'] ?: '—') }}</span>
+                    <span class="pzp-tl-role">{{ $section_label === 'Režija' ? 'Režija' : ($m['character'] ? 'Uloga: ' . $m['character'] : 'Uloga nije navedena') }}</span>
                   </span>
-                  @if($m['permalink'])<span class="pzp-tl-badge">Na sajtu</span>@endif
-                </span>
+                </article>
               </li>
               @php $prev_year = $yr; @endphp
             @endforeach

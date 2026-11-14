@@ -254,15 +254,23 @@
 
 /* ---------- Footer: TMDB atribucija ---------- */
 .footer-tmdb {
+  /* Puna širina, između navigacije i copyright-a, centrirano kao napomena */
+  width: 100%;
+  margin: 28px 0 0;
+  padding: 18px 16px 6px;
+  border-top: 1px solid rgba(237, 254, 236, 0.08);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
   color: #8FA3B3;
   font-family: "Red Hat Display", sans-serif;
-  font-size: 12px;
-  line-height: 1.5;
-  img { display: block; width: 90px; height: 12px; }
+  font-size: 12.5px;
+  line-height: 1.6;
+  img { display: block; width: 110px; height: 15px; }
+  span { max-width: 720px; }
 }
 
 @media (max-width: 768px) {
@@ -311,8 +319,6 @@
   &::backdrop { background: rgba(6, 19, 30, 0.55); backdrop-filter: blur(14px); }
   &[open] { animation: pz-watch-in .25s ease; }
 }
-/* Bez JS-a: link #gde-gledati otvara popup preko :target */
-.pz-watch-modal:target:not([open]) { display: block; position: fixed; inset: 0; z-index: 100; overflow: auto; }
 @keyframes pz-watch-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pz-watch-modal[open] { animation: none; } }
 .pz-watch-sheet { position: relative; display: flex; flex-direction: column; max-height: 88vh; }
@@ -364,3 +370,5 @@
   .sm-watch-teaser .sm-watch-teaser-text { flex: 1 1 120px; min-width: 120px; white-space: normal; word-break: normal; }
   .sm-watch-teaser .sm-watch-teaser-cta { flex: 0 0 auto; margin-left: auto; }
 }
+#za-koga-je { scroll-margin-top: 90px; }
+@media (prefers-reduced-motion: no-preference) { html:has(#za-koga-je) { scroll-behavior: smooth; } }

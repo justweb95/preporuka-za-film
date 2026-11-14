@@ -117,8 +117,63 @@ function pzfilm_movie_backfill_one( $post_id ) {
 }
 
 /* -------------------------------------------------------------------------
- * Čitanje podataka za prikaz
+ * Direktni linkovi ka striming servisima (umesto TMDB/JustWatch stranice)
  * ---------------------------------------------------------------------- */
+
+/**
+ * Partnerski parametri po servisu. Popunjava se kad se dobije partnerski nalog (npr. Apple 'at' token);
+ * prazno = link bez parametra. Može i preko filtera 'pzfilm_provider_link'.
+ */
+const PZFILM_PROVIDER_AFFILIATE = array(
+    'amazon' => 'preporukazafi-20', // isti tag kao postojeći Amazon link na sajtu
+    'apple'  => '',
+);
+
+/**
+ * Link ka filmu na samom servisu: pretraga servisa za naslov (servisi nemaju javne direktne linkove
+ * ka filmu u TMDB podacima), ili početna strana servisa ako nema javnu pretragu.
+ * Nepoznat servis => $fallback (JustWatch/TMDB stranica).
+ */
+function pzfilm_provider_link( $provider_name, $title, $fallback ) {
+    $n = strtolower( (string) $provider_name );
+    $q = rawurlencode( (string) $title );
+    $aff = PZFILM_PROVIDER_AFFILIATE;
+    $url = '';
+
+    if ( str_contains( $n, 'amazon channel' ) || str_contains( $n, 'prime video' ) ) {
+        $url = 'https://www.primevideo.com/search/?phrase=' . $q;
+    } elseif ( str_contains( $n, 'amazon' ) ) { // Amazon Video: kupovina / iznajmljivanje
+        $url = 'https://www.amazon.com/s?k=' . $q . '&i=instant-video' . ( $aff['amazon'] ? '&tag=' . rawurlencode( $aff['amazon'] ) : '' );
+    } elseif ( str_contains( $n, 'netflix' ) ) {
+        $url = 'https://www.netflix.com/search?q=' . $q;
+    } elseif ( str_contains( $n, 'hbo' ) || 'max' === $n ) {
+        $url = 'https://www.hbomax.com/';
+    } elseif ( str_contains( $n, 'disney' ) ) {
+        $url = 'https://www.disneyplus.com/search?q=' . $q;
+    } elseif ( str_contains( $n, 'apple' ) || str_contains( $n, 'itunes' ) ) {
+        $url = 'https://tv.apple.com/search?term=' . $q . ( $aff['apple'] ? '&at=' . rawurlencode( $aff['apple'] ) : '' );
+    } elseif ( str_contains( $n, 'google play' ) ) {
+        $url = 'https://play.google.com/store/search?q=' . $q . '&c=movies';
+    } elseif ( str_contains( $n, 'youtube' ) ) {
+        $url = 'https://www.youtube.com/results?search_query=' . $q;
+    } elseif ( str_contains( $n, 'mubi' ) ) {
+        $url = 'https://mubi.com/search/films?query=' . $q;
+    } elseif ( str_contains( $n, 'skyshowtime' ) || str_contains( $n, 'sky showtime' ) ) {
+        $url = 'https://www.skyshowtime.com/';
+    } elseif ( str_contains( $n, 'rakuten' ) ) {
+        $url = 'https://www.rakuten.tv/';
+    } elseif ( str_contains( $n, 'hrti' ) ) {
+        $url = 'https://hrti.hrt.hr/';
+    }
+
+    return (string) apply_filters( 'pzfilm_provider_link', $url ?: $fallback, $provider_name, $title, $fallback );
+}
+
+/** Da li je link partnerski (za rel="sponsored"). */
+function pzfilm_provider_link_is_sponsored( $url ) {
+    return str_contains( (string) $url, 'tag=' ) || str_contains( (string) $url, '&at=' );
+}
+
 
 function pzfilm_movie_video( $post_id ) {
     $video = json_decode( (string) get_post_meta( $post_id, 'video_trailer', true ), true );
