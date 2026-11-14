@@ -23,7 +23,9 @@ export default async (app) => {
    *
    * @see {@link https://bud.js.org/reference/bud.setPublicPath}
    */
-  app.setPublicPath('/wp-content/themes/preporuka-za-film/public/');
+  // v4.5: 'auto' - CSS url() (fontovi, slike) postaju relativni prema CSS fajlu: rade i na live-u i lokalno (/preporuka-za-film/).
+  // JS chunk-ovi dobijaju putanju u radu iz pzfilm_globals.theme_uri (resources/scripts/public-path.js).
+  app.setPublicPath('auto');
 
   /**
    * Development server settings

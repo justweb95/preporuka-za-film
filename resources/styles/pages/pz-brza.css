@@ -33,9 +33,10 @@
 }
 .pz-brza-q {
   margin-top: 6px;
-  font-family: "Unbounded", sans-serif;
-  font-size: clamp(16px, 1.5vw, 20px);
-  font-weight: 700;
+  /* v4.5 (brzina): Red Hat Display (40 KB, već učitan) umesto Unbounded (259 KB) - traka je u prvom ekranu */
+  font-family: "Red Hat Display", sans-serif;
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-weight: 800;
   line-height: 1.25;
   text-transform: uppercase;
   color: #fff;
@@ -124,7 +125,7 @@
    promene traku. Visoka specifičnost + !important samo za svojstva koja post menja (margine, tipografija). */
 .pz-brza.pz-brza.pz-brza :where(p, span, a, button) { margin: 0 !important; letter-spacing: normal; }
 .pz-brza.pz-brza.pz-brza p.pz-brza-kicker { font: 800 12px/1.3 "Red Hat Display", sans-serif !important; letter-spacing: .12em !important; color: var(--Green, #18BF7C) !important; }
-.pz-brza.pz-brza.pz-brza p.pz-brza-q { margin-top: 6px !important; font-family: "Unbounded", sans-serif !important; font-size: clamp(16px, 1.5vw, 20px) !important; font-weight: 700 !important; line-height: 1.25 !important; color: #fff !important; }
+.pz-brza.pz-brza.pz-brza p.pz-brza-q { margin-top: 6px !important; font-family: "Red Hat Display", sans-serif !important; font-size: clamp(17px, 1.6vw, 21px) !important; font-weight: 800 !important; line-height: 1.25 !important; color: #fff !important; }
 .pz-brza.pz-brza.pz-brza a.pz-brza-next { color: #06131E !important; text-decoration: none !important; font: 800 15px/1.2 "Red Hat Display", sans-serif !important; letter-spacing: .04em !important; padding: 11px 20px !important; }
 .pz-brza.pz-brza.pz-brza button.pz-brza-chip { font: 700 15px/1.2 "Red Hat Display", sans-serif !important; }
 /* U tekstu posta: puna širina kolone, razmak iznad i ispod. */

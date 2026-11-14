@@ -4,7 +4,7 @@
   <div class="result-data-holder">
     {{-- Image --}}
     <span class="result-poster-holder" id="result-poster-holder">
-      <img src="https://media.themoviedb.org/t/p/w300_and_h450_bestv2/aosm8NMQ3UyoBVpSxyimorCQykC.jpg" alt="Image Poster" id="result-poster">
+      <img src="https://image.tmdb.org/t/p/w300_and_h450_bestv2/aosm8NMQ3UyoBVpSxyimorCQykC.jpg" alt="Image Poster" id="result-poster" width="300" height="450" loading="lazy" decoding="async">
     </span>
     
     {{-- Content --}}
@@ -54,7 +54,7 @@
       {{-- Result Description --}}
       <div class="result-content-description">
         <span class="result-description-poster-holder" id="result-description-poster-holder">
-          <img src="@asset('./images/questionnaire/movie-poster.png')" alt="Image Poster" id="result-description-poster">
+          <img src="@asset('./images/questionnaire/movie-poster.png')" alt="Image Poster" id="result-description-poster" loading="lazy" decoding="async">
         </span>
         <p class="result-content-description-text" id="result-description-text">
           Ki-Taekova četvoročlana porodica je bliska, ali potpuno nezaposlena, pred njima je mračna budućnost. Sina Ki-Vua preporučuje njegov prijatelj, student prestižnog univerziteta, za dobro plaćen posao podučavanja, što stvara nadu u redovan prihod.

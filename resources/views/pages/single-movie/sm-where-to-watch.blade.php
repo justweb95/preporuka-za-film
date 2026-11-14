@@ -31,7 +31,7 @@
 
     <header class="pz-watch-head">
       @if($pz_poster)
-        <img class="pz-watch-poster" src="https://media.themoviedb.org/t/p/w154/{{ $pz_poster }}" alt="" width="64" height="96" loading="lazy" decoding="async">
+        <img class="pz-watch-poster" src="https://image.tmdb.org/t/p/w154/{{ $pz_poster }}" alt="" width="64" height="96" loading="lazy" decoding="async">
       @endif
       <div>
         <p class="pz-watch-eyebrow">Legalno gledanje</p>
@@ -72,7 +72,7 @@
                         @php $pz_href = pzfilm_provider_link($p['name'], $pz_search_title, $link); @endphp
                         <a class="pz-watch-provider" href="{{ $pz_href }}" target="_blank" rel="noopener nofollow{{ pzfilm_provider_link_is_sponsored($pz_href) ? ' sponsored' : '' }}">
                           @if(!empty($p['logo_path']))
-                            <img src="https://media.themoviedb.org/t/p/w92{{ $p['logo_path'] }}" alt="" width="52" height="52" loading="lazy" decoding="async">
+                            <img src="https://image.tmdb.org/t/p/w92{{ $p['logo_path'] }}" alt="" width="52" height="52" loading="lazy" decoding="async">
                           @else
                             <span class="pz-watch-provider-fallback" aria-hidden="true">{{ mb_substr($p['name'], 0, 1) }}</span>
                           @endif

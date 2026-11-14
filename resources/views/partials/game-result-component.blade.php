@@ -9,7 +9,7 @@
     <div class="game-result-data-holder">
       {{-- Image --}}
       <span class="game-result-poster-holder" id="game-result-poster-holder">
-        <img src="https://media.themoviedb.org/t/p/w300_and_h450_bestv2/aosm8NMQ3UyoBVpSxyimorCQykC.jpg" alt="Image Poster" id="result-poster">
+        <img src="https://image.tmdb.org/t/p/w300_and_h450_bestv2/aosm8NMQ3UyoBVpSxyimorCQykC.jpg" alt="Image Poster" id="result-poster">
       </span>
       
       {{-- Content --}}

@@ -1,13 +1,30 @@
 <!doctype html>
 <html {!! get_language_attributes() !!}>
 	<head>
-		<!-- Google tag (gtag.js) - LOADED IMMEDIATELY -->
-		<script async src="https://www.googletagmanager.com/gtag/js?id=G-LVKSE9X06E"></script>
+		<!-- Google tag (gtag.js). v4.5: sam skript (188 KiB) se učitava POSLE prikaza stranice (load + slobodan
+		     trenutak, najkasnije 3 s), da ne deli mrežu sa LCP slikom. dataLayer/gtag() su odmah dostupni, pa se
+		     page_view i događaji (cta_*, game_*) čuvaju u redu i šalju čim skript stigne.
+		     Za staro ponašanje: vrati <script async src="https://www.googletagmanager.com/gtag/js?id=G-LVKSE9X06E"></script> ovde. -->
 		<script>
 			window.dataLayer = window.dataLayer || [];
 			function gtag(){dataLayer.push(arguments);}
 			gtag('js', new Date());
 			gtag('config', 'G-LVKSE9X06E');
+			(function () {
+				var loaded = false;
+				function loadGtag() {
+					if (loaded) return; loaded = true;
+					var s = document.createElement('script');
+					s.async = true;
+					s.src = 'https://www.googletagmanager.com/gtag/js?id=G-LVKSE9X06E';
+					document.head.appendChild(s);
+				}
+				window.addEventListener('load', function () {
+					if ('requestIdleCallback' in window) { requestIdleCallback(loadGtag, { timeout: 3000 }); } else { setTimeout(loadGtag, 1500); }
+				});
+				// Ako korisnik napušta stranicu pre load-a, pokušaj da pošalješ page_view.
+				document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') loadGtag(); });
+			})();
 		</script>
  
 		<meta charset="utf-8">
@@ -188,9 +205,15 @@
 				if (!empty($poster_path)) {
 					$poster_path = '/' . ltrim($poster_path, '/');
 					if (empty($og_image)) {
-						$og_image = 'https://media.themoviedb.org/t/p/w780' . $poster_path;
+						$og_image = 'https://image.tmdb.org/t/p/w780' . $poster_path;
 					}
-					$preload_image = 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2' . $poster_path;
+				}
+				// v4.5: LCP na filmu je pozadina hero dela (backdrop), ne poster - preload backdrop-a u veličini za ekran.
+				$pz_backdrop = ltrim((string) get_post_meta(get_the_ID(), 'backdrop_path', true), '/');
+				if ($pz_backdrop !== '') {
+					$preload_srcset = 'https://image.tmdb.org/t/p/w780/' . $pz_backdrop . ' 780w, https://image.tmdb.org/t/p/w1280/' . $pz_backdrop . ' 1280w';
+				} elseif (!empty($poster_path)) {
+					$preload_image = 'https://image.tmdb.org/t/p/w300_and_h450_bestv2' . $poster_path;
 				}
 			} elseif (is_singular('pz_person')) {
 				// B3: title/description/JSON-LD iz person-page.php (srpska transkripcija, uvodna rečenica).
@@ -205,6 +228,10 @@
 					$og_image = $pz_og_card ?: $pz_person_view['image_large'];
 					if ($pz_og_card) { $og_image_w = 1200; $og_image_h = 630; $og_image_alt = $pz_person_view['name'] . ($pz_person_view['name_sr'] ? ' (' . $pz_person_view['name_sr'] . ')' : ''); }
 					$preload_image = $pz_person_view['image'];
+					// v4.5: LCP na stranici glumca je zamućena pozadina (poster najpoznatijeg filma) - preload.
+					foreach ($pz_person_view['known_for'] as $pz_kf) {
+						if (!empty($pz_kf['poster_path'])) { $preload_image_2 = 'https://image.tmdb.org/t/p/w154' . $pz_kf['poster_path']; break; }
+					}
 				}
 			} elseif (is_singular('post')) {
 				$post_title = get_the_title();
@@ -414,9 +441,16 @@
  
 		<!-- Other Links -->
 		<link rel="alternate" type="text/plain" href="<?php echo esc_url(home_url('/llms.txt')); ?>" title="LLMs.txt">
-		<link rel="preconnect" href="https://media.themoviedb.org" crossorigin>
-		<link rel="dns-prefetch" href="//media.themoviedb.org">
+		<?php // v4.5: TMDb slike direktno sa image.tmdb.org (media.themoviedb.org je preusmeravao); bez crossorigin - <img> ne koristi CORS vezu ?>
+		<link rel="preconnect" href="https://image.tmdb.org">
+		<link rel="dns-prefetch" href="//image.tmdb.org">
 		
+		<?php if (!empty($preload_srcset)) : ?>
+			<link rel="preload" as="image" imagesrcset="<?php echo esc_attr($preload_srcset); ?>" imagesizes="100vw" fetchpriority="high">
+		<?php endif; ?>
+		<?php if (!empty($preload_image_2)) : ?>
+			<link rel="preload" as="image" href="<?php echo esc_url($preload_image_2); ?>" fetchpriority="high">
+		<?php endif; ?>
 		<?php if (!empty($preload_image)) : ?>
 			<link rel="preload" as="image" href="<?php echo esc_url($preload_image); ?>" fetchpriority="high">
 		<?php endif; ?>

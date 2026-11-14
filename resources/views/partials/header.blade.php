@@ -39,7 +39,7 @@
           </svg>          
           <div class="link-drop-down mega-drop-down" data-default-image="@asset('images/home/hero-background-full.webp')" data-default-title="Preporuke" data-default-subtitle="Izaberite tip preporuke i pronađite sledeći film.">
             <div class="mega-drop-down-preview">
-              <img class="mega-preview-image" src="@asset('images/home/hero-background-full.webp')" alt="Preporuke preview">
+              <img class="mega-preview-image" src="@asset('images/home/hero-background-full.webp')" alt="Preporuke preview" width="480" height="270" loading="lazy" decoding="async">
               <div class="mega-preview-overlay">
                 <p class="mega-preview-title">Preporuke</p>
                 <p class="mega-preview-subtitle">Pronađi film za sledeće gledanje.</p>
@@ -106,7 +106,7 @@
           </svg>
           <div class="link-drop-down mega-drop-down" data-default-image="@asset('images/home/hero-background-full.webp')" data-default-title="Igre" data-default-subtitle="Interaktivni sadržaj i filmski izazovi.">
             <div class="mega-drop-down-preview">
-              <img class="mega-preview-image" src="@asset('images/home/hero-background-full.webp')" alt="Igre preview">
+              <img class="mega-preview-image" src="@asset('images/home/hero-background-full.webp')" alt="Igre preview" width="480" height="270" loading="lazy" decoding="async">
               <div class="mega-preview-overlay">
                 <p class="mega-preview-title">Igre</p>
                 <p class="mega-preview-subtitle">Filmske igre i izazovi za pravo binge raspoloženje.</p>
@@ -154,7 +154,7 @@
           </svg>          
           <div class="link-drop-down mega-drop-down mega-drop-down-title-only" data-default-image="@asset('images/home/hero-background.webp')" data-default-title="Kategorije" data-default-subtitle="Odaberi žanr i istraži top preporuke.">
             <div class="mega-drop-down-preview">
-              <img class="mega-preview-image" src="@asset('images/home/hero-background.webp')" alt="Kategorije preview">
+              <img class="mega-preview-image" src="@asset('images/home/hero-background.webp')" alt="Kategorije preview" width="480" height="270" loading="lazy" decoding="async">
               <div class="mega-preview-overlay">
                 <p class="mega-preview-title">Kategorije</p>
                 <p class="mega-preview-subtitle">Istraži filmove po omiljenom žanru.</p>

@@ -589,7 +589,7 @@ function pzfilm_tmdb_profile_image_url( $profile_path ) {
     }
 
     // Face-optimized size from TMDB.
-    return 'https://media.themoviedb.org/t/p/w138_and_h175_face' . $profile_path;
+    return 'https://image.tmdb.org/t/p/w138_and_h175_face' . $profile_path;
 }
 
 function pzfilm_normalize_people_cache( $cache ) {
@@ -679,7 +679,7 @@ function pzfilm_tmdb_movie_poster_url( $poster_path ) {
         $poster_path = '/' . $poster_path;
     }
 
-    return 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2' . $poster_path;
+    return 'https://image.tmdb.org/t/p/w300_and_h450_bestv2' . $poster_path;
 }
 
 function pzfilm_fetch_tmdb_person_details_en( $tmdb_person_id ) {

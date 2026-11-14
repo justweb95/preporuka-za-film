@@ -437,7 +437,7 @@ function pzfilm_daily_guess_start_handler() {
     wp_send_json_success([
         'date' => current_time('Y-m-d'),
         'session_token' => $session_token,
-        'image_url' => $image_path ? "https://media.themoviedb.org/t/p/{$image_size}/{$image_path}" : '',
+        'image_url' => $image_path ? "https://image.tmdb.org/t/p/{$image_size}/{$image_path}" : '',
         'max_attempts' => PZFILM_DAILY_GUESS_MAX_ATTEMPTS,
         'hints' => pzfilm_build_daily_guess_hints($post_id),
         'options' => pzfilm_daily_guess_pick_options($post_id, 6),
@@ -493,7 +493,7 @@ function pzfilm_genre_guess_start_handler() {
         'genre' => ['slug' => $genre['slug'], 'name' => $genre['name']],
         'movie_ref' => $post_id,
         'session_token' => $session_token,
-        'image_url' => $image_path ? "https://media.themoviedb.org/t/p/{$image_size}/{$image_path}" : '',
+        'image_url' => $image_path ? "https://image.tmdb.org/t/p/{$image_size}/{$image_path}" : '',
         'max_attempts' => PZFILM_DAILY_GUESS_MAX_ATTEMPTS,
         'hints' => pzfilm_build_daily_guess_hints($post_id),
         'options' => pzfilm_daily_guess_pick_options($post_id, 6),

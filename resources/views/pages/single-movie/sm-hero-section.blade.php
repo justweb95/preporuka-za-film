@@ -17,11 +17,12 @@
   $backdrop_path = ltrim((string) $backdrop_path, '/');
 
   // Build a safe inline background. If backdrop_path is missing, keep gradient only (no broken url()).
-  $backgroundImageUrl = "background: linear-gradient(180deg, rgba(6,19,30,1) 0%, rgba(6,19,30,0.7) 50%, rgba(6,19,30,0.1) 50%, rgba(6,19,30,1) 50%)";
+  // v4.5: pozadina je LCP element - na telefonu w780, na desktopu w1280 (CSS promenljive + media query u
+  // pz-v3.css; inline stil ne može da ima media query). Preload sa istim veličinama je u app.blade.php.
+  $backgroundImageUrl = '';
   if (!empty($backdrop_path)) {
-    $backgroundImageUrl .= ", url('https://media.themoviedb.org/t/p/w1280/" . $backdrop_path . "')";
+    $backgroundImageUrl = "--pz-hero-sm:url('https://image.tmdb.org/t/p/w780/" . $backdrop_path . "');--pz-hero-lg:url('https://image.tmdb.org/t/p/w1280/" . $backdrop_path . "');";
   }
-  $backgroundImageUrl .= ";";
   // Movie Trailer
   $video_trailer = get_post_meta($movie->ID, 'video_trailer', true);
   $video_trailer_data = json_decode($video_trailer, true);
@@ -169,7 +170,7 @@
     {{-- Hero Single Movie --}}
     <article class="sm-info" >
       <div class="sm-info-poster">
-        <img src="{{ 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2/' . $poster_path }}" alt="{{ $title }}">
+        <img src="{{ 'https://image.tmdb.org/t/p/w300_and_h450_bestv2/' . $poster_path }}" alt="{{ $title }}">
         <p class="copyrights">Poster: TMDB</p>
       </div>
       <div class="sm-info-content">
@@ -247,7 +248,7 @@
 
 	        {{-- Result Description --}}
 	        <div class="sm-info-content-description">
-	          <img class="sm-info-content-description-image" src="{{ 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2/' . $poster_path }}" alt="{{ $title }}" width="300" height="450" loading="eager" fetchpriority="high" decoding="async">
+	          <img class="sm-info-content-description-image" src="{{ 'https://image.tmdb.org/t/p/w300_and_h450_bestv2/' . $poster_path }}" alt="{{ $title }}" width="300" height="450" loading="eager" fetchpriority="high" decoding="async">
 	          <p class="sm-info-content-description-text" id="sm-info-description-text">{{ $content }}</p>  
 	        </div>
 
@@ -280,7 +281,7 @@
                 <a class='sm-person-card' href='{{ $person['permalink'] ?? '#' }}' @if(empty($person['permalink'])) aria-disabled='true' @endif data-person-id='{{ $person['tmdb_id'] ?? '' }}'>
                   <span class='sm-person-avatar'>
 	                    @if(!empty($person['profile_url']))
-	                      <img src='{{ $person['profile_url'] }}' alt='{{ $person['name'] ?? '' }}' loading='lazy' decoding='async' width='138' height='175'>
+	                      <img src='{{ str_replace('//media.themoviedb.org/', '//image.tmdb.org/', $person['profile_url']) }}' alt='{{ $person['name'] ?? '' }}' loading='lazy' decoding='async' width='138' height='175'>
 	                    @else
 	                      <span class='sm-person-initials'>{{ substr($person['name'] ?? '?', 0, 1) }}</span>
 	                    @endif
@@ -371,7 +372,7 @@
             <span class="sm-watch-teaser-label">Dostupno u Srbiji</span>
             <span class="sm-watch-teaser-logos">
               @foreach(array_slice($pz_rs_list, 0, 4) as $pz_p)
-                @if(!empty($pz_p['logo_path']))<img src="https://media.themoviedb.org/t/p/w92{{ $pz_p['logo_path'] }}" alt="{{ $pz_p['name'] }}" title="{{ $pz_p['name'] }}" width="32" height="32" loading="lazy" decoding="async">@endif
+                @if(!empty($pz_p['logo_path']))<img src="https://image.tmdb.org/t/p/w92{{ $pz_p['logo_path'] }}" alt="{{ $pz_p['name'] }}" title="{{ $pz_p['name'] }}" width="32" height="32" loading="lazy" decoding="async">@endif
               @endforeach
               @if(count($pz_rs_list) > 4)<span class="sm-watch-teaser-more">+{{ count($pz_rs_list) - 4 }}</span>@endif
             </span>
@@ -419,7 +420,7 @@
 	            <a class='sm-person-card' href='{{ $person['permalink'] ?? '#' }}' @if(empty($person['permalink'])) aria-disabled='true' @endif data-person-id='{{ $person['tmdb_id'] ?? '' }}'>
 	              <span class='sm-person-avatar'>
 		                @if(!empty($person['profile_url']))
-		                  <img src='{{ $person['profile_url'] }}' alt='{{ $person['name'] ?? '' }}' loading='lazy' decoding='async' width='138' height='175'>
+		                  <img src='{{ str_replace('//media.themoviedb.org/', '//image.tmdb.org/', $person['profile_url']) }}' alt='{{ $person['name'] ?? '' }}' loading='lazy' decoding='async' width='138' height='175'>
 		                @else
 		                  <span class='sm-person-initials'>{{ substr($person['name'] ?? '?', 0, 1) }}</span>
 		                @endif

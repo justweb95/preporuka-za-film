@@ -624,8 +624,8 @@ function pzfilm_person_view( $post_id ) {
     $meta_description = $meta_desc_sr ?: pzfilm_mb_trim_to( $intro, 160 );
 
     $profile_path = (string) ( $d['profile_path'] ?? '' ) ?: (string) get_post_meta( $post_id, 'profile_path', true );
-    $image = $profile_path ? 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2' . $profile_path : '';
-    $image_large = $profile_path ? 'https://media.themoviedb.org/t/p/w780' . $profile_path : '';
+    $image = $profile_path ? 'https://image.tmdb.org/t/p/w300_and_h450_bestv2' . $profile_path : '';
+    $image_large = $profile_path ? 'https://image.tmdb.org/t/p/w780' . $profile_path : '';
 
     $schema = array(
         '@context'    => 'https://schema.org',
@@ -978,7 +978,7 @@ add_action(
                 @unlink( $old ); // stare verzije (promenjena slika ili ime)
             }
             if ( ! pzfilm_person_og_render( $post_id, $file ) ) {
-                $fallback = 'https://media.themoviedb.org/t/p/w780' . get_post_meta( $post_id, 'profile_path', true );
+                $fallback = 'https://image.tmdb.org/t/p/w780' . get_post_meta( $post_id, 'profile_path', true );
                 wp_redirect( $fallback, 302 );
                 exit;
             }
@@ -994,7 +994,7 @@ add_action(
 
 function pzfilm_person_og_render( $post_id, $file ) {
     $profile = (string) get_post_meta( $post_id, 'profile_path', true );
-    $res = wp_remote_get( 'https://media.themoviedb.org/t/p/w780' . $profile, array( 'timeout' => 12 ) );
+    $res = wp_remote_get( 'https://image.tmdb.org/t/p/w780' . $profile, array( 'timeout' => 12 ) );
     if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
         return false;
     }

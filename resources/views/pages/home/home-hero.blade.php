@@ -10,8 +10,8 @@
 	{{-- Infinite Scrool --}}
 	<div class="movie-card-holder">
 	  {{-- Render a few cards immediately; the rest are injected lazily via JS for better CWV. --}}
-	  <img class="movie-single-card" src="@asset('images/home/movie-1.webp')" alt="" width="214" height="320" decoding="async" fetchpriority="low" loading="lazy" aria-hidden="true">
-	  <img class="movie-single-card" src="@asset('images/home/movie-2.webp')" alt="" width="214" height="320" decoding="async" fetchpriority="low" loading="lazy" aria-hidden="true">
+	  <img class="movie-single-card" src="@asset('images/home/movie-1.webp')" alt="" width="214" height="320" decoding="async" fetchpriority="high" aria-hidden="true">
+	  <img class="movie-single-card" src="@asset('images/home/movie-2.webp')" alt="" width="214" height="320" decoding="async" fetchpriority="auto" aria-hidden="true">
 	  <img class="movie-single-card" src="@asset('images/home/movie-3.webp')" alt="" width="214" height="320" decoding="async" fetchpriority="low" loading="lazy" aria-hidden="true">
 	  <img class="movie-single-card" src="@asset('images/home/movie-4.webp')" alt="" width="214" height="320" decoding="async" fetchpriority="low" loading="lazy" aria-hidden="true">
 

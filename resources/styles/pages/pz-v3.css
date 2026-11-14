@@ -437,3 +437,13 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* v4.5: pozadina hero dela filma (LCP) - w780 na telefonu/tabletu, w1280 na desktopu */
+#sm_hero_section {
+  background-image: linear-gradient(180deg, rgba(6,19,30,1) 0%, rgba(6,19,30,0.7) 50%, rgba(6,19,30,0.1) 50%, rgba(6,19,30,1) 50%), var(--pz-hero-sm, none);
+}
+@media (min-width: 1024px) {
+  #sm_hero_section {
+    background-image: linear-gradient(180deg, rgba(6,19,30,1) 0%, rgba(6,19,30,0.7) 50%, rgba(6,19,30,0.1) 50%, rgba(6,19,30,1) 50%), var(--pz-hero-lg, none);
+  }
+}

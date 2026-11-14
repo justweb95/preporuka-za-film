@@ -17,7 +17,7 @@ export const MOVIE_DATA = [
     lead: 'Sergej Trifunovic',
     quote: 'Hocemo jos!',
     poster:
-      'https://media.themoviedb.org/t/p/w300_and_h450_face/yP8U8NTstM1qC94fDwPPjt9DRDp.jpg',
+      'https://image.tmdb.org/t/p/w300_and_h450_face/yP8U8NTstM1qC94fDwPPjt9DRDp.jpg',
     questions: [
       q('Ko je režirao film "Munje!"?', 'Radivoje Andrić', [
         'Radivoje Andrić',
@@ -212,7 +212,7 @@ export const MOVIE_DATA = [
     lead: 'Nebojša Glogovac',
     quote: 'Beogradske price jedne noci.',
     poster:
-      'https://media.themoviedb.org/t/p/w300_and_h450_face/cjaZaKLGKeZ7xY7FaSvOfuhWOWw.jpg',
+      'https://image.tmdb.org/t/p/w300_and_h450_face/cjaZaKLGKeZ7xY7FaSvOfuhWOWw.jpg',
     questions: [
       // ===== OSNOVNE INFO =====
       q(
@@ -492,7 +492,7 @@ export const MOVIE_DATA = [
     lead: 'Miloš Biković',
     quote: 'Brza voznja i kriminal pod pritiskom.',
     poster:
-      'https://media.themoviedb.org/t/p/w300_and_h450_face/d9qNGhCAmtnJCy73TPGcG3iG1n7.jpg',
+      'https://image.tmdb.org/t/p/w300_and_h450_face/d9qNGhCAmtnJCy73TPGcG3iG1n7.jpg',
     questions: [
       q('Ko je režirao film "Južni vetar"?', 'Miloš Avramović', [
         'Miloš Avramović',
@@ -691,7 +691,7 @@ export const MOVIE_DATA = [
     quote:
       '"Читуља за Ескобара" на духовит начин кроз врло комичну ситуацију описује српски криминални миље, подземље чији су чланови махом тешки примитивци, једва школовани људи са оружјем у руци и псовкама на уснама, међусобно повезани злочинима, но нека пријатељства датирају још од школских клупа. Ганди је криминалац, од детињства предодређен за негативца. Он упознаје Лелу, загонетну девојку, у коју се заљубљује. Истог дана када Ганди убија криминалца кога зову Српски Ескобар, два наркофила и нерадника, Деки и Баки, дају читуљу правом Ескобару. Полиција почиње истрагу, ситуација се компликује и обрће у невероватном смеру.',
     poster:
-      'https://media.themoviedb.org/t/p/w300_and_h450_face/xNfmU24e7Ldbnl6qq1Zj0qKY7Ur.jpg',
+      'https://image.tmdb.org/t/p/w300_and_h450_face/xNfmU24e7Ldbnl6qq1Zj0qKY7Ur.jpg',
     questions: [
       // ===== OSNOVNE INFO =====
       q(

@@ -32,7 +32,8 @@
     // Zamućena pozadina zaglavlja: poster najpoznatijeg filma (ili portret).
     $hero_bg = '';
     foreach ($v['known_for'] as $kf) {
-      if (!empty($kf['poster_path'])) { $hero_bg = 'https://media.themoviedb.org/t/p/w342' . $kf['poster_path']; break; }
+      // v4.5: zamućeno - mala slika (w154) je dovoljna, a to je LCP element
+      if (!empty($kf['poster_path'])) { $hero_bg = 'https://image.tmdb.org/t/p/w154' . $kf['poster_path']; break; }
     }
     if (!$hero_bg && $v['image']) { $hero_bg = $v['image']; }
 
@@ -275,7 +276,7 @@
                 <article class="pzp-tl-card">
                   <span class="pzp-tl-poster">
                     @if(!empty($m['poster_path']))
-                      <img src="https://media.themoviedb.org/t/p/w185{{ $m['poster_path'] }}" alt="{{ $m['title'] }}" width="96" height="144" loading="lazy" decoding="async">
+                      <img src="https://image.tmdb.org/t/p/w185{{ $m['poster_path'] }}" alt="{{ $m['title'] }}" width="96" height="144" loading="lazy" decoding="async">
                     @else
                       <span class="pzp-tl-poster-empty" aria-hidden="true">{{ mb_substr($m['title'], 0, 1) }}</span>
                     @endif

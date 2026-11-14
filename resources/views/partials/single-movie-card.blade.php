@@ -8,12 +8,21 @@
   data-imdb-rating="{{ $imdb_rating ?? '' }}">
   
   <a href="{{ get_permalink($movie_ID) }}">
+    {{-- v4.3: dimenzije rezervišu visinu kartice (CLS). v4.5: TMDb veličine po prikazanoj širini (srcset w185/w342
+         umesto w300_bestv2); prve dve kartice (LCP) bez lazy i sa fetchpriority=high, ostale lazy. --}}
+    @php
+      $pz_pp = ltrim((string) $poster_path, '/');
+      $pz_idx = (int) ($movie_index ?? 99);
+      $pz_eager = $pz_idx >= 1 && $pz_idx <= 2;
+    @endphp
     <img 
-      src="{{ 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2/' . ltrim((string) $poster_path, '/') }}"
+      src="https://image.tmdb.org/t/p/w342/{{ $pz_pp }}"
+      srcset="https://image.tmdb.org/t/p/w185/{{ $pz_pp }} 185w, https://image.tmdb.org/t/p/w342/{{ $pz_pp }} 342w"
+      sizes="(max-width: 760px) 46vw, 226px"
       alt="{{ get_the_title(($movie_ID)) }} Poster"
       class="movie-card-poster"
       width="300" height="450"
-      {{-- v4.3: dimenzije postera rezervišu visinu kartice pre učitavanja slike (CLS na kategoriji) --}}
+      @if($pz_eager) fetchpriority="{{ $pz_idx === 1 ? 'high' : 'auto' }}" @else loading="lazy" @endif decoding="async"
       onerror="this.onerror=null; this.src='{{ asset('images/blog/default-blog.webp') }}'; this.classList.add('image-error');">
     <h2>{{ get_the_title($movie_ID) }}</h2>
   </a>

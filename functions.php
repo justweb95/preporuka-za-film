@@ -554,4 +554,8 @@ function pzfilm_call_perplexity() {
     }
 
     wp_send_json_success($decoded_body);
-}
+}
+
+// v4.5 (brzina): WordPress emoji skripta i stilovi se ne koriste u temi (6 KB JS + inline CSS na svakoj stranici).
+remove_action('wp_head', 'print_emoji_detection_script', 7);
+remove_action('wp_print_styles', 'print_emoji_styles');

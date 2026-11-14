@@ -627,7 +627,7 @@ function pzfilm_movie_seo( $post_id ) {
     }
     $schema['description'] = $meta_description;
     if ( $poster ) {
-        $schema['image'] = 'https://media.themoviedb.org/t/p/w780/' . $poster;
+        $schema['image'] = 'https://image.tmdb.org/t/p/w780/' . $poster;
     }
     if ( $runtime ) {
         $schema['duration'] = pzfilm_iso_duration( $runtime );
