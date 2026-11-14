@@ -4,6 +4,15 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-14 | Blog – /blog/ | H1 „Blog“, title početne, opis kviza; /blog/page/2/ canonical na /blog/ | H1 „Blog: top liste i recenzije filmova“, title „Blog o Filmovima: Top Liste, Recenzije i Vesti - Preporuka Za Film“, sopstveni opis; svaka strana sopstveni canonical |
+| 2026-11-14 | Blog – arhive top liste / recenzije / vesti | H1 „Blog“ | H1 „Top liste filmova“ / „Recenzije filmova“ / „Filmske vesti“ (Yoast title i opis nepromenjeni) |
+| 2026-11-14 | Kategorija žanra | H1 „Najbolji LJubavni filmovi“; nema veze ka listama | H1 malim slovima („Najbolji ljubavni filmovi“); blok „Naše liste i recenzije“ (do 8 postova iz žanra ili koji pominju njegove filmove, samo 1. strana) |
+| 2026-11-14 | Kategorija – sortiranje „Najbolje ocenjeni“ | Sirova ocena bez praga glasova (film sa par glasova na vrhu) | Ponderisana ocena (m = 300 glasova, C = 6,5); isti ?sort= i URL-ovi |
+| 2026-11-14 | Post (lista/recenzija) | Title sa sufiksom „ – Kompletan Vodic“ / „ – Recenzija Filma“; potpis bez linka; bez datuma izmene | Title i og:title iz Yoast-a (jednom); potpis sa linkom ka autoru, datum objave, „Ažurirano: …“; article:modified_time; „Više iz žanra: …“ ako post ima žanr kategoriju |
+| 2026-11-14 | Autor – /author/<ime>/ | Generički title, H1 „Blog“, lista svih postova | Title „{ime} – autor na Preporuka za film“, H1 = ime, biografija iz WP polja (ako postoji), postovi autora sa paginacijom; ProfilePage.mainEntity → Person |
+| 2026-11-14 | /anketa/ | 7 H1 (svako pitanje) | 1 H1 („Brza preporuka za film“, vizuelno skriven), pitanja H2; izgled isti |
+| 2026-11-14 | Glumac – sporni podaci | Datum/mesto izbačeni samo iz biografije | Polja pz_birth_hide / pz_birthplace_hide: sakriveno i u okviru i u Person JSON-LD (7 glumaca) |
+| 2026-11-14 | Film – duplikati | – | Polje „Duplikat filma – canonical“ (pz_canonical_to): canonical na original; prazno dok se ne popuni |
 | 2026-11-14 | Film – dugmad u hero delu | Trejler · Gledaj na Amazonu · Gde gledati (sidro ka sekciji ispod) | Trejler · Gde gledati (popup) · Da li je za mene? (vodi na „Za koga je ovaj film“); Amazon je u popup-u kad je film tamo dostupan |
 | 2026-11-14 | Film – „Gde gledati“ | Sekcija ispod hero dela; svaki servis vodio na JustWatch/TMDB stranicu | Popup + traka „Dostupno u Srbiji“; servis vodi direktno na pretragu filma na servisu (Netflix, Prime Video, Disney+, Apple TV, Google Play, MUBI) ili na sajt servisa; Amazon kupovina/iznajmljivanje sa affiliate tagom `preporukazafi-20` (`PZFILM_PROVIDER_AFFILIATE` u movie-page.php) |
 | 2026-11-14 | Film – trejler | Sekcija ispod hero dela + popup | Samo popup na dugmetu „Trejler“ (VideoObject schema ostaje) |

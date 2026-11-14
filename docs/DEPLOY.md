@@ -1,54 +1,51 @@
-# Deploy – runda „SEO šabloni v3“ (2026-11-14)
+# Deploy – 14.11.2026 (finalni paket v4)
 
-Dva paketa, ovim redom. Drugi ide tek kad je prvi proveren na live-u.
+Jedan paket sadrži sve: bezbednost (tačka 0), B1–B3, dorade v3.1 i v4.
 
-| # | Zip | Grana / tag | Sadržaj |
-|---|---|---|---|
-| 1 | `preporuka-za-film.v3.1-security.zip` | `fix/security` / `release-2026-11-14-security` | Samo bezbednost: TMDb token na serveru, `save_movie` i `refresh_movie_people` sa nonce-om i limitom po IP-u, limit po IP-u za Perplexity (`call_perplexity`, `pzfilm_for_who`, `refresh_movie_description`) |
-| 2 | `preporuka-za-film.v3.1-full.zip` | `feature/seo-templates-v3` / `release-2026-11-14-seo-v3` | Sve iz paketa 1 + B1, B2, B3, nedeljno osvežavanje „Gde gledati“, keš glumaca, srpski tekstovi |
+| Zip | Grana / tag | Napomena |
+|---|---|---|
+| `preporuka-za-film.v4-full.zip` (Desktop) | `feature/seo-v4` / `release-2026-11-14-v4` | Jedini paket za deploy. Ako je `v3.1-security.zip` već na live-u, ovaj ga samo nadograđuje. |
 
-Zip-ovi su na Desktop-u (`C:\Users\Pavle\Desktop`). Paketi `v3-security` / `v3-full` od 14.11. u 00:59 / 03:40 su zastareli – ne koristiti ih.
+Stari paketi (`v3-*`, `v3.1-*`) su zastareli – ne koristiti ih.
 
-## Pre deploy-a
+## Redosled
 
-1. Napravi rezervnu kopiju trenutne teme na live-u (preuzmi folder `wp-content/themes/preporuka-za-film`) i baze.
-2. U `wp-config.php` na live-u dodaj (ako već nije) `define( 'PZ_TMDB_TOKEN', '...' );`. Bez toga tema koristi token iz `.env`, što radi, ali token treba rotirati jer je ranije bio u JS bundle-u.
-3. `.env` na live-u se ne dira (nije u zip-u).
-
-## Paket 1 – bezbednost
-
-1. Otpakuj `v3.1-security.zip` preko teme (cPanel / FTP); fajlovi su u korenu zip-a.
-2. WP Rocket → Očisti keš.
-3. Provera (inkognito prozor):
-   - anketa do kraja vraća 5 filmova; napredna preporuka u profilu radi;
-   - stranica filma: opis i „Za koga je / nije“ se učitavaju;
-   - DevTools → Network: nema zahteva ka `api.themoviedb.org` iz browsera.
-4. Limit po IP-u čita `REMOTE_ADDR`. Live je danas na LiteSpeed-u bez proksija, pa je to pravi IP posetioca. Ako se kasnije uvede Cloudflare ili drugi proksi, limit treba prebaciti na pravi IP (`CF-Connecting-IP`), inače svi posetioci dele jedan limit.
-
-## Paket 2 – sve ostalo
-
-1. Otpakuj `v3.1-full.zip` preko teme, pa WP Rocket → Očisti keš.
-2. Alati → PZ SEO alati:
-   1. „1. Dopuna filmova“ → **Pokreni / nastavi**. Radi u pozadini (Alati → Scheduled Actions, grupa `pzfilm`). Ako WP-Cron ne radi, koristi „Ručni korak“.
-   2. „Gde gledati – nedeljno“: status treba da bude **uključeno**, sa zakazanim sledećim prolazom (noću u 03:30). Prvi nedeljni prolaz posle dopune uglavnom ništa ne radi jer su podaci sveži.
-   3. „3. Uvoz srpskih tekstova“: izaberi `data/glumci-sr-top100.json` (iz teme) → **Pregled (dry-run)** → proveri da nema grešaka → **Upiši**.
+1. **Backup.** Preuzmi ceo folder `wp-content/themes/preporuka-za-film` sa live-a (zip) i izvezi bazu (cPanel → phpMyAdmin → Export, ili backup alat hostinga). Bez ovoga ne kreći.
+2. **Token.** U `wp-config.php` dodaj (ako već nije), iznad `/* That's all, stop editing! */`:
+   `define( 'PZ_TMDB_TOKEN', '...' );` – novi TMDb token (stari je bio u JS bundle-u, treba ga rotirati na themoviedb.org).
+3. **Upload.** Otpakuj `v4-full.zip` preko teme (cPanel → File Manager → Upload → Extract u `wp-content/themes/preporuka-za-film/`, prepiši postojeće). `.env` se ne dira (nije u zip-u).
+4. **Keš.** WP Rocket → Očisti keš, pa LiteSpeed Cache → Purge All (ako je plugin aktivan; inače cPanel → LiteSpeed Web Cache Manager → Flush).
+5. **Alati → PZ SEO alati** (redom):
+   1. „1. Dopuna filmova“ → **Pokreni / nastavi** (radi u pozadini; Alati → Scheduled Actions, grupa `pzfilm`).
+   2. „2. Na našim listama“ → **Indeksiraj sve postove** (potrebno i za blokove „Naše liste i recenzije“ na kategorijama).
+   3. „3. Uvoz srpskih tekstova“ – tek kad Pavle odobri `docs/pregled-tekstova-glumaca.md`: izaberi `data/glumci-sr-top100.json` iz teme → **Pregled (dry-run)** → bez grešaka → **Upiši**. Uvoz upisuje i sakrivanje spornih podataka (7 glumaca).
    4. „4. Keš glumaca“ → **Popuni keš za glumce iz CSV-a**.
-   5. „2. Na našim listama“ → **Indeksiraj sve postove**.
-3. Provera (inkognito): 3–4 stranice filmova (H1, „Gde gledati“, trejler) i glumaca (Džejson Stejtam, Hali Beri: srpsko ime, biografija, filmografija bez JS-a); view-source: jedan `<title>`, jedan canonical, JSON-LD Person ima `alternateName`.
-4. Search Console: zatraži indeksiranje za 5–10 najvažnijih URL-ova glumaca.
+   5. „Gde gledati – nedeljno“: status **uključeno**, zakazan sledeći prolaz.
+6. **Provera** (inkognito, lista ispod). Ako nešto ne valja → vraćanje.
+7. **Duplikati filmova** (posle provere): `wp eval-file wp-content/themes/preporuka-za-film/tools/pz-suspicious-movies.php verify 200` (read-only; CSV u `wp-content/uploads/pz-reports/`). Za potvrđene duplikate u adminu filma, polje „Duplikat filma – canonical“ = ID originala. Bez brisanja, bez 301, bez noindex-a.
+8. Search Console: zatraži indeksiranje za /blog/, 2–3 kategorije i 5 glumaca.
 
-## Posle deploy-a – duplikati filmova (samo izveštaj)
+## Provera posle deploy-a (10 URL-ova)
 
-`tools/pz-suspicious-movies.php` je read-only (ništa ne briše i ne menja). Treba mu WP-CLI (cPanel → Terminal):
+U view-source za svaki: tačno jedan `<title>`, jedan `<h1>`, jedan `rel="canonical"` (na samu stranicu), jedan `og:title`.
 
-```
-wp eval-file wp-content/themes/preporuka-za-film/tools/pz-suspicious-movies.php verify 200
-```
+| # | URL | Šta gledati |
+|---|---|---|
+| 1 | `/` | radi kao pre |
+| 2 | `/blog/` | H1 „Blog: top liste i recenzije filmova“, title „Blog o Filmovima: Top Liste, Recenzije i Vesti - Preporuka Za Film“ |
+| 3 | `/category/blog/top-liste/` | H1 „Top liste filmova“, Yoast title nepromenjen |
+| 4 | `/category/blog/recenzije/` | H1 „Recenzije filmova“, postovi i paginacija (`/page/2/` ima svoj canonical) |
+| 5 | `/category/horor/` | H1 „Najbolji horor filmovi“, blok „Naše liste i recenzije“, novi poredak „Najbolje ocenjeni“ |
+| 6 | jedna top lista (npr. „Najbolji trileri 2026“) | title bez „ – Kompletan Vodic“, potpis sa linkom ka autoru, „Ažurirano“, „Više iz žanra“ |
+| 7 | `/author/luka_seo/` | H1 = ime, title „… – autor na Preporuka za film“, canonical na samu stranicu |
+| 8 | `/anketa/` | jedan H1, kviz radi do kraja |
+| 9 | `/single-movie/<film>/` | Trejler, Gde gledati (popup se zatvara), Da li je za mene?; linkovi servisa |
+| 10 | `/glumac/jason-statham-976/` | novi dizajn; deljenje linka na Viber/Facebook pokazuje sliku 1200×630 |
 
-CSV ide u `wp-content/uploads/pz-reports/`. Odluka posle pregleda – bez brisanja i bez 301.
+Dodatno: `/sitemap_index.xml` i `/robots.txt` kao pre deploy-a; nijedan stari URL ne preusmerava.
 
-## Vraćanje (revert)
+## Vraćanje (jedan korak)
 
-- **Najbrže:** otpakuj rezervnu kopiju teme (korak 1 pre deploy-a) i očisti WP Rocket keš. Podaci upisani u bazu (meta polja `pz_*`, opcije `pzfilm_*`) ostaju i ne smetaju staroj temi.
-- Ugasi nedeljno osvežavanje pre vraćanja (PZ SEO alati → Isključi) ili posle vraćanja obriši akcije `pzfilm_watch_weekly` u Alati → Scheduled Actions.
-- **Git:** paket 2 → vrati se na tag `release-2026-11-14-security`; paket 1 → na commit pre njega (`git log release-2026-11-14-security`), pa `yarn build` i novi zip.
+Otpakuj backup teme iz koraka 1 preko foldera teme, pa očisti WP Rocket i LiteSpeed keš. Podaci upisani u bazu (`pz_*` meta, opcije `pzfilm_*`) ne smetaju staroj temi. (Opciono: PZ SEO alati → „Gde gledati – nedeljno“ → Isključi pre vraćanja, da ne ostanu zakazane akcije.)
+
+Git: tag `release-2026-11-14-v4`; stanje pre v4 je `release-2026-11-14-seo-v3` (+ dorade v3.1, commit 40ff13e).

@@ -517,3 +517,15 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
     `pz_watch_checked_at`) i popunjavanje v3 keša glumaca iz `data/glumci-top100-gsc.csv`
     (`pzfilm_person_prewarm_batch`, opcija `pzfilm_prewarm_state`).
   - Deploy postupak: `docs/DEPLOY.md`. Dnevnik izmena: `docs/DNEVNIK-IZMENA.md`.
+
+## Runda v4 (2026-11-14) — grana `feature/seo-v4`, tag `release-2026-11-14-v4`
+
+- Blog arhive i autori idu kroz `index.blade.php`: kategorija žanra (parent 0) → `category-*`; autor →
+  `pages/author/author-archive.blade.php` (glavni upit); ostalo → `pages/blog/*`. /blog/ je WP stranica 244
+  (`template-blog`, sopstveni upit, 6 po strani; `seo-controller.php` daje canonical po strani).
+- Klasteri: `pzfilm_category_cluster_posts()` (movie-page.php), keš `pzfilm_cluster_{term}_{ver}`, verzija
+  `pzfilm_cluster_ver` raste na `save_post_post`. Partial `pages/category/category-clusters.blade.php`.
+- Title posta: vrednost iz `YoastSEO()->meta->for_current_page()` (title, open_graph_title), tema ispisuje jednom.
+- Novi meta: `pz_birth_hide` (year|all), `pz_birthplace_hide` (glumac), `pz_canonical_to` (film).
+- Sortiranje kategorije: ponderisana ocena u `category-list.blade.php`.
+- Deploy: `docs/DEPLOY.md`. Pregled tekstova glumaca: `docs/pregled-tekstova-glumaca.md`.
