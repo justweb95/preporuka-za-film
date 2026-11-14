@@ -1,3 +1,4 @@
+import { trackGame, mountShareButton } from '@scripts/partials/game-share.js';
 import {
   fetchGameLeaderboard,
   saveGameScore,
@@ -5,6 +6,15 @@ import {
   renderSimpleLeaderboard,
 } from '@scripts/helpers/game-leaderboard';
 import { MOVIE_DATA } from '@scripts/data/movie-quiz';
+
+// v4.2 (B5): kviz po žanru preko ?zanr=<slug kategorije> (bez novog indeksiranog URL-a; canonical
+// ostaje /filmski-kviz/). Žanr je polje "genre" u data/movie-quiz.js.
+const QUIZ_GENRES = {
+  komedija: { genre: 'Komedija', label: 'komedija' },
+  akcioni: { genre: 'Akcija', label: 'akcioni filmovi' },
+  triler: { genre: 'Triler', label: 'trileri' },
+  'naucna-fantastika': { genre: 'Sci-fi', label: 'naučna fantastika' },
+};
 
 const GAME_KEY = 'movie_quiz';
 const QUESTIONS_PER_GAME = 10;
@@ -65,8 +75,33 @@ async function initializeQuiz() {
   cancelScoreButton?.addEventListener('click', closePopup);
 }
 
+function quizMovies() {
+  let slug = '';
+  try {
+    slug = new URLSearchParams(window.location.search).get('zanr') || '';
+  } catch (e) {
+    slug = '';
+  }
+  const conf = QUIZ_GENRES[slug];
+  const list = conf ? MOVIE_DATA.filter((m) => m.genre === conf.genre) : [];
+  if (!conf || !list.length) {
+    return { movies: MOVIE_DATA, label: '' };
+  }
+  return { movies: list, label: conf.label };
+}
+
+function renderGenreNote(label) {
+  if (!label || !cardsContainer) return;
+  const note = document.createElement('p');
+  note.className = 'movie-quiz-genre-note';
+  note.innerHTML = `Kviz: <strong>${label}</strong> · <a href="${window.location.pathname}">Prikaži sve filmove</a>`;
+  cardsContainer.parentNode.insertBefore(note, cardsContainer);
+}
+
 function renderMovieCards() {
-  cardsContainer.innerHTML = MOVIE_DATA.map((movie) => `
+  const { movies: visibleMovies, label } = quizMovies();
+  renderGenreNote(label);
+  cardsContainer.innerHTML = visibleMovies.map((movie) => `
     <article class="movie-quiz-card" data-movie-id="${movie.id}">
       <img src="${movie.poster}" alt="${movie.title} poster">
       <h3>${movie.title}</h3>
@@ -93,6 +128,7 @@ function renderMovieCards() {
 
 function startQuiz(movie) {
   selectedMovie = movie;
+  trackGame('game_start', 'filmski_kviz', { quiz_movie: movie.title });
   questions = buildMovieQuestionPool(movie, MOVIE_DATA).slice(0, TOTAL_POOL_PER_MOVIE);
   questions = shuffleArray(questions).slice(0, QUESTIONS_PER_GAME);
 
@@ -234,6 +270,13 @@ function finishQuiz(reason) {
   if (endActions) {
     endActions.hidden = false;
   }
+
+  // v4.2 (B2, B6): merenje i deljenje rezultata.
+  trackGame('game_complete', 'filmski_kviz', { score, quiz_movie: selectedMovie?.title || '', correct_answers: correctAnswers });
+  mountShareButton(endActions, () => ({
+    game: 'filmski_kviz',
+    text: `Filmski kviz "${selectedMovie?.title || ''}": ${score} poena (${correctAnswers}/${questions.length} tačnih) na Preporuka za film. Možeš li bolje?`,
+  }));
 
   if (isTopTenScore(score, leaderboard)) {
     openPopup();

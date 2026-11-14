@@ -14,6 +14,7 @@
     @include('pages.category.category-hero')
     @include('pages.category.category-list')
     @include('pages.category.category-clusters')
+    @include('pages.category.category-games')
   @else
     @include('pages.blog.blog-hero')
     @include('pages.blog.blog-list')

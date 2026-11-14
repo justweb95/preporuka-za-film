@@ -41,4 +41,5 @@
     {{-- Banner --}}
     {{-- @include('pages.single-blog.single-blog-banner')     --}}
   </section>
+  @include('pages.games.game-about', ['game' => 'anketa'])
 @endsection

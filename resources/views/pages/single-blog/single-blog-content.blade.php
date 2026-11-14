@@ -76,6 +76,11 @@
         @endforeach
       </p>
     @endif
+    {{-- v4.2 (B4) --}}
+    @php $pz_pf = get_page_by_path('pogodi-film'); @endphp
+    @if($pz_pf)
+      <p class="sb_play_daily">Igraj: <a href="{{ get_permalink($pz_pf) }}">Pogodi film dana</a></p>
+    @endif
 
     <article class="share_on">
       <p class="share-on-text">Podeli na:</p>

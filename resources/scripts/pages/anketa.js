@@ -20,6 +20,7 @@ import {
 } from '@scripts/partials/openAiControler'
 
 import { poplateResult } from '@scripts/helpers/recommendation-results-helper';
+import { trackGame, mountShareButton } from '@scripts/partials/game-share.js';
 import { scrolToTop } from '@scripts/helpers/scrool-to-top-helper.js';
 import { getLoggedInUsername } from '@scripts/profile/profile-main.js';
 
@@ -56,7 +57,13 @@ function showToast(message, duration) {
 
 
 // Here is the function to show the next question
+let pzAnketaStarted = false; // v4.2 (B6): game_start jednom, pri prelasku na 2. pitanje
+
 async function changeQuestionHandler(currentQuestionIndex) {
+  if (!pzAnketaStarted && currentQuestionIndex >= 2 && currentQuestionIndex <= 6) {
+    pzAnketaStarted = true;
+    trackGame('game_start', 'anketa');
+  }
   handleProgressNumber(currentQuestionIndex);
   handleProgressCheckbox(currentQuestionIndex);
 
@@ -105,6 +112,14 @@ if (allQuestionsCompontents[currentQuestionIndex]) {
       try {
         const tmdbResult = await tmdbCallHandler(recommendation_movie_array);
         await poplateResult(tmdbResult);
+
+        // v4.2 (B2, B6): merenje + deljenje preporuke.
+        const pzTitle = (document.querySelector('#result-content-title')?.textContent || '').trim();
+        trackGame('game_complete', 'anketa', { recommended: pzTitle });
+        mountShareButton(document.querySelector('#results'), () => ({
+          game: 'anketa',
+          text: `Brza preporuka mi je za 6 pitanja izabrala film: ${pzTitle}. Probaj i ti:`,
+        }), 'Podeli preporuku');
         
         setTimeout(() => {
           currentQuestionIndex = 7;

@@ -37,7 +37,7 @@
       <span class="hl-stat-reveal-label" id="hl-reveal-label"></span>
       <div class="hl-answer-actions">
         <button type="button" class="hl-answer-btn" data-answer="higher">
-          Vise &nbsp;&#9650;
+          Više &nbsp;&#9650;
         </button>
         <button type="button" class="hl-answer-btn" data-answer="lower">
           Manje &nbsp;&#9660;

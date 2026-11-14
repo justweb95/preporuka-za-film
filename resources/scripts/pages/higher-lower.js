@@ -1,3 +1,4 @@
+import { trackGame, mountShareButton } from '@scripts/partials/game-share.js';
 import {
   fetchGameLeaderboard,
   saveGameScore,
@@ -92,6 +93,8 @@ async function initGame() {
 }
 
 function startGame() {
+  trackGame('game_start', 'vise_manje');
+  document.querySelector('.hl-top-actions .pz-share-btn')?.setAttribute('hidden', '');
   score       = 0;
   usedIndexes = new Set();
   isAnimating = false;
@@ -154,6 +157,13 @@ async function handleAnswer(answer) {
 function endGame() {
   isAnimating = false;
   setButtonsDisabled(true);
+  // v4.2 (B2, B6)
+  trackGame('game_complete', 'vise_manje', { score });
+  // Gore, uz "Igraj ponovo" - traku sa porukom na dnu pokriva fiksna reklama.
+  mountShareButton(document.querySelector('.hl-top-actions'), () => ({
+    game: 'vise_manje',
+    text: `Više ili manje: ${score} tačnih zaredom na Preporuka za film. Pobedi me!`,
+  }));
   if (isTopTenScore(score, leaderboard)) {
     openPopup();
   }

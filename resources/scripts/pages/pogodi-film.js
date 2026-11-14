@@ -5,7 +5,13 @@ import {
   renderSimpleLeaderboard,
 } from '@scripts/helpers/game-leaderboard';
 
+import { trackGame, mountShareButton } from '@scripts/partials/game-share.js';
+
 const GAME_KEY = 'pogodi_film_dana';
+// v4.2 (B2/B3): broj dana zagonetke (dan 1 = pokretanje igre) i lokalni niz uzastopnih dana.
+const PF_EPOCH = '2026-08-13';
+const PF_TZ = 'Europe/Belgrade'; // server bira film po datumu sajta (current_time)
+const PF_STREAK_KEY = 'pzfilm_pf_streak';
 const BLUR_START_PX = 26;
 
 // DOM — home
@@ -40,6 +46,8 @@ let currentScore = 0;
 let sessionToken = null;
 let currentBlurPx = BLUR_START_PX;
 let lastAnswerTitle = '';
+let attemptLog = []; // 'miss' | 'hit' po pokušaju (za kvadratiće pri deljenju)
+let countdownTimer = null;
 
 function todayKey() {
   const now = new Date();
@@ -63,6 +71,126 @@ function markPlayedToday(record) {
   }
 }
 
+// ---- v4.2 (B3): dan, niz uzastopnih dana, odbrojavanje ----------------------------------
+
+/** Današnji datum u zoni sajta, YYYY-MM-DD. */
+function siteDateKey(d = new Date()) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: PF_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  } catch (e) {
+    return todayKey();
+  }
+}
+
+function dayDiff(a, b) {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+}
+
+function puzzleNumber() {
+  return dayDiff(PF_EPOCH, siteDateKey()) + 1;
+}
+
+function readStreak() {
+  try {
+    const s = JSON.parse(localStorage.getItem(PF_STREAK_KEY) || 'null');
+    if (s && typeof s.count === 'number' && s.last) {
+      // Niz važi ako je poslednja igra bila danas ili juče.
+      const gap = dayDiff(s.last, siteDateKey());
+      return gap <= 1 ? s : { ...s, count: 0 };
+    }
+  } catch (e) { /* storage nedostupan */ }
+  return { last: '', count: 0, best: 0 };
+}
+
+/** Upisuje današnju igru u niz (jednom dnevno). Vraća { count, best }. */
+function updateStreak() {
+  const today = siteDateKey();
+  const s = readStreak();
+  if (s.last !== today) {
+    s.count = (s.last && dayDiff(s.last, today) === 1 ? s.count : 0) + 1;
+    s.last = today;
+    s.best = Math.max(s.best || 0, s.count);
+    try {
+      localStorage.setItem(PF_STREAK_KEY, JSON.stringify(s));
+    } catch (e) { /* storage nedostupan - niz se ne čuva, igra radi */ }
+  }
+  return s;
+}
+
+/** Sekunde do ponoći po vremenu sajta. */
+function secondsToNextPuzzle() {
+  try {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-GB', { timeZone: PF_TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+        .formatToParts(new Date()).map((p) => [p.type, p.value])
+    );
+    const passed = (Number(parts.hour) % 24) * 3600 + Number(parts.minute) * 60 + Number(parts.second);
+    return Math.max(0, 86400 - passed);
+  } catch (e) {
+    const now = new Date();
+    const next = new Date(now); next.setHours(24, 0, 0, 0);
+    return Math.max(0, Math.round((next - now) / 1000));
+  }
+}
+
+function formatHMS(total) {
+  const h = String(Math.floor(total / 3600)).padStart(2, '0');
+  const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+  const sec = String(total % 60).padStart(2, '0');
+  return `${h}:${m}:${sec}`;
+}
+
+/** Odbrojavanje u elementu (jedan tajmer na stranici; tekst se menja samo na zahtev korisnika - ne dira reklame). */
+function startCountdown(el) {
+  if (!el) return;
+  clearInterval(countdownTimer);
+  const tick = () => {
+    const left = secondsToNextPuzzle();
+    el.textContent = left > 0 ? `Nova zagonetka za ${formatHMS(left)}` : 'Nova zagonetka je spremna - osveži stranicu.';
+    if (left <= 0) clearInterval(countdownTimer);
+  };
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
+function streakText(s) {
+  if (!s.count) return '';
+  const d = s.count % 10 === 1 && s.count % 100 !== 11 ? 'dan' : 'dana';
+  return `Niz: ${s.count} ${d} zaredom${s.best > s.count ? ` · rekord ${s.best}` : ''}`;
+}
+
+/** Panel posle igre (i na početnoj ako je danas već odigrano): niz, odbrojavanje, deljenje, druge igre. */
+function renderAfterPanel(host, record) {
+  if (!host) return;
+  let panel = host.querySelector('.pf-after');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.className = 'pf-after';
+    panel.innerHTML = `
+      <p class="pf-after-streak"></p>
+      <p class="pf-after-countdown" aria-live="off"></p>
+      <div class="pf-after-share"></div>
+      <p class="pf-after-more">Dok čekaš: <a href="../filmski-kviz/">Filmski kviz</a> · <a href="../vise-manje/">Više ili manje</a> · <a href="../anketa/">Brza preporuka</a></p>`;
+    host.appendChild(panel);
+  }
+  const s = readStreak();
+  panel.querySelector('.pf-after-streak').textContent = streakText(s);
+  startCountdown(panel.querySelector('.pf-after-countdown'));
+  if (record && Array.isArray(record.log)) {
+    mountShareButton(panel.querySelector('.pf-after-share'), () => ({ game: 'pogodi_film', text: shareText(record, s) }));
+  }
+}
+
+/** Tekst za deljenje u stilu dnevnih zagonetki - bez naslova filma. */
+function shareText(record, s) {
+  const max = record.max || maxAttempts || 6;
+  const squares = record.log.map((x) => (x === 'hit' ? '🟩' : '🟥')).join('')
+    + '⬛'.repeat(Math.max(0, max - record.log.length));
+  const result = record.won ? `${record.log.length}/${max}` : `X/${max}`;
+  const streak = s && s.count ? `\nNiz: ${s.count} 🔥` : '';
+  return `Pogodi film dana #${record.day || puzzleNumber()} 🎬 ${result}\n${squares}${streak}`;
+}
+
 if (homeSection && gameSection && startButton) {
   initGame();
 }
@@ -75,6 +203,7 @@ async function initGame() {
   if (played) {
     startButton.hidden = true;
     if (alreadyPlayedNotice) alreadyPlayedNotice.hidden = false;
+    renderAfterPanel(alreadyPlayedNotice?.parentNode, played);
   }
 
   startButton.addEventListener('click', startGame);
@@ -113,6 +242,9 @@ async function startGame() {
     currentScore = 0;
     currentBlurPx = BLUR_START_PX;
     lastAnswerTitle = '';
+    attemptLog = [];
+    gameSection.querySelector('.pf-after')?.remove();
+    trackGame('game_start', 'pogodi_film', { puzzle_day: puzzleNumber() });
 
     // background-image umesto <img src> - sprecava "Sacuvaj sliku kao..." u desnom kliku (varanje).
     imageEl.style.backgroundImage = `url("${data.data.image_url}")`;
@@ -182,6 +314,8 @@ async function handleOptionClick(postId, buttonEl) {
 
     const { correct, game_over: isGameOver, attempt, score, answer } = data.data;
 
+    attemptLog.push(correct ? 'hit' : 'miss');
+
     if (correct) {
       buttonEl.classList.add('is-correct');
       currentScore = score || 0;
@@ -243,7 +377,11 @@ function endGame(won, answer) {
     won
   );
 
-  markPlayedToday({ won, score: currentScore, title: lastAnswerTitle });
+  const record = { won, score: currentScore, title: lastAnswerTitle, log: attemptLog.slice(), max: maxAttempts, day: puzzleNumber() };
+  markPlayedToday(record);
+  updateStreak();
+  trackGame('game_complete', 'pogodi_film', { score: currentScore, won, attempts: attemptLog.length, puzzle_day: record.day });
+  renderAfterPanel(feedbackEl?.parentNode, record);
 
   if (won && isTopTenScore(currentScore, leaderboard)) {
     setTimeout(() => openPopup(), 800);
@@ -270,6 +408,7 @@ function goHome() {
   if (played) {
     startButton.hidden = true;
     if (alreadyPlayedNotice) alreadyPlayedNotice.hidden = false;
+    renderAfterPanel(alreadyPlayedNotice?.parentNode, played);
   }
 }
 

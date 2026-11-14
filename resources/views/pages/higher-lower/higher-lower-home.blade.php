@@ -3,7 +3,7 @@
 
     <div class="hl-home-left">
       <p class="higher-lower-subheading">Filmski duel popularnosti</p>
-      <h1 class="higher-lower-heading">Vise ili Manje?</h1>
+      <h1 class="higher-lower-heading">Više ili manje?</h1>
 
       <div class="hl-how-to-play">
         <div class="hl-step">
@@ -20,7 +20,7 @@
         </div>
       </div>
 
-      <button class="higher-lower-start-btn" type="button">Pocni igru</button>
+      <button class="higher-lower-start-btn" type="button">Počni igru</button>
     </div>
 
     <div class="hl-home-right">

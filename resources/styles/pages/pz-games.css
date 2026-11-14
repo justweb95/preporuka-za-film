@@ -1,0 +1,154 @@
+/* =========================================================================
+   v4.2: igre - deljenje, "Pogodi film" posle igre, tekst o igri (B1), blok igara (B4).
+   Bez CLS-a: blokovi ispod sadržaja, rezervisana visina gde se puni JS-om.
+   ========================================================================= */
+
+/* Dugme "Podeli rezultat" */
+.pz-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 0;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 40px;
+  background: var(--Green, #18BF7C);
+  color: #06131E;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color .2s ease, transform .2s ease;
+  &:hover { background: #22d18d; transform: translateY(-1px); }
+  &:focus-visible { outline: 2px solid #EDFEEC; outline-offset: 3px; }
+  &[hidden] { display: none; }
+}
+.hl-top-actions .pz-share-btn { margin: 0; padding: 10px 18px; font-size: 15px; }
+#results > .pz-share-btn { display: flex; margin: 24px auto 0; }
+
+/* Pogodi film: panel posle igre */
+.pf-after {
+  margin-top: 16px;
+  padding: 16px 18px;
+  min-height: 132px;
+  border-radius: 14px;
+  background: rgba(24, 191, 124, 0.08);
+  border: 1px solid rgba(24, 191, 124, 0.3);
+  color: #EDFEEC;
+  font-family: "Red Hat Display", sans-serif;
+  text-align: center;
+}
+.pf-after-streak { font-size: 17px; font-weight: 800; color: #9ff0cd; min-height: 22px; }
+.pf-after-countdown { margin-top: 4px; font-size: 15px; font-variant-numeric: tabular-nums; color: #EDFEEC; }
+.pf-after-more { margin-top: 12px; font-size: 14px; color: #B3C2CD; a { color: var(--Green, #18BF7C); font-weight: 700; } }
+
+/* Filmski kviz: filter po žanru */
+.movie-quiz-genre-note {
+  margin: 0 0 14px;
+  color: #B3C2CD;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 15px;
+  strong { color: #EDFEEC; }
+  a { color: var(--Green, #18BF7C); font-weight: 700; }
+}
+
+/* B1: tekst o igri */
+.pz-game-about { padding: 48px 0 64px; }
+.pz-game-about-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 28px 30px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #142839, #0f1f2c);
+  border: 1px solid rgba(237, 254, 236, 0.08);
+  color: rgba(237, 254, 236, 0.9);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  h2 {
+    margin: 26px 0 10px;
+    font-family: "Unbounded", sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: #fff;
+  }
+  a { color: var(--Green, #18BF7C); font-weight: 700; }
+}
+.pz-game-about-intro { font-size: 17px; }
+.pz-game-about-rules { padding-left: 22px; li + li { margin-top: 6px; } }
+.pz-game-about-links { list-style: none; li + li { margin-top: 6px; } li::before { content: "→ "; color: var(--Green, #18BF7C); } }
+@media (max-width: 600px) {
+  .pz-game-about { padding: 32px 0 40px; }
+  .pz-game-about-inner { padding: 20px; font-size: 15px; }
+}
+
+/* B4: blok "Filmske igre" na kategoriji */
+.pz-cat-games {
+  padding: 8px 0 48px;
+  min-height: 220px;
+  h2 {
+    margin-bottom: 16px;
+    color: var(--Light, #EDFEEC);
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+  }
+}
+.pz-cat-games-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.pz-cat-games-daily {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 0% 0%, rgba(24, 191, 124, 0.28), transparent 60%), #142839;
+  border: 1px solid rgba(24, 191, 124, 0.4);
+  color: #EDFEEC;
+  text-decoration: none;
+  font-family: "Red Hat Display", sans-serif;
+  transition: transform .2s ease, border-color .2s ease;
+  &:hover { transform: translateY(-2px); border-color: var(--Green, #18BF7C); }
+}
+.pz-cat-games-badge { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--Green, #18BF7C); color: #06131E; font-size: 12px; font-weight: 800; }
+.pz-cat-games-title { font-family: "Unbounded", sans-serif; font-size: 22px; font-weight: 700; }
+.pz-cat-games-text { color: #B3C2CD; font-size: 15px; line-height: 1.55; }
+.pz-cat-games-cta { margin-top: auto; color: var(--Green, #18BF7C); font-weight: 800; }
+.pz-cat-games-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: #0f1f2c;
+  border: 1px solid rgba(237, 254, 236, 0.08);
+  color: #B3C2CD;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 15px;
+  a { color: #EDFEEC; font-weight: 800; text-decoration: none; &:hover { color: var(--Green, #18BF7C); } }
+  li:first-child a { color: var(--Green, #18BF7C); }
+}
+@media (max-width: 760px) {
+  .pz-cat-games-grid { grid-template-columns: 1fr; }
+  .pz-cat-games h2 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-share-btn, .pz-cat-games-daily { transition: none; }
+}
+
+/* B4: red na kraju posta */
+.sb_play_daily {
+  margin: 10px 0 8px;
+  color: #B3C2CD;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  a { color: var(--Green, #18BF7C); font-weight: 800; }
+}
