@@ -19,6 +19,9 @@ export function handleCategoryDropdown() {
   }
 }
 
+// v4.2 (A): sortiranje i paginacija su OBIČNO učitavanje cele stranice (isti URL kao ranije:
+// trenutna putanja + ?sort=...). Ranije se lista menjala preko fetch + pushState, pa se reklame
+// na novoj strani nikad nisu pokretale. AdSense: osvežavanje samo na zahtev korisnika = novo učitavanje.
 export function handleCategorySort() {
   const sortValue = arguments[0];
   if (!allowedSortValues.includes(sortValue)) return;
@@ -27,7 +30,8 @@ export function handleCategorySort() {
   url.searchParams.set('sort', sortValue);
 
   updateSortUi(sortValue);
-  loadCategoryList(url.toString(), true);
+  setCategoryLoadingState(true);
+  window.location.assign(url.toString());
 }
 
 export function handleCategorySortDropdown() {
@@ -64,13 +68,6 @@ function initCategorySortFilter() {
     }
   });
 
-  document.addEventListener('click', (event) => {
-    const paginationLink = event.target.closest('.category-list .pagination a');
-    if (!paginationLink) return;
-
-    event.preventDefault();
-    loadCategoryList(paginationLink.href, true, true);
-  });
 }
 
 function setCategoryLoadingState(isLoading) {
@@ -104,60 +101,9 @@ function updateSortUi(sortValue) {
   }
 }
 
-async function loadCategoryList(url, pushHistory = false, scrollToTop = false) {
-  const currentList = document.querySelector('.category-list');
-  if (!currentList) {
-    window.location.href = url;
-    return;
-  }
-
-  try {
-    setCategoryLoadingState(true);
-
-    const response = await fetch(url, {
-      credentials: 'same-origin',
-      headers: {
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error('Failed to load category list');
-    }
-
-    const html = await response.text();
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html, 'text/html');
-    const nextList = doc.querySelector('.category-list');
-
-    if (!nextList) {
-      throw new Error('Category list not found in response');
-    }
-
-    currentList.replaceWith(nextList);
-
-    if (pushHistory) {
-      window.history.pushState({}, '', url);
-    }
-
-    if (scrollToTop) {
-      window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: 'auto',
-      });
-    }
-  } catch (error) {
-    console.error('Category list update failed:', error);
-    window.location.href = url;
-  } finally {
-    setCategoryLoadingState(false);
-  }
-}
-
-window.addEventListener('popstate', () => {
-  loadCategoryList(window.location.href, false);
-});
+// Bez popstate/fetch zamene liste: nazad/napred u browseru je obična navigacija.
+// Povratak iz bfcache-a: skini stanje "učitava se" koje je ostalo od klika na sortiranje.
+window.addEventListener('pageshow', () => setCategoryLoadingState(false));
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initCategorySortFilter);
