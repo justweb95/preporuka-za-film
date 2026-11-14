@@ -546,4 +546,4 @@ function pzfilm_call_perplexity() {
     }
 
     wp_send_json_success($decoded_body);
-}
+}

@@ -130,4 +130,4 @@ const createMoviePost = async (tmdb_id) => {
   }
 };
 
-export { tmdbCallHandler, tmdbAllMoviesHandler, tmdbSingleMovieHandler, movieWatchOn, movieTrailer }
+export { tmdbCallHandler, tmdbAllMoviesHandler, tmdbSingleMovieHandler, movieWatchOn, movieTrailer }
