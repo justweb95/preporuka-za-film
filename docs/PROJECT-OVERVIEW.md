@@ -497,3 +497,10 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - **Lokalno:** Bud `setPublicPath` je apsolutan za live (`/wp-content/...`), pa lokalno dinamički JS chunk-ovi
   daju 404 (u Playwright testovima se preusmeravaju). `.env` ima CRLF kraj reda — Python skripte moraju da
   skinu `\r`.
+- **Srpski tekstovi za top 100 glumaca:** `data/glumci-sr-top100.json` (izvori: engleska Wikipedija i TMDb,
+  transkripcija po naslovima srpske Wikipedije). Uvoz: Alati → PZ SEO alati (dry-run pa upis) ili
+  `wp pz import-sr <fajl> [--yes]`. Srpski naslov filma u zagradi dodaje se pri prikazu
+  (`pzfilm_annotate_sr_titles`), upisani tekst se ne menja.
+- **CRLF:** `functions.php`, `tmdbControler.js`, `footer/single/video-popup.blade.php` imaju CRLF krajeve redova.
+  Python `open()` ih tiho pretvara u LF - posle izmene skriptom vrati CRLF (`sed -i 's/\r$//; s/$/\r/'`).
+- **Release tagovi:** `release-2026-11-14-security` (samo tačka 0), `release-2026-11-14-seo-v3` (sve).

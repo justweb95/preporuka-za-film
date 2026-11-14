@@ -4,6 +4,9 @@
  * Pokretanje: wp eval-file wp-content/themes/preporuka-za-film/tools/pz-person-stats.php
  * Samo SELECT upiti, ništa se ne upisuje.
  */
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 global $wpdb;
 
 // 1) Koliko naših filmova (tmdb_people_cache) pominje svakog glumca, po tmdb_person_id.
