@@ -497,7 +497,8 @@
      "url": "https://www.themoviedb.org/person/8944"
     }
    ],
-   "pz_meta_desc_sr": "Džejmi Li Kertis: biografija glumice i dobitnice Oskara. Zanimljivosti i ključni filmovi Halloween, True Lies i Everything Everywhere All at Once."
+   "pz_meta_desc_sr": "Džejmi Li Kertis: biografija glumice i dobitnice Oskara. Zanimljivosti i ključni filmovi Halloween, True Lies i Everything Everywhere All at Once.",
+   "pz_birthplace_hide": true
   },
   {
    "rang": 20,
@@ -601,7 +602,8 @@
      "url": "https://en.wikipedia.org/wiki/Javier_Bardem"
     }
    ],
-   "pz_meta_desc_sr": "Havijer Bardem: biografija španskog glumca i dobitnika Oskara. Zanimljivosti i ključni filmovi No Country for Old Men, Skyfall, Dune i Biutiful."
+   "pz_meta_desc_sr": "Havijer Bardem: biografija španskog glumca i dobitnika Oskara. Zanimljivosti i ključni filmovi No Country for Old Men, Skyfall, Dune i Biutiful.",
+   "pz_birth_hide": "year"
   },
   {
    "rang": 24,
@@ -1065,7 +1067,8 @@
      "url": "https://en.wikipedia.org/wiki/Julian_Farino"
     }
    ],
-   "pz_meta_desc_sr": "Džulijan Farino: biografija engleskog reditelja serije Entourage i filmova The Union i The Oranges. Zanimljivosti iz karijere i spisak filmova."
+   "pz_meta_desc_sr": "Džulijan Farino: biografija engleskog reditelja serije Entourage i filmova The Union i The Oranges. Zanimljivosti iz karijere i spisak filmova.",
+   "pz_birth_hide": "all"
   },
   {
    "rang": 42,
@@ -1603,7 +1606,8 @@
      "url": "https://en.wikipedia.org/wiki/Dina_Eastwood"
     }
    ],
-   "pz_meta_desc_sr": "Dina Istvud: biografija američke novinarke i voditeljke emisije Candid Camera. Zanimljivosti iz karijere i filmovi True Crime, Blood Work i The Forger."
+   "pz_meta_desc_sr": "Dina Istvud: biografija američke novinarke i voditeljke emisije Candid Camera. Zanimljivosti iz karijere i filmovi True Crime, Blood Work i The Forger.",
+   "pz_birth_hide": "year"
   },
   {
    "rang": 63,
@@ -1625,7 +1629,8 @@
      "url": "https://en.wikipedia.org/wiki/Diahnne_Abbott"
     }
    ],
-   "pz_meta_desc_sr": "Dajen Abot: biografija američke glumice iz filmova Martina Skorsezea. Zanimljivosti i ključni filmovi Taxi Driver, New York, New York i King of Comedy."
+   "pz_meta_desc_sr": "Dajen Abot: biografija američke glumice iz filmova Martina Skorsezea. Zanimljivosti i ključni filmovi Taxi Driver, New York, New York i King of Comedy.",
+   "pz_birth_hide": "year"
   },
   {
    "rang": 64,
@@ -1807,7 +1812,8 @@
      "url": "https://en.wikipedia.org/wiki/Slavko_Labovi%C4%87"
     }
    ],
-   "pz_meta_desc_sr": "Slavko Labović: biografija srpsko-danskog glumca rođenog u Kolašinu. Zanimljivosti i ključni filmovi Pusher, Pusher 3 i In China They Eat Dogs."
+   "pz_meta_desc_sr": "Slavko Labović: biografija srpsko-danskog glumca rođenog u Kolašinu. Zanimljivosti i ključni filmovi Pusher, Pusher 3 i In China They Eat Dogs.",
+   "pz_birth_hide": "all"
   },
   {
    "rang": 71,
@@ -1881,7 +1887,8 @@
      "url": "https://en.wikipedia.org/wiki/Jeff_Goldblum"
     }
    ],
-   "pz_meta_desc_sr": "Džef Goldblum: biografija glumca i muzičara, Ijana Malkolma iz Jurskog parka. Zanimljivosti i ključni filmovi Jurassic Park, The Fly i Independence Day."
+   "pz_meta_desc_sr": "Džef Goldblum: biografija glumca i muzičara, Ijana Malkolma iz Jurskog parka. Zanimljivosti i ključni filmovi Jurassic Park, The Fly i Independence Day.",
+   "pz_birthplace_hide": true
   },
   {
    "rang": 74,

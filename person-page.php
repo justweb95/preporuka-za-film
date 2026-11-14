@@ -80,6 +80,26 @@ function pzfilm_clean_alt_names( $raw ) {
     return $out;
 }
 
+/**
+ * v4 (C5): sakrivanje spornih podataka po glumcu.
+ *  pz_birth_hide: '' (prikaži), 'year' (samo godina rođenja), 'all' (bez datuma rođenja)
+ *  pz_birthplace_hide: '1' = bez mesta rođenja
+ */
+function pzfilm_person_apply_disputed( $post_id, $d ) {
+    $hide = (string) get_post_meta( $post_id, 'pz_birth_hide', true );
+    if ( 'year' === $hide && ! empty( $d['birthday'] ) ) {
+        $d['birth_year'] = substr( (string) $d['birthday'], 0, 4 );
+        $d['birthday'] = '';
+    } elseif ( 'all' === $hide ) {
+        $d['birthday'] = '';
+        $d['birth_year'] = '';
+    }
+    if ( '1' === (string) get_post_meta( $post_id, 'pz_birthplace_hide', true ) ) {
+        $d['place_of_birth'] = '';
+    }
+    return $d;
+}
+
 /** Srpska latinica -> ćirilica (za alternateName). */
 function pzfilm_latin_to_cyrillic( $text ) {
     $map = array(
@@ -469,6 +489,9 @@ function pzfilm_person_view( $post_id ) {
     $d = is_array( $cache['details'] ?? null ) ? $cache['details'] : array();
     $tmdb_id = absint( get_post_meta( $post_id, 'tmdb_person_id', true ) ) ?: absint( $d['tmdb_id'] ?? 0 );
 
+    // v4 (C5): sporni podaci (izvori se ne slažu) ne prikazuju se nigde - ni u okviru ni u JSON-LD.
+    $d = pzfilm_person_apply_disputed( $post_id, $d );
+
     $name_sr = trim( (string) get_post_meta( $post_id, 'pz_name_sr', true ) );
     if ( mb_strtolower( $name_sr ) === mb_strtolower( $name ) ) {
         $name_sr = '';
@@ -630,6 +653,8 @@ function pzfilm_person_view( $post_id ) {
     }
     if ( ! empty( $d['birthday'] ) ) {
         $schema['birthDate'] = $d['birthday'];
+    } elseif ( ! empty( $d['birth_year'] ) ) {
+        $schema['birthDate'] = $d['birth_year']; // samo godina (ISO 8601 dozvoljava YYYY)
     }
     if ( ! empty( $d['place_of_birth'] ) ) {
         $schema['birthPlace'] = array( '@type' => 'Place', 'name' => $d['place_of_birth'] );
@@ -687,6 +712,15 @@ function pzfilm_person_sr_metabox( $post ) {
         <textarea name="pz_trivia_sr" class="widefat" rows="6"><?php echo esc_textarea( implode( "\n", $trivia_lines ) ); ?></textarea></label></p>
     <p><label><strong>Meta opis (140–160 znakova)</strong><br>
         <input type="text" name="pz_meta_desc_sr" class="widefat" maxlength="200" value="<?php echo esc_attr( get_post_meta( $post->ID, 'pz_meta_desc_sr', true ) ); ?>"></label></p>
+    <p><strong>Sporni podaci</strong> (izvori se ne slažu – ne prikazuju se ni u okviru ni u schema-i)<br>
+        <label>Datum rođenja:
+            <select name="pz_birth_hide">
+                <?php $bh = (string) get_post_meta( $post->ID, 'pz_birth_hide', true ); ?>
+                <option value="" <?php selected( $bh, '' ); ?>>prikaži</option>
+                <option value="year" <?php selected( $bh, 'year' ); ?>>samo godina</option>
+                <option value="all" <?php selected( $bh, 'all' ); ?>>sakrij</option>
+            </select></label>
+        &nbsp; <label><input type="checkbox" name="pz_birthplace_hide" value="1" <?php checked( get_post_meta( $post->ID, 'pz_birthplace_hide', true ), '1' ); ?>> sakrij mesto rođenja</label></p>
     <p class="description">Poslednja izmena srpskih tekstova: <?php echo $updated ? esc_html( $updated ) : '–'; ?></p>
     <?php
 }
@@ -732,6 +766,17 @@ add_action(
                 update_post_meta( $post_id, $k, $after[ $i ] );
             }
         }
+        $bh = sanitize_key( wp_unslash( $_POST['pz_birth_hide'] ?? '' ) );
+        if ( in_array( $bh, array( 'year', 'all' ), true ) ) {
+            update_post_meta( $post_id, 'pz_birth_hide', $bh );
+        } else {
+            delete_post_meta( $post_id, 'pz_birth_hide' );
+        }
+        if ( ! empty( $_POST['pz_birthplace_hide'] ) ) {
+            update_post_meta( $post_id, 'pz_birthplace_hide', '1' );
+        } else {
+            delete_post_meta( $post_id, 'pz_birthplace_hide' );
+        }
         if ( $before != $after ) { // phpcs:ignore Universal.Operators.StrictComparisons
             update_post_meta( $post_id, 'pz_sr_updated', current_time( 'Y-m-d' ) );
         }
@@ -743,7 +788,7 @@ add_action(
  * ---------------------------------------------------------------------- */
 
 /**
- * $data: [ {tmdb_id, name, pz_name_sr, pz_name_alt_sr?: [..], pz_bio_sr, pz_trivia_sr: [{text,url}], pz_meta_desc_sr}, ... ]
+ * $data: [ {tmdb_id, name, pz_name_sr, pz_name_alt_sr?: [..], pz_birth_hide?: year|all, pz_birthplace_hide?: bool, pz_bio_sr, pz_trivia_sr: [{text,url}], pz_meta_desc_sr}, ... ]
  * ili { "people": [ ... ] }. $dry_run = true => samo provera.
  */
 function pzfilm_sr_import( $data, $dry_run = true ) {
@@ -763,6 +808,8 @@ function pzfilm_sr_import( $data, $dry_run = true ) {
         $meta = trim( (string) ( $p['pz_meta_desc_sr'] ?? '' ) );
         $trivia = is_array( $p['pz_trivia_sr'] ?? null ) ? $p['pz_trivia_sr'] : array();
         $alt_names = pzfilm_clean_alt_names( $p['pz_name_alt_sr'] ?? array() );
+        $birth_hide = in_array( (string) ( $p['pz_birth_hide'] ?? '' ), array( 'year', 'all' ), true ) ? (string) $p['pz_birth_hide'] : '';
+        $birthplace_hide = ! empty( $p['pz_birthplace_hide'] );
 
         if ( ! $tmdb_id ) {
             $msgs[] = 'nema tmdb_id';
@@ -836,6 +883,16 @@ function pzfilm_sr_import( $data, $dry_run = true ) {
             update_post_meta( $post_id, 'pz_bio_sr', sanitize_textarea_field( $bio ) );
             update_post_meta( $post_id, 'pz_trivia_sr', $clean_trivia );
             update_post_meta( $post_id, 'pz_meta_desc_sr', sanitize_text_field( $meta ) );
+            if ( $birth_hide ) {
+                update_post_meta( $post_id, 'pz_birth_hide', $birth_hide );
+            } else {
+                delete_post_meta( $post_id, 'pz_birth_hide' );
+            }
+            if ( $birthplace_hide ) {
+                update_post_meta( $post_id, 'pz_birthplace_hide', '1' );
+            } else {
+                delete_post_meta( $post_id, 'pz_birthplace_hide' );
+            }
             if ( $alt_names ) {
                 update_post_meta( $post_id, 'pz_name_alt_sr', $alt_names );
             } else {

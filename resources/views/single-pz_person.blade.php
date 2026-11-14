@@ -181,6 +181,9 @@
               @if(!empty($d['birthday']))
                 <div><dt>Datum rođenja</dt><dd><time datetime="{{ $d['birthday'] }}">{{ pzfilm_sr_date($d['birthday']) }}</time></dd></div>
               @endif
+              @if(empty($d['birthday']) && !empty($d['birth_year']))
+                <div><dt>Godina rođenja</dt><dd>{{ $d['birth_year'] }}.</dd></div>
+              @endif
               @if(!empty($d['place_of_birth']))
                 <div><dt>Mesto rođenja</dt><dd>{{ $d['place_of_birth'] }}</dd></div>
               @endif
