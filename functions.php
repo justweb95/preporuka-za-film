@@ -460,7 +460,14 @@ function pzfilm_call_perplexity() {
         wp_send_json_error('Prompt missing');
     }
 
+    // Plaćeni Perplexity poziv - ograničenje po IP-u (isti mehanizam kao save_movie).
+    pzfilm_rate_limit_or_die('call_perplexity', 30);
+
     $prompt = wp_unslash($_POST['prompt']);
+    // Proxy nije opšti AI servis: odbij preduge upite (napredna pretraga sa dugim listama odgledanih ostaje ispod ovoga).
+    if (strlen($prompt) > 20000) {
+        wp_send_json_error('Prompt too long', 400);
+    }
     $is_advanced = isset($_POST['advanced']) && wp_unslash($_POST['advanced']) === '1';
     $api_key = env('PERPLEXITY_API_KEY') ?: getenv('PERPLEXITY_API_KEY') ?: env('PUBLIC_PERPLEXITY_API_KEY');
 
