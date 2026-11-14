@@ -6,8 +6,10 @@
  *  - TMDB podaci (detalji + filmografija) se čuvaju u tmdb_person_cache (v3, sa izračunatim brojkama).
  *    Sinhrono se povlače samo pri PRVOJ poseti glumca koji nikad nije učitan; zastareo keš (30 dana)
  *    osvežava se u pozadini (Action Scheduler), nikad ne usporava stranicu.
- *  - Srpska polja (ručni unos / uvoz): pz_name_sr, pz_bio_sr, pz_trivia_sr [{text,url}],
- *    pz_meta_desc_sr, pz_sr_updated.
+ *  - Srpska polja (ručni unos / uvoz): pz_name_sr, pz_name_alt_sr [niz], pz_bio_sr,
+ *    pz_trivia_sr [{text,url}], pz_meta_desc_sr, pz_sr_updated.
+ *    pz_name_sr = oblik koji ljudi kucaju u pretragu (GSC); pz_name_alt_sr = drugi oblici
+ *    (npr. naslov srpske Wikipedije kad se razlikuje) - idu samo u schema alternateName.
  *  - Uvoz JSON-a: pzfilm_sr_import() (admin: Alati -> PZ SEO alati; WP-CLI: wp pz import-sr).
  */
 
@@ -55,6 +57,27 @@ function pzfilm_sr_date( $ymd ) {
         return '';
     }
     return (int) $m[3] . '. ' . pzfilm_sr_month( (int) $m[2] ) . ' ' . $m[1] . '.';
+}
+
+/** Drugi srpski oblici imena (pz_name_alt_sr): niz stringova, prazni i duplikati izbačeni. */
+function pzfilm_person_alt_names( $post_id ) {
+    $raw = get_post_meta( $post_id, 'pz_name_alt_sr', true );
+    return pzfilm_clean_alt_names( $raw );
+}
+
+/** Niz ili string razdvojen zarezom/novim redom -> čist niz imena. */
+function pzfilm_clean_alt_names( $raw ) {
+    if ( is_string( $raw ) ) {
+        $raw = preg_split( '/[,\r\n]+/u', $raw );
+    }
+    $out = array();
+    foreach ( (array) $raw as $n ) {
+        $n = trim( sanitize_text_field( (string) $n ) );
+        if ( '' !== $n && ! in_array( $n, $out, true ) ) {
+            $out[] = $n;
+        }
+    }
+    return $out;
 }
 
 /** Srpska latinica -> ćirilica (za alternateName). */
@@ -593,6 +616,12 @@ function pzfilm_person_view( $post_id ) {
         $alt[] = $name_sr;
         $alt[] = pzfilm_latin_to_cyrillic( $name_sr );
     }
+    foreach ( pzfilm_person_alt_names( $post_id ) as $alt_name ) {
+        if ( mb_strtolower( $alt_name ) !== mb_strtolower( $name ) ) {
+            $alt[] = $alt_name;
+            $alt[] = pzfilm_latin_to_cyrillic( $alt_name );
+        }
+    }
     if ( $alt ) {
         $schema['alternateName'] = array_values( array_unique( $alt ) );
     }
@@ -650,6 +679,8 @@ function pzfilm_person_sr_metabox( $post ) {
     ?>
     <p><label><strong>Ime na srpskom (latinica)</strong> – npr. Džejson Stejtam; ćirilica se dobija automatski<br>
         <input type="text" name="pz_name_sr" class="widefat" value="<?php echo esc_attr( get_post_meta( $post->ID, 'pz_name_sr', true ) ); ?>"></label></p>
+    <p><label><strong>Drugi oblici imena</strong> – razdvojeni zarezom (npr. oblik sa srpske Wikipedije kad se razlikuje od onog iz pretrage); idu samo u schema alternateName<br>
+        <input type="text" name="pz_name_alt_sr" class="widefat" value="<?php echo esc_attr( implode( ', ', pzfilm_person_alt_names( $post->ID ) ) ); ?>"></label></p>
     <p><label><strong>Biografija (150–250 reči)</strong><br>
         <textarea name="pz_bio_sr" class="widefat" rows="10"><?php echo esc_textarea( get_post_meta( $post->ID, 'pz_bio_sr', true ) ); ?></textarea></label></p>
     <p><label><strong>Zanimljivosti</strong> – jedna po redu, format: <code>tekst | https://izvor</code><br>
@@ -674,6 +705,7 @@ add_action(
             get_post_meta( $post_id, 'pz_bio_sr', true ),
             get_post_meta( $post_id, 'pz_trivia_sr', true ),
             get_post_meta( $post_id, 'pz_meta_desc_sr', true ),
+            pzfilm_person_alt_names( $post_id ),
         );
         $trivia = array();
         foreach ( preg_split( '/\r\n|\r|\n/', (string) wp_unslash( $_POST['pz_trivia_sr'] ?? '' ) ) as $line ) {
@@ -690,8 +722,9 @@ add_action(
             sanitize_textarea_field( wp_unslash( $_POST['pz_bio_sr'] ?? '' ) ),
             $trivia,
             sanitize_text_field( wp_unslash( $_POST['pz_meta_desc_sr'] ?? '' ) ),
+            pzfilm_clean_alt_names( (string) wp_unslash( $_POST['pz_name_alt_sr'] ?? '' ) ),
         );
-        $keys = array( 'pz_name_sr', 'pz_bio_sr', 'pz_trivia_sr', 'pz_meta_desc_sr' );
+        $keys = array( 'pz_name_sr', 'pz_bio_sr', 'pz_trivia_sr', 'pz_meta_desc_sr', 'pz_name_alt_sr' );
         foreach ( $keys as $i => $k ) {
             if ( '' === $after[ $i ] || array() === $after[ $i ] ) {
                 delete_post_meta( $post_id, $k );
@@ -710,7 +743,7 @@ add_action(
  * ---------------------------------------------------------------------- */
 
 /**
- * $data: [ {tmdb_id, name, pz_name_sr, pz_bio_sr, pz_trivia_sr: [{text,url}], pz_meta_desc_sr}, ... ]
+ * $data: [ {tmdb_id, name, pz_name_sr, pz_name_alt_sr?: [..], pz_bio_sr, pz_trivia_sr: [{text,url}], pz_meta_desc_sr}, ... ]
  * ili { "people": [ ... ] }. $dry_run = true => samo provera.
  */
 function pzfilm_sr_import( $data, $dry_run = true ) {
@@ -729,6 +762,7 @@ function pzfilm_sr_import( $data, $dry_run = true ) {
         $bio = trim( (string) ( $p['pz_bio_sr'] ?? '' ) );
         $meta = trim( (string) ( $p['pz_meta_desc_sr'] ?? '' ) );
         $trivia = is_array( $p['pz_trivia_sr'] ?? null ) ? $p['pz_trivia_sr'] : array();
+        $alt_names = pzfilm_clean_alt_names( $p['pz_name_alt_sr'] ?? array() );
 
         if ( ! $tmdb_id ) {
             $msgs[] = 'nema tmdb_id';
@@ -802,6 +836,11 @@ function pzfilm_sr_import( $data, $dry_run = true ) {
             update_post_meta( $post_id, 'pz_bio_sr', sanitize_textarea_field( $bio ) );
             update_post_meta( $post_id, 'pz_trivia_sr', $clean_trivia );
             update_post_meta( $post_id, 'pz_meta_desc_sr', sanitize_text_field( $meta ) );
+            if ( $alt_names ) {
+                update_post_meta( $post_id, 'pz_name_alt_sr', $alt_names );
+            } else {
+                delete_post_meta( $post_id, 'pz_name_alt_sr' );
+            }
             update_post_meta( $post_id, 'pz_sr_updated', current_time( 'Y-m-d' ) );
             delete_transient( 'pzfilm_partners_' . $post_id );
             $report['written']++;
