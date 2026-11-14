@@ -4,6 +4,20 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-14 | Kategorija – CLS | Lighthouse CLS 0,153–0,234 (kartice su rasle kad poster stigne; poster bez dimenzija) | Poster u kartici ima width/height 300×450 → CLS 0 (3 merenja); reklamna mesta netaknuta |
+| 2026-11-14 | Kategorija – stari AJAX kod | Obrisan u v4.2 | Vraćen kao komentar u category-page.js (linije 114–196) sa uputstvom za vraćanje |
+| 2026-11-14 | Više ili manje | Traku sa porukom prekrivala fiksna reklama (~31 px) | Traka 10 px iznad reklame na svim desktop širinama |
+| 2026-11-14 | Pogodi film | U igri i ponuđenim naslovima i filmovi sa naslovom na drugom pismu | Samo latinica/ćirilica (lokalno izbačeno 8: kineski, tamilski, telugu) |
+| 2026-11-14 | Pogodi film – po žanru | – | /pogodi-film/?zanr=<slug>: neograničeno zagonetki iz žanra (bez niza i liste); canonical /pogodi-film/ |
+| 2026-11-14 | Filmski kviz – žanr | Samo preko linka sa kategorije | Izbor žanra na samoj stranici (komedija, akcioni, triler, naučna fantastika) |
+| 2026-11-14 | Ili-Ili, Točak sreće | 2 H1 | 1 H1 (naslov rezultata i drugi naslov su H2) |
+| 2026-11-14 | Brza preporuka – kategorija | Red „Ne možeš se odlučiti? koristi nasu AI pretragu“ (H2) + blok „Filmske igre“ (v4.2) | Traka „Prvo pitanje“ sa žanrom (jedini poziv) |
+| 2026-11-14 | Brza preporuka – film | Traka „Ne napuštaj sajt…/Probaj Besplatno“; na dnu Ili-Ili + Više ili manje | Traka „Prvo pitanje“ sa žanrom + „nešto slično ovom filmu“; na dnu Brza preporuka + Više ili manje |
+| 2026-11-14 | Brza preporuka – post | Red „Igraj: Pogodi film dana“ | Traka u sredini (pre H2 najbližeg polovini, uz 4+ H2) + završni blok sa „Pogodi film dana #N“ / niz i odbrojavanje |
+| 2026-11-14 | Brza preporuka – ostalo | Dugme „Anketa“ na 404, „POČNI ODMAH“ u futeru | Traka na 404 i praznoj pretrazi; red na glumcu; dugme u zaglavlju (i telefon); futer „Brza preporuka“ |
+| 2026-11-14 | Anketa | Uvek od 1. pitanja | Prihvata p1, zanr, slicno, izvor; sa p1 kreće od 2. pitanja; „Pitanje X od 6“; „Nije to? Daj drugi predlog“; canonical /anketa/ |
+| 2026-11-14 | GA4 | game_* događaji | + cta_view, cta_click (placement, cta_type), anketa_result_click; game_start/complete ankete sa izvor i p1 |
+| 2026-11-14 | Interni linkovi | /anketa, /ili … bez kose crte | Svi u šablonima sa kosom crtom (/anketa/, /ili/, …) |
 | 2026-11-14 | Kategorija – paginacija i „Sortiraj po“ | Lista se menjala preko fetch + pushState (stranica se ne učitava iznova; na strani 2 se reklamna mesta nisu pokretala) | Obično učitavanje cele stranice; isti URL-ovi (`/page/N/?sort=…`); posle klika sva vidljiva mesta dobijaju `adsbygoogle.push` |
 | 2026-11-14 | Igre – tekst (filmski kviz, pogodi film, više ili manje, anketa) | ~80 reči u HTML-u, bez pravila i linkova | Uvod, „Kako se igra“ (pravila iz koda), „Ostale filmske igre“, 2–3 linka ka listama/kategorijama (150–160 reči), renderovano na serveru |
 | 2026-11-14 | Više ili manje – H1 i dugmad | „Vise ili Manje?“, „Vise“, „Pocni igru“ | „Više ili manje?“, „Više“, „Počni igru“ |

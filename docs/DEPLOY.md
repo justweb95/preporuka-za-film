@@ -1,19 +1,24 @@
-# Deploy – 14.11.2026 (finalni paket v4)
+# Deploy – jedan paket v4.3 (posle Pavlovog pregleda na lokalu)
+
+> ⚠️ **PAKET NE SADRŽI v4.1.** Grana, commit-ovi i zip v4.1 ne postoje u ovom okruženju (tražene 15.11.2026:
+> git grane/istorija, ~/, Desktop, Downloads). Tačke iz v4.1 koje nisu u ovom paketu: gramatika H1 kategorija
+> („Najbolji komedija filmovi“), provera stranice /single-movie/, duplikati 535–537 i post 625, uvoz tekstova
+> glumaca kao prvi korak. (Dupli H1 na igrama i CLS kategorije su rešeni u v4.3.)
 
 Jedan paket sadrži sve: bezbednost (tačka 0), B1–B3, dorade v3.1 i v4.
 
 | Zip | Grana / tag | Napomena |
 |---|---|---|
-| `preporuka-za-film.v4-full.zip` (Desktop) | `feature/seo-v4` / `release-2026-11-14-v4` | Jedini paket za deploy. Ako je `v3.1-security.zip` već na live-u, ovaj ga samo nadograđuje. |
+| `preporuka-za-film.v4.3-full.zip` (Desktop) | `feature/seo-v4.3` / `release-v4.3` | Jedini paket za deploy: security + B1–B3 + v3.1 + v4 + v4.2 + v4.3. Ako je `v3.1-security.zip` već na live-u, ovaj ga samo nadograđuje. |
 
-Stari paketi (`v3-*`, `v3.1-*`) su zastareli – ne koristiti ih.
+Stari paketi (`v3-*`, `v3.1-*`, `v4-full`, **`v4.2-full`**) su zastareli – ne koristiti ih; `v4.2-full` se ne deploy-uje posebno.
 
 ## Redosled
 
 1. **Backup.** Preuzmi ceo folder `wp-content/themes/preporuka-za-film` sa live-a (zip) i izvezi bazu (cPanel → phpMyAdmin → Export, ili backup alat hostinga). Bez ovoga ne kreći.
 2. **Token.** U `wp-config.php` dodaj (ako već nije), iznad `/* That's all, stop editing! */`:
    `define( 'PZ_TMDB_TOKEN', '...' );` – novi TMDb token (stari je bio u JS bundle-u, treba ga rotirati na themoviedb.org).
-3. **Upload.** Otpakuj `v4-full.zip` preko teme (cPanel → File Manager → Upload → Extract u `wp-content/themes/preporuka-za-film/`, prepiši postojeće). `.env` se ne dira (nije u zip-u).
+3. **Upload.** Otpakuj `v4.3-full.zip` preko teme (cPanel → File Manager → Upload → Extract u `wp-content/themes/preporuka-za-film/`, prepiši postojeće). `.env` se ne dira (nije u zip-u).
 4. **Keš.** WP Rocket → Očisti keš, pa LiteSpeed Cache → Purge All (ako je plugin aktivan; inače cPanel → LiteSpeed Web Cache Manager → Flush).
 5. **Alati → PZ SEO alati** (redom):
    1. „1. Dopuna filmova“ → **Pokreni / nastavi** (radi u pozadini; Alati → Scheduled Actions, grupa `pzfilm`).
@@ -42,39 +47,22 @@ U view-source za svaki: tačno jedan `<title>`, jedan `<h1>`, jedan `rel="canoni
 | 9 | `/single-movie/<film>/` | Trejler, Gde gledati (popup se zatvara), Da li je za mene?; linkovi servisa |
 | 10 | `/glumac/jason-statham-976/` | novi dizajn; deljenje linka na Viber/Facebook pokazuje sliku 1200×630 |
 
+Provere za v4.2 i v4.3:
+
+| # | URL | Šta gledati |
+|---|---|---|
+| 11 | `/category/akcioni/` → strana 2 i „Sortiraj po“ | stranica se učitava iznova; URL kao ranije (`/page/2/?sort=…`) |
+| 12 | `/category/akcioni/` | ispod H1 traka „Ne znaš šta da gledaš?“; klik na čip → „Poništi“ / „Nastavi“; Nastavi → `/anketa/?zanr=akcioni&izvor=kategorija_vrh&p1=…`, anketa od 2. pitanja |
+| 13 | film | traka u hero delu (+ „nešto slično ovom filmu“); na dnu „Brza preporuka“ + „Više ili manje“ |
+| 14 | post sa 4+ H2 | traka u sredini teksta; na kraju blok sa „Igraj: Pogodi film dana #N“ |
+| 15 | `/pogodi-film/?zanr=horor`, `/filmski-kviz/` (izbor žanra), `/vise-manje/` (traka iznad reklame) | rade; canonical na osnovni URL |
+| 16 | zaglavlje (desktop i telefon) | dugme „Brza preporuka“ |
+| 17 | GA4 → DebugView | `cta_view`, `cta_click` (placement, cta_type), `game_start/complete` (izvor, p1), `anketa_result_click` |
+
 Dodatno: `/sitemap_index.xml` i `/robots.txt` kao pre deploy-a; nijedan stari URL ne preusmerava.
 
 ## Vraćanje (jedan korak)
 
 Otpakuj backup teme iz koraka 1 preko foldera teme, pa očisti WP Rocket i LiteSpeed keš. Podaci upisani u bazu (`pz_*` meta, opcije `pzfilm_*`) ne smetaju staroj temi. (Opciono: PZ SEO alati → „Gde gledati – nedeljno“ → Isključi pre vraćanja, da ne ostanu zakazane akcije.)
 
-Git: tag `release-2026-11-14-v4`; stanje pre v4 je `release-2026-11-14-seo-v3` (+ dorade v3.1, commit 40ff13e).
-
----
-
-# Drugi deploy – v4.2 (posle odobrenja izgleda igara)
-
-| Zip | Grana | Sadržaj |
-|---|---|---|
-| `preporuka-za-film.v4.2-full.zip` (Desktop) | `feature/seo-v4.2` | sve iz `v4-full` + v4.2 (kategorije bez AJAX paginacije, igre) |
-
-Ide tek kad Pavle odobri izgled igara lokalno. Deo A (kategorije) je mali i siguran; deo B menja izgled igara.
-
-1. Backup trenutne teme (zip foldera teme sa live-a).
-2. Otpakuj `v4.2-full.zip` preko teme, pa WP Rocket → Očisti keš i LiteSpeed → Purge All.
-3. Ništa ne treba pokretati u PZ SEO alatima.
-
-## Provera posle deploy-a v4.2
-
-| # | URL | Šta gledati |
-|---|---|---|
-| 1 | `/category/akcioni/` → klik na stranu 2 | stranica se učitava iznova (beli trenutak/novi load), URL `/category/akcioni/page/2/?sort=imdb-rating-desc` kao ranije; u DevTools → Elements sva `ins.adsbygoogle` dobijaju `data-ad-status` |
-| 2 | `/category/akcioni/` → „Sortiraj po“ → Najnoviji | isto, URL sa `?sort=year-desc` |
-| 3 | `/category/akcioni/` (1. strana) | ispod „Naše liste i recenzije“ blok „Filmske igre“ + „Igraj akcioni kviz“ |
-| 4 | `/filmski-kviz/?zanr=akcioni` | samo akcioni filmovi u kvizu; view-source: canonical `/filmski-kviz/` |
-| 5 | `/filmski-kviz/`, `/vise-manje/`, `/pogodi-film/`, `/anketa/` | tekst ispod igre („Kako se igra“, „Ostale filmske igre“); posle igre dugme „Podeli rezultat“ |
-| 6 | `/pogodi-film/` posle igre | niz dana, „Nova zagonetka za HH:MM:SS“; posle osvežavanja isto na početnom ekranu |
-| 7 | jedan post | na kraju „Igraj: Pogodi film dana“ |
-| 8 | GA4 → Admin → DebugView (ili Realtime → Events) | `game_start`, `game_complete`, `game_share` sa `game_name` |
-
-Vraćanje: otpakuj backup (ili `v4-full.zip`) preko teme i očisti keš. v4.2 ne upisuje ništa u bazu (niz dana je u localStorage posetioca).
+Git: tag `release-v4.3` (grana `feature/seo-v4.3`); prethodna stanja: `release-2026-11-14-v4`, `release-2026-11-14-seo-v3`. v4.2/v4.3 ne upisuju ništa u bazu osim keša (transienti `pzfilm_guess_*`); niz dana i viđene zagonetke su u localStorage posetioca.

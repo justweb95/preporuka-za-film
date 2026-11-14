@@ -539,3 +539,17 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - Pogodi film: niz dana u localStorage `pzfilm_pf_streak`, dan #1 = 2026-08-13, odbrojavanje do ponoći
   (Europe/Belgrade). Filmski kviz: `?zanr=<slug>` (komedija, akcioni, triler, naucna-fantastika).
 - Stilovi: `resources/styles/pages/pz-games.css`.
+
+## Runda v4.3 (2026-11-15) — grana `feature/seo-v4.3`, jedan deploy (v4.1 NIJE pronađen)
+
+- `brza-preporuka.php`: `pzfilm_anketa_q1()` (prvo pitanje ankete - jedini izvor), `pzfilm_anketa_url()`,
+  `pzfilm_page_url()` (linkovi sa kosom crtom), `pzfilm_pf_day_number()`, `pzfilm_insert_mid_strip()`,
+  `PZFILM_CTA_PLACEMENTS`. Komponente: `components/brza-strip.blade.php` (2a), `components/brza-end.blade.php` (2b).
+  JS: `partials/brza-strip.js` (globalno iz app.js). CSS: `pages/pz-brza.css`.
+- Anketa: parametri p1 (id odgovora 1. pitanja), zanr (mapa `pzfilm_anketa_genre_map()`), slicno (TMDB ID filma sa
+  sajta -> red u AI upitu), izvor. Kontekst u `#pz-anketa-ctx`.
+- Pogodi film: `pzfilm_guess_pool()`, `pzfilm_guess_title_ok()` (samo latinica/ćirilica), `pzfilm_guess_genres()`,
+  endpoint `pzfilm_genre_guess_start` (limit 300/h po IP-u).
+- CLS kategorije: poster u `partials/single-movie-card.blade.php` ima width/height.
+- **Važno za merenja:** `yarn dev` prepisuje `public/` dev build-om (CSS se ubacuje JS-om) - pre Lighthouse-a ili
+  zip-a ugasiti dev server i pokrenuti `yarn build`.
