@@ -553,3 +553,9 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - CLS kategorije: poster u `partials/single-movie-card.blade.php` ima width/height.
 - **Važno za merenja:** `yarn dev` prepisuje `public/` dev build-om (CSS se ubacuje JS-om) - pre Lighthouse-a ili
   zip-a ugasiti dev server i pokrenuti `yarn build`.
+
+## Runda v4.4 (2026-11-15) — grana `feature/seo-v4.4`, jedan paket (v4.1 urađen ovde)
+
+- H1 kategorija: mapa slug → H1 u `pages/category/category-hero.blade.php` (nova kategorija: stari obrazac).
+- `tools/pz-nonlatin-titles.php` (read-only): filmovi čiji naslov nije latinica/ćirilica.
+- Tip `movie` ima `has_archive` sa slug-om `single-movie`, pa arhiva zaklanja WP stranicu „Single Movie“ na /single-movie/.

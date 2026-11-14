@@ -4,6 +4,11 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-15 | Kategorije – H1 (v4.1) | „Najbolji komedija filmovi“, „Najbolji naučna fantastika filmovi“, „Najbolji drama filmovi“, „Najbolji blog/uncategorized/nepoznato filmovi“ | Gramatički ispravno uz ključnu reč: „Najbolje komedije“, „Najbolji filmovi naučne fantastike“, „Najbolje drame“, „Najbolji trileri“, „Najbolji vesterni“, „Najbolji filmovi fantastike“, „Najbolji filmovi misterije“, „Blog o filmovima“, „Filmovi bez kategorije“, „Filmovi nepoznatog žanra“; Yoast title/opis nepromenjeni |
+| 2026-11-15 | Glumci – tekstovi (v4.1) | – | Provereno: JSON = CSV (100/100 TMDb ID), svih 100 sa biografijom 150–250 reči i 3–5 zanimljivosti sa izvorom; uvoz je prvi korak posle upload-a (DEPLOY.md) |
+| 2026-11-15 | /single-movie/ (stranica 16 na live-u) – nalaz | – | Filmovi NE nasleđuju Yoast robots/canonical/title te stranice (test lokalno: noindex/canonical/title na stranici → film nepromenjen). Adresu /single-movie/ zaklanja arhiva tipa „movie“ (has_archive, isti slug). Ne stavljati je na noindex; filmovima upravlja Yoast → Tipovi sadržaja → Filmovi |
+| 2026-11-15 | Duplikati – nalaz | – | 535/536/537 „Undefined“ = stvarni film „Undefined“ (TMDb 1364467, 2022), uneto 3 puta, svi u movie-sitemap; 536 i 537 imaju isti slug, na adresi se prikazuje 536. Post 625 „Hitler's DNA: Blueprint of a Dictator“ (TMDb 1580194) – TMDb ga ne nalazi, stranica radi bez opisa. Polje canonical 619 → 618 radi (provereno, nije upisano) |
+| 2026-11-15 | Filmovi na drugom pismu – spisak | – | 8 lokalno (551–554, 608–610, 714); read-only `tools/pz-nonlatin-titles.php` za live (sa engleskim naslovom sa TMDb-a) |
 | 2026-11-14 | Kategorija – CLS | Lighthouse CLS 0,153–0,234 (kartice su rasle kad poster stigne; poster bez dimenzija) | Poster u kartici ima width/height 300×450 → CLS 0 (3 merenja); reklamna mesta netaknuta |
 | 2026-11-14 | Kategorija – stari AJAX kod | Obrisan u v4.2 | Vraćen kao komentar u category-page.js (linije 114–196) sa uputstvom za vraćanje |
 | 2026-11-14 | Više ili manje | Traku sa porukom prekrivala fiksna reklama (~31 px) | Traka 10 px iznad reklame na svim desktop širinama |
