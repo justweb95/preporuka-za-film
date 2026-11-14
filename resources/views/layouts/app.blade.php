@@ -162,7 +162,11 @@
 					}
 
 					$og_title = $meta_title;
-					$meta_url = get_category_link($category->term_id);
+					// B1: /page/N/ zadržava broj strane (kao Yoast canonical), ?sort= i ostali parametri se skidaju.
+					$cat_paged = max(1, (int) get_query_var('paged'));
+					$meta_url = $cat_paged > 1
+						? remove_query_arg(array_keys($_GET), get_pagenum_link($cat_paged, false))
+						: get_category_link($category->term_id);
 				}
 			}
  
@@ -422,6 +426,27 @@
 				}
 			}
 			
+			// B1: ručno uneti Yoast SEO naslov / meta opis (post, stranica, kategorija, početna) imaju prednost.
+			$yoast_manual_title = pzfilm_yoast_manual_title();
+			if ($yoast_manual_title !== '') {
+				$meta_title = $yoast_manual_title;
+				$og_title = $yoast_manual_title;
+			}
+			$yoast_manual_description = pzfilm_yoast_manual_description();
+			if ($yoast_manual_description !== '') {
+				$meta_description = $yoast_manual_description;
+			}
+
+			// B1: og:type po tipu stranice (arhive/kategorije/pretraga = website).
+			if (is_category() || is_archive() || is_search() || is_home()) {
+				$og_type = 'website';
+			}
+
+			// B1: kad je Yoast aktivan, Movie/Person čvor ide u Yoast graf (wpseo_schema_graph),
+			// a WebSite čvor teme se ne ispisuje (Yoast već ima WebSite + Organization).
+			$yoast_active = pzfilm_yoast_active();
+			$GLOBALS['pzfilm_page_schema'] = $page_schema;
+
 			// ✅ JSON flags za schema
 			$json_flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 			if (defined('WP_DEBUG') && WP_DEBUG) {
@@ -434,9 +459,12 @@
 		
 		<!-- Meta Tags -->
 		<meta name="description" content="<?php echo esc_attr($meta_description); ?>">
+		<?php if (!$yoast_active) : ?>
 		<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
-		
+		<?php endif; ?>
+
 		<!-- Open Graph Tags for Social Media -->
+		<meta property="og:locale" content="sr_RS">
 		<meta property="og:site_name" content="<?php echo esc_attr(get_bloginfo('name')); ?>">
 		<meta property="og:title" content="<?php echo esc_attr($og_title); ?>">
 		<meta property="og:description" content="<?php echo esc_attr($meta_description); ?>">
@@ -456,13 +484,15 @@
 		<meta name="twitter:description" content="<?php echo esc_attr($meta_description); ?>">
 		<meta name="twitter:image" content="<?php echo esc_url($og_image); ?>">
  
-		<!-- Canonical URL -->
+		<?php if (!$yoast_active) : ?>
+		<!-- Canonical URL (kad je Yoast aktivan, canonical ispisuje samo Yoast) -->
 		<link rel="canonical" href="<?php echo esc_url($meta_url); ?>">
- 
-		<!-- Schema.org Structured Data -->
+
+		<!-- Schema.org Structured Data (kad je Yoast aktivan, Movie/Person ide u Yoast graf) -->
 		<script type="application/ld+json"><?php echo wp_json_encode($schema, $json_flags); ?></script>
 		<?php if (!empty($page_schema)) : ?>
 			<script type="application/ld+json"><?php echo wp_json_encode($page_schema, $json_flags); ?></script>
+		<?php endif; ?>
 		<?php endif; ?>
  
 		<!-- Other Links -->

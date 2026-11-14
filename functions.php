@@ -93,6 +93,9 @@ add_action('init', function () {
 require_once get_template_directory() . '/tmdb-service.php';
 require_once get_template_directory() . '/movie_controler.php';
 
+// SEO: jedan izvor za svaki head tag (tema + Yoast), vidi seo-controller.php
+require_once get_template_directory() . '/seo-controller.php';
+
 // Not Activated User Redirect
 require_once get_template_directory() . '/auth-controller.php';
 
