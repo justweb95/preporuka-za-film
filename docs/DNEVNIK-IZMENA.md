@@ -4,6 +4,14 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-14 | Kategorija – paginacija i „Sortiraj po“ | Lista se menjala preko fetch + pushState (stranica se ne učitava iznova; na strani 2 se reklamna mesta nisu pokretala) | Obično učitavanje cele stranice; isti URL-ovi (`/page/N/?sort=…`); posle klika sva vidljiva mesta dobijaju `adsbygoogle.push` |
+| 2026-11-14 | Igre – tekst (filmski kviz, pogodi film, više ili manje, anketa) | ~80 reči u HTML-u, bez pravila i linkova | Uvod, „Kako se igra“ (pravila iz koda), „Ostale filmske igre“, 2–3 linka ka listama/kategorijama (150–160 reči), renderovano na serveru |
+| 2026-11-14 | Više ili manje – H1 i dugmad | „Vise ili Manje?“, „Vise“, „Pocni igru“ | „Više ili manje?“, „Više“, „Počni igru“ |
+| 2026-11-14 | Igre – deljenje | – | „Podeli rezultat“ (Web Share / clipboard) sa UTM linkom; Pogodi film: kvadratići po pokušaju + broj dana, bez naslova |
+| 2026-11-14 | Pogodi film dana – navika | Samo „već si odigrao“ | Niz uzastopnih dana (localStorage) i odbrojavanje do nove zagonetke (ponoć po vremenu sajta), linkovi ka drugim igrama |
+| 2026-11-14 | Kategorija žanra / post – igre | – | Blok „Filmske igre“ na 1. strani kategorije (uz „Igraj {žanr} kviz“ gde postoji); na postu „Igraj: Pogodi film dana“ |
+| 2026-11-14 | Filmski kviz – žanr | – | `?zanr=komedija|akcioni|triler|naucna-fantastika` filtrira filmove u kvizu; canonical ostaje /filmski-kviz/ |
+| 2026-11-14 | GA4 | Samo page_view | `game_start`, `game_complete` (score, …), `game_share` (method), parametar `game_name` |
 | 2026-11-14 | Blog – /blog/ | H1 „Blog“, title početne, opis kviza; /blog/page/2/ canonical na /blog/ | H1 „Blog: top liste i recenzije filmova“, title „Blog o Filmovima: Top Liste, Recenzije i Vesti - Preporuka Za Film“, sopstveni opis; svaka strana sopstveni canonical |
 | 2026-11-14 | Blog – arhive top liste / recenzije / vesti | H1 „Blog“ | H1 „Top liste filmova“ / „Recenzije filmova“ / „Filmske vesti“ (Yoast title i opis nepromenjeni) |
 | 2026-11-14 | Kategorija žanra | H1 „Najbolji LJubavni filmovi“; nema veze ka listama | H1 malim slovima („Najbolji ljubavni filmovi“); blok „Naše liste i recenzije“ (do 8 postova iz žanra ili koji pominju njegove filmove, samo 1. strana) |

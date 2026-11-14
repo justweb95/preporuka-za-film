@@ -529,3 +529,13 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - Novi meta: `pz_birth_hide` (year|all), `pz_birthplace_hide` (glumac), `pz_canonical_to` (film).
 - Sortiranje kategorije: ponderisana ocena u `category-list.blade.php`.
 - Deploy: `docs/DEPLOY.md`. Pregled tekstova glumaca: `docs/pregled-tekstova-glumaca.md`.
+
+## Runda v4.2 (2026-11-14) — grana `feature/seo-v4.2` (drugi deploy, posle odobrenja igara)
+
+- Kategorije: `category-page.js` više ne menja listu preko fetch/pushState - paginacija i sortiranje su
+  obično učitavanje stranice (AdSense pokreće sva mesta na novoj strani).
+- Igre: zajednički `partials/game-share.js` (deljenje + GA4 `game_start|game_complete|game_share`),
+  tekst ispod igre `pages/games/game-about.blade.php`, blok `pages/category/category-games.blade.php`.
+- Pogodi film: niz dana u localStorage `pzfilm_pf_streak`, dan #1 = 2026-08-13, odbrojavanje do ponoći
+  (Europe/Belgrade). Filmski kviz: `?zanr=<slug>` (komedija, akcioni, triler, naucna-fantastika).
+- Stilovi: `resources/styles/pages/pz-games.css`.

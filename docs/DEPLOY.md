@@ -49,3 +49,32 @@ Dodatno: `/sitemap_index.xml` i `/robots.txt` kao pre deploy-a; nijedan stari UR
 Otpakuj backup teme iz koraka 1 preko foldera teme, pa očisti WP Rocket i LiteSpeed keš. Podaci upisani u bazu (`pz_*` meta, opcije `pzfilm_*`) ne smetaju staroj temi. (Opciono: PZ SEO alati → „Gde gledati – nedeljno“ → Isključi pre vraćanja, da ne ostanu zakazane akcije.)
 
 Git: tag `release-2026-11-14-v4`; stanje pre v4 je `release-2026-11-14-seo-v3` (+ dorade v3.1, commit 40ff13e).
+
+---
+
+# Drugi deploy – v4.2 (posle odobrenja izgleda igara)
+
+| Zip | Grana | Sadržaj |
+|---|---|---|
+| `preporuka-za-film.v4.2-full.zip` (Desktop) | `feature/seo-v4.2` | sve iz `v4-full` + v4.2 (kategorije bez AJAX paginacije, igre) |
+
+Ide tek kad Pavle odobri izgled igara lokalno. Deo A (kategorije) je mali i siguran; deo B menja izgled igara.
+
+1. Backup trenutne teme (zip foldera teme sa live-a).
+2. Otpakuj `v4.2-full.zip` preko teme, pa WP Rocket → Očisti keš i LiteSpeed → Purge All.
+3. Ništa ne treba pokretati u PZ SEO alatima.
+
+## Provera posle deploy-a v4.2
+
+| # | URL | Šta gledati |
+|---|---|---|
+| 1 | `/category/akcioni/` → klik na stranu 2 | stranica se učitava iznova (beli trenutak/novi load), URL `/category/akcioni/page/2/?sort=imdb-rating-desc` kao ranije; u DevTools → Elements sva `ins.adsbygoogle` dobijaju `data-ad-status` |
+| 2 | `/category/akcioni/` → „Sortiraj po“ → Najnoviji | isto, URL sa `?sort=year-desc` |
+| 3 | `/category/akcioni/` (1. strana) | ispod „Naše liste i recenzije“ blok „Filmske igre“ + „Igraj akcioni kviz“ |
+| 4 | `/filmski-kviz/?zanr=akcioni` | samo akcioni filmovi u kvizu; view-source: canonical `/filmski-kviz/` |
+| 5 | `/filmski-kviz/`, `/vise-manje/`, `/pogodi-film/`, `/anketa/` | tekst ispod igre („Kako se igra“, „Ostale filmske igre“); posle igre dugme „Podeli rezultat“ |
+| 6 | `/pogodi-film/` posle igre | niz dana, „Nova zagonetka za HH:MM:SS“; posle osvežavanja isto na početnom ekranu |
+| 7 | jedan post | na kraju „Igraj: Pogodi film dana“ |
+| 8 | GA4 → Admin → DebugView (ili Realtime → Events) | `game_start`, `game_complete`, `game_share` sa `game_name` |
+
+Vraćanje: otpakuj backup (ili `v4-full.zip`) preko teme i očisti keš. v4.2 ne upisuje ništa u bazu (niz dana je u localStorage posetioca).
