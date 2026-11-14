@@ -559,3 +559,13 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - H1 kategorija: mapa slug → H1 u `pages/category/category-hero.blade.php` (nova kategorija: stari obrazac).
 - `tools/pz-nonlatin-titles.php` (read-only): filmovi čiji naslov nije latinica/ćirilica.
 - Tip `movie` ima `has_archive` sa slug-om `single-movie`, pa arhiva zaklanja WP stranicu „Single Movie“ na /single-movie/.
+
+## Runda v4.5 (2026-11-15) — grana `feature/seo-v4.5`
+
+- Bud `setPublicPath('auto')`: CSS url() relativni (fontovi i slike rade i lokalno pod /preporuka-za-film/).
+  JS chunk-ovi i dalje uzimaju putanju iz `public-path.js`. Lokalna merenja sada liče na live (fontovi se učitavaju).
+- `partials/blog-card.blade.php` - zajednička kartica posta (/blog/, autor, kategorija "Naši blogovi o …").
+- `pzfilm_movie_weighted_score()` (brza-preporuka.php) - jedina formula za "Najbolje ocenjeni"; koristi je i
+  rezervni predlog ankete (`pzfilm_anketa_fallback` AJAX).
+- TMDb slike: uvek `image.tmdb.org` (media.themoviedb.org preusmerava). gtag.js se učitava posle `load`.
+- Unbounded font je 259 KB (variable, sva pisma) - najveći preostali teret za LCP; subset preporučen.
