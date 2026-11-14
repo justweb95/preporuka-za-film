@@ -47,6 +47,25 @@ let sessionToken = null;
 let currentBlurPx = BLUR_START_PX;
 let lastAnswerTitle = '';
 let attemptLog = []; // 'miss' | 'hit' po pokušaju (za kvadratiće pri deljenju)
+// v4.3 (1g): režim po žanru (?zanr=, vrednost potvrđuje server u data-zanr). Ne ulazi u dnevni niz.
+const genrePicker = document.getElementById('pf-genre-picker');
+const genreSlug = genrePicker?.dataset.zanr || '';
+const genreName = genrePicker?.dataset.zanrName || '';
+const isGenreMode = Boolean(genreSlug);
+let currentMovieRef = 0;
+const SEEN_KEY = `pzfilm_pf_seen_${genreSlug}`;
+
+function readSeen() {
+  try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').slice(-100); } catch (e) { return []; }
+}
+function addSeen(id) {
+  if (!id) return;
+  try {
+    const list = readSeen().filter((x) => x !== id);
+    list.push(id);
+    localStorage.setItem(SEEN_KEY, JSON.stringify(list.slice(-100)));
+  } catch (e) { /* storage nedostupan */ }
+}
 let countdownTimer = null;
 
 function todayKey() {
@@ -200,7 +219,11 @@ async function initGame() {
   renderSimpleLeaderboard(leaderboardList, leaderboard, { showMovie: true });
 
   const played = getPlayedTodayRecord();
-  if (played) {
+  if (isGenreMode) {
+    // Po žanru se igra bez ograničenja - dnevna brava ne važi.
+    startButton.textContent = `Počni: ${genreName}`;
+    startButton.dataset.label = startButton.textContent;
+  } else if (played) {
     startButton.hidden = true;
     if (alreadyPlayedNotice) alreadyPlayedNotice.hidden = false;
     renderAfterPanel(alreadyPlayedNotice?.parentNode, played);
@@ -215,8 +238,12 @@ async function initGame() {
 
 async function startGame() {
   const formData = new FormData();
-  formData.append('action', 'pzfilm_daily_guess_start');
+  formData.append('action', isGenreMode ? 'pzfilm_genre_guess_start' : 'pzfilm_daily_guess_start');
   formData.append('nonce', pzfilm_globals.nonce);
+  if (isGenreMode) {
+    formData.append('zanr', genreSlug);
+    formData.append('seen', readSeen().join(','));
+  }
 
   startButton.disabled = true;
   startButton.textContent = 'Učitavam...';
@@ -235,6 +262,7 @@ async function startGame() {
     }
 
     sessionToken = data.data.session_token;
+    currentMovieRef = Number(data.data.movie_ref || 0);
     maxAttempts = data.data.max_attempts || 6;
     hints = data.data.hints || [];
     revealedHints = 0;
@@ -244,7 +272,7 @@ async function startGame() {
     lastAnswerTitle = '';
     attemptLog = [];
     gameSection.querySelector('.pf-after')?.remove();
-    trackGame('game_start', 'pogodi_film', { puzzle_day: puzzleNumber() });
+    trackGame('game_start', 'pogodi_film', isGenreMode ? { mode: 'zanr', zanr: genreSlug } : { mode: 'dnevna', puzzle_day: puzzleNumber() });
 
     // background-image umesto <img src> - sprecava "Sacuvaj sliku kao..." u desnom kliku (varanje).
     imageEl.style.backgroundImage = `url("${data.data.image_url}")`;
@@ -265,7 +293,7 @@ async function startGame() {
     showFeedback('Došlo je do greške, probaj ponovo.', false);
   } finally {
     startButton.disabled = false;
-    startButton.textContent = 'Počni igru';
+    startButton.textContent = startButton.dataset.label || 'Počni igru';
   }
 }
 
@@ -377,6 +405,11 @@ function endGame(won, answer) {
     won
   );
 
+  if (isGenreMode) {
+    endGenreGame(won);
+    return;
+  }
+
   const record = { won, score: currentScore, title: lastAnswerTitle, log: attemptLog.slice(), max: maxAttempts, day: puzzleNumber() };
   markPlayedToday(record);
   updateStreak();
@@ -386,6 +419,31 @@ function endGame(won, answer) {
   if (won && isTopTenScore(currentScore, leaderboard)) {
     setTimeout(() => openPopup(), 800);
   }
+}
+
+/** v4.3 (1g): kraj zagonetke po žanru - bez dnevnog niza i bez liste najboljih; "Sledeća zagonetka". */
+function endGenreGame(won) {
+  addSeen(currentMovieRef);
+  trackGame('game_complete', 'pogodi_film', { mode: 'zanr', zanr: genreSlug, score: currentScore, won, attempts: attemptLog.length });
+  const host = feedbackEl?.parentNode;
+  if (!host) return;
+  let panel = host.querySelector('.pf-after');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.className = 'pf-after pf-after--genre';
+    panel.innerHTML = `
+      <p class="pf-after-streak"></p>
+      <div class="pf-after-share"><button type="button" class="pz-share-btn pf-next-btn">Sledeća zagonetka →</button></div>
+      <p class="pf-after-more"><a class="pf-daily-link" href="${window.location.pathname}">Zagonetka dana</a> · <a href="../filmski-kviz/">Filmski kviz</a> · <a href="../vise-manje/">Više ili manje</a></p>`;
+    host.appendChild(panel);
+    panel.querySelector('.pf-next-btn').addEventListener('click', () => { panel.remove(); startGame(); });
+  }
+  panel.querySelector('.pf-after-streak').textContent = `Žanr: ${genreName}`;
+  const log = attemptLog.slice();
+  mountShareButton(panel.querySelector('.pf-after-share'), () => ({
+    game: 'pogodi_film',
+    text: `Pogodi film – ${genreName} 🎬 ${won ? `${log.length}/${maxAttempts}` : `X/${maxAttempts}`}\n${log.map((x) => (x === 'hit' ? '🟩' : '🟥')).join('')}${'⬛'.repeat(Math.max(0, maxAttempts - log.length))}`,
+  }));
 }
 
 function showFeedback(msg, correct) {
@@ -405,7 +463,7 @@ function goHome() {
   homeSection.hidden = false;
 
   const played = getPlayedTodayRecord();
-  if (played) {
+  if (played && !isGenreMode) {
     startButton.hidden = true;
     if (alreadyPlayedNotice) alreadyPlayedNotice.hidden = false;
     renderAfterPanel(alreadyPlayedNotice?.parentNode, played);

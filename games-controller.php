@@ -211,27 +211,8 @@ function pzfilm_get_daily_guess_post_id() {
         return (int) $cached;
     }
 
-    $movie_ids = get_posts([
-        'post_type' => 'movie',
-        'post_status' => 'publish',
-        'posts_per_page' => -1,
-        'fields' => 'ids',
-        'orderby' => 'ID',
-        'order' => 'ASC',
-        'meta_query' => [
-            'relation' => 'OR',
-            [
-                'key' => 'backdrop_path',
-                'value' => '',
-                'compare' => '!=',
-            ],
-            [
-                'key' => 'poster_path',
-                'value' => '',
-                'compare' => '!=',
-            ],
-        ],
-    ]);
+    // v4.3: samo filmovi sa slikom i naslovom na latinici/ćirilici (pzfilm_guess_pool).
+    $movie_ids = pzfilm_guess_pool();
 
     if (empty($movie_ids)) {
         return 0;
@@ -247,6 +228,91 @@ function pzfilm_get_daily_guess_post_id() {
 
     return $chosen_id;
 }
+
+/**
+ * v4.3 (1d): naslov sme u igru samo ako su sva slova latinica ili ćirilica (npr. „மதராஸி“ ne sme).
+ */
+function pzfilm_guess_title_ok($title) {
+    $title = html_entity_decode((string) $title, ENT_QUOTES, 'UTF-8');
+    if ('' === trim($title)) {
+        return false;
+    }
+    // Odbija se samo slovo iz drugog pisma; cifre i znakovi ("1917", "300") su u redu.
+    return !preg_match('/[^\p{Latin}\p{Cyrillic}\P{L}]/u', $title);
+}
+
+/**
+ * v4.3: filmovi koji smeju u "Pogodi film" - imaju sliku (backdrop ili poster) i ispravan naslov.
+ * $term_id > 0 = samo filmovi iz te kategorije (režim po žanru). Keš 12 h.
+ */
+function pzfilm_guess_pool($term_id = 0) {
+    $term_id = (int) $term_id;
+    $key = 'pzfilm_guess_pool_' . $term_id;
+    $cached = get_transient($key);
+    if (is_array($cached)) {
+        return $cached;
+    }
+    $args = [
+        'post_type' => 'movie',
+        'post_status' => 'publish',
+        'posts_per_page' => -1,
+        'fields' => 'ids',
+        'orderby' => 'ID',
+        'order' => 'ASC',
+        'meta_query' => [
+            'relation' => 'OR',
+            ['key' => 'backdrop_path', 'value' => '', 'compare' => '!='],
+            ['key' => 'poster_path', 'value' => '', 'compare' => '!='],
+        ],
+    ];
+    if ($term_id) {
+        $args['category__in'] = [$term_id];
+    }
+    $ids = array_values(array_filter(
+        array_map('intval', get_posts($args)),
+        static fn($id) => pzfilm_guess_title_ok(get_the_title($id))
+    ));
+    set_transient($key, $ids, 12 * HOUR_IN_SECONDS);
+    return $ids;
+}
+
+/** Filmovi izbačeni iz igre zbog pisma naslova (za izveštaj / WP-CLI). */
+function pzfilm_guess_excluded_titles() {
+    $all = get_posts(['post_type' => 'movie', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids']);
+    $out = [];
+    foreach ($all as $id) {
+        if (!pzfilm_guess_title_ok(get_the_title($id))) {
+            $out[(int) $id] = get_the_title($id);
+        }
+    }
+    return $out;
+}
+
+/** v4.3 (1g): žanrovi za "Igraj po žanru" - kategorije filmova sa bar 6 filmova u igri. */
+function pzfilm_guess_genres() {
+    $cached = get_transient('pzfilm_guess_genres');
+    if (is_array($cached)) {
+        return $cached;
+    }
+    $out = [];
+    foreach (get_categories(['taxonomy' => 'category', 'parent' => 0, 'hide_empty' => true]) as $cat) {
+        if (in_array($cat->slug, ['blog', 'uncategorized', 'nepoznato'], true)) {
+            continue;
+        }
+        $n = count(pzfilm_guess_pool($cat->term_id));
+        if ($n >= 6) {
+            $out[] = ['slug' => $cat->slug, 'name' => $cat->name, 'term_id' => (int) $cat->term_id, 'count' => $n];
+        }
+    }
+    set_transient('pzfilm_guess_genres', $out, 12 * HOUR_IN_SECONDS);
+    return $out;
+}
+
+/** Pri čuvanju filma keš skupova za igru se briše (novi film / promenjen naslov ili slika). */
+add_action('save_post_movie', static function () {
+    global $wpdb;
+    $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_pzfilm\_guess\_%' OR option_name LIKE '\_transient\_timeout\_pzfilm\_guess\_%'");
+});
 
 /**
  * Gradi listu od najvise 5 progresivnih tragova (bez otkrivanja naslova), redosled od najmanje ka
@@ -295,28 +361,20 @@ function pzfilm_daily_guess_pick_options($answer_post_id, $count = 6) {
 
     $distractor_ids = [];
 
+    // v4.3 (1d): ponuđeni naslovi samo na latinici/ćirilici - biraju se iz istog skupa kao igra.
+    $pick = static function ($pool, $exclude, $n) {
+        $pool = array_values(array_diff(array_map('intval', $pool), array_map('intval', $exclude)));
+        shuffle($pool);
+        return array_slice($pool, 0, max(0, $n));
+    };
+
     if ($genre_id) {
-        $distractor_ids = get_posts([
-            'post_type' => 'movie',
-            'post_status' => 'publish',
-            'posts_per_page' => $count - 1,
-            'fields' => 'ids',
-            'orderby' => 'rand',
-            'post__not_in' => [$answer_post_id],
-            'category__in' => [$genre_id],
-        ]);
+        $distractor_ids = $pick(pzfilm_guess_pool($genre_id), [$answer_post_id], $count - 1);
     }
 
     if (count($distractor_ids) < $count - 1) {
         $needed = ($count - 1) - count($distractor_ids);
-        $fallback_ids = get_posts([
-            'post_type' => 'movie',
-            'post_status' => 'publish',
-            'posts_per_page' => $needed,
-            'fields' => 'ids',
-            'orderby' => 'rand',
-            'post__not_in' => array_merge([$answer_post_id], $distractor_ids),
-        ]);
+        $fallback_ids = $pick(pzfilm_guess_pool(), array_merge([$answer_post_id], $distractor_ids), $needed);
         $distractor_ids = array_merge($distractor_ids, $fallback_ids);
     }
 
@@ -378,6 +436,62 @@ function pzfilm_daily_guess_start_handler() {
 
     wp_send_json_success([
         'date' => current_time('Y-m-d'),
+        'session_token' => $session_token,
+        'image_url' => $image_path ? "https://media.themoviedb.org/t/p/{$image_size}/{$image_path}" : '',
+        'max_attempts' => PZFILM_DAILY_GUESS_MAX_ATTEMPTS,
+        'hints' => pzfilm_build_daily_guess_hints($post_id),
+        'options' => pzfilm_daily_guess_pick_options($post_id, 6),
+    ]);
+}
+
+/**
+ * v4.3 (1g): "Igraj po žanru" - neograničeno zagonetki iz filmova izabranog žanra (sa slikom i
+ * ispravnim naslovom). Isti tok kao dnevna (sesija + verify), ali se ne računa u dnevni niz ni u
+ * listu najboljih (to radi klijent). $_POST['seen'] = do 100 ID-jeva već viđenih, da se ne ponavljaju.
+ */
+add_action('wp_ajax_pzfilm_genre_guess_start', 'pzfilm_genre_guess_start_handler');
+add_action('wp_ajax_nopriv_pzfilm_genre_guess_start', 'pzfilm_genre_guess_start_handler');
+
+function pzfilm_genre_guess_start_handler() {
+    check_ajax_referer('pzfilm_global_nonce', 'nonce');
+    if (function_exists('pzfilm_rate_limit_or_die')) {
+        pzfilm_rate_limit_or_die('genre_guess', 300);
+    }
+
+    $slug = isset($_POST['zanr']) ? sanitize_key(wp_unslash($_POST['zanr'])) : '';
+    $genre = null;
+    foreach (pzfilm_guess_genres() as $g) {
+        if ($g['slug'] === $slug) {
+            $genre = $g;
+            break;
+        }
+    }
+    if (!$genre) {
+        wp_send_json_error(['message' => 'Nepoznat žanr.'], 400);
+    }
+
+    $seen = isset($_POST['seen']) ? array_slice(array_filter(array_map('absint', explode(',', (string) wp_unslash($_POST['seen'])))), 0, 100) : [];
+    $pool = pzfilm_guess_pool($genre['term_id']);
+    $candidates = array_values(array_diff($pool, $seen)) ?: $pool;
+    $post_id = (int) $candidates[array_rand($candidates)];
+
+    $backdrop_path = get_post_meta($post_id, 'backdrop_path', true);
+    $poster_path = get_post_meta($post_id, 'poster_path', true);
+    $image_path = ltrim((string) ($backdrop_path ?: $poster_path), '/');
+    $image_size = $backdrop_path ? 'w1280' : 'w780';
+
+    $session_token = bin2hex(random_bytes(16));
+    set_transient('pzfilm_pf_sess_' . $session_token, [
+        'post_id' => $post_id,
+        'start' => time(),
+        'attempts' => 0,
+        'mode' => 'genre',
+    ], 2 * HOUR_IN_SECONDS);
+
+    wp_send_json_success([
+        'mode' => 'genre',
+        'genre' => ['slug' => $genre['slug'], 'name' => $genre['name']],
+        'movie_ref' => $post_id,
         'session_token' => $session_token,
         'image_url' => $image_path ? "https://media.themoviedb.org/t/p/{$image_size}/{$image_path}" : '',
         'max_attempts' => PZFILM_DAILY_GUESS_MAX_ATTEMPTS,

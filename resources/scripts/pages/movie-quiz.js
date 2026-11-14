@@ -100,7 +100,7 @@ function renderGenreNote(label) {
 
 function renderMovieCards() {
   const { movies: visibleMovies, label } = quizMovies();
-  renderGenreNote(label);
+  // v4.3: izbor žanra je sada na stranici (server), pa se napomena više ne ispisuje.
   cardsContainer.innerHTML = visibleMovies.map((movie) => `
     <article class="movie-quiz-card" data-movie-id="${movie.id}">
       <img src="${movie.poster}" alt="${movie.title} poster">

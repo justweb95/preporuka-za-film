@@ -22,6 +22,28 @@
 
       <button class="pf-start-btn" type="button">Počni igru</button>
       <p class="pf-already-played" id="pf-already-played" hidden>Već si odigrao/la današnju zagonetku &mdash; vrati se sutra za novu!</p>
+
+      {{-- v4.3 (1g): "Igraj po žanru" - neograničeno zagonetki iz izabranog žanra (?zanr=, canonical /pogodi-film/). --}}
+      @php
+        $pz_genres = function_exists('pzfilm_guess_genres') ? pzfilm_guess_genres() : [];
+        $pz_zanr = isset($_GET['zanr']) ? sanitize_key(wp_unslash($_GET['zanr'])) : '';
+        $pz_zanr_name = '';
+        foreach ($pz_genres as $g) { if ($g['slug'] === $pz_zanr) { $pz_zanr_name = $g['name']; } }
+        $pz_base = get_permalink();
+      @endphp
+      @if(!empty($pz_genres))
+        <div class="pf-genre-picker" id="pf-genre-picker" data-zanr="{{ $pz_zanr_name ? $pz_zanr : '' }}" data-zanr-name="{{ $pz_zanr_name }}">
+          <p class="pf-genre-title">{{ $pz_zanr_name ? 'Igraš po žanru: ' . $pz_zanr_name : 'Ili igraj po žanru – bez ograničenja' }}</p>
+          <ul class="pf-genre-chips">
+            @foreach($pz_genres as $g)
+              <li><a class="pf-genre-chip{{ $g['slug'] === $pz_zanr ? ' is-active' : '' }}" href="{{ add_query_arg('zanr', $g['slug'], $pz_base) }}" @if($g['slug'] === $pz_zanr) aria-current="true" @endif>{{ $g['name'] }}</a></li>
+            @endforeach
+            @if($pz_zanr_name)
+              <li><a class="pf-genre-chip pf-genre-chip--daily" href="{{ $pz_base }}">← Zagonetka dana</a></li>
+            @endif
+          </ul>
+        </div>
+      @endif
     </div>
 
     <div class="pf-home-right">

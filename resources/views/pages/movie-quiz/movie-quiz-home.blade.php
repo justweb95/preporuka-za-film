@@ -32,6 +32,21 @@
 <section class="movie-quiz-holder movie-quiz-home-content" id="movie_quiz_cards_section">
   <div class="container">
     <article class="movie-quiz-left-panel movie-quiz-cards-panel">
+      {{-- v4.3 (1f): kviz po žanru - samo žanrovi koji imaju pitanja u data/movie-quiz.js; canonical /filmski-kviz/ --}}
+      @php
+        $pz_quiz_genres = ['komedija' => 'Komedija', 'akcioni' => 'Akcioni', 'triler' => 'Triler', 'naucna-fantastika' => 'Naučna fantastika'];
+        $pz_zanr = isset($_GET['zanr']) ? sanitize_key(wp_unslash($_GET['zanr'])) : '';
+        $pz_base = get_permalink();
+      @endphp
+      <div class="pf-genre-picker mq-genre-picker">
+        <p class="pf-genre-title">Kviz po žanru</p>
+        <ul class="pf-genre-chips">
+          <li><a class="pf-genre-chip{{ isset($pz_quiz_genres[$pz_zanr]) ? '' : ' is-active' }}" href="{{ $pz_base }}">Svi filmovi</a></li>
+          @foreach($pz_quiz_genres as $slug => $label)
+            <li><a class="pf-genre-chip{{ $slug === $pz_zanr ? ' is-active' : '' }}" href="{{ add_query_arg('zanr', $slug, $pz_base) }}" @if($slug === $pz_zanr) aria-current="true" @endif>{{ $label }}</a></li>
+          @endforeach
+        </ul>
+      </div>
       <h3>Izaberi film</h3>
       <div class="movie-quiz-cards" id="movie-quiz-cards"></div>
     </article>
