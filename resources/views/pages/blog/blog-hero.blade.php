@@ -3,6 +3,16 @@
 
   $haveCategory = $category->name === '' ? false : true;
 
+  // v4 (C1): poseban H1 po arhivi (ranije je svuda stajalo "Blog").
+  $pz_blog_h1 = [
+    'top-liste' => 'Top liste filmova',
+    'recenzije' => 'Recenzije filmova',
+    'vesti'     => 'Filmske vesti',
+  ];
+  $pz_h1 = ($category instanceof WP_Term && isset($pz_blog_h1[$category->slug]))
+    ? $pz_blog_h1[$category->slug]
+    : (($category instanceof WP_Term) ? $category->name : 'Blog: top liste i recenzije filmova');
+
 ?>
 
 <section class="blog_hero">
@@ -27,7 +37,7 @@
   
     {{-- Blog Header --}}
     <div class="blog_header">
-      <h1>Blog</h1>
+      <h1>{{ $pz_h1 }}</h1>
       <h2>Pratite aktuelnosti iz sveta kinematografije</h2>
     </div>
   </div>

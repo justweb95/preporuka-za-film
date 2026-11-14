@@ -5,12 +5,15 @@
   {{-- @include('partials.page-header') --}}
   @php
     $category = get_queried_object();
-    $isBlog = $category->parent === 0 
+    $isBlog = $category instanceof WP_Term && $category->parent === 0;
   @endphp
 
-  @if ($isBlog)
+  @if (is_author())
+    @include('pages.author.author-archive')
+  @elseif ($isBlog)
     @include('pages.category.category-hero')
     @include('pages.category.category-list')
+    @include('pages.category.category-clusters')
   @else
     @include('pages.blog.blog-hero')
     @include('pages.blog.blog-list')

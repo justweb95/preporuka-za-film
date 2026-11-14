@@ -163,3 +163,80 @@ add_action(
         }
     }
 );
+
+/**
+ * v4 (C3): autori u schema grafu (dopuna Yoast čvorova, bez novih/duplih čvorova).
+ *  - Post: Article.author dobija i name + url (stranica autora), ne samo @id.
+ *  - Stranica autora: ProfilePage.mainEntity -> Person; srpski naziv stranice; Person.url (+ opis iz
+ *    WP biografije ako postoji).
+ */
+add_filter(
+    'wpseo_schema_graph',
+    static function ( $graph ) {
+        if ( ! is_array( $graph ) ) {
+            return $graph;
+        }
+        $types_of = static function ( $piece ) {
+            $t = $piece['@type'] ?? '';
+            return is_array( $t ) ? $t : array( $t );
+        };
+
+        if ( is_singular( 'post' ) ) {
+            $author_id = (int) get_post_field( 'post_author', get_queried_object_id() );
+            foreach ( $graph as $i => $piece ) {
+                if ( in_array( 'Article', $types_of( $piece ), true ) && $author_id ) {
+                    $graph[ $i ]['author'] = array_filter(
+                        array(
+                            '@id'  => $piece['author']['@id'] ?? null,
+                            'name' => get_the_author_meta( 'display_name', $author_id ),
+                            'url'  => get_author_posts_url( $author_id ),
+                        )
+                    );
+                }
+            }
+        }
+
+        if ( is_author() ) {
+            $user = get_queried_object();
+            if ( $user instanceof WP_User ) {
+                $person_id = null;
+                foreach ( $graph as $i => $piece ) {
+                    if ( in_array( 'Person', $types_of( $piece ), true ) && ( $piece['name'] ?? '' ) === $user->display_name ) {
+                        $person_id = $piece['@id'] ?? null;
+                        $graph[ $i ]['url'] = get_author_posts_url( $user->ID );
+                        $bio = trim( wp_strip_all_tags( (string) get_the_author_meta( 'description', $user->ID ) ) );
+                        if ( '' !== $bio ) {
+                            $graph[ $i ]['description'] = $bio;
+                        }
+                    }
+                }
+                foreach ( $graph as $i => $piece ) {
+                    if ( in_array( 'ProfilePage', $types_of( $piece ), true ) ) {
+                        $graph[ $i ]['name'] = $user->display_name . ' – autor na Preporuka za film';
+                        if ( $person_id ) {
+                            $graph[ $i ]['mainEntity'] = array( '@id' => $person_id );
+                        }
+                    }
+                }
+            }
+        }
+        return $graph;
+    },
+    25
+);
+
+/**
+ * v4 (C1): /blog/ je WP stranica sa šablonom koji sam paginira (/blog/page/2/). Yoast za statičnu
+ * stranicu daje canonical bez broja strane - ovde svaka strana dobija sopstveni canonical (kao arhive).
+ */
+add_filter(
+    'wpseo_canonical',
+    static function ( $canonical ) {
+        $paged = max( (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
+        if ( is_page( 'blog' ) && $paged > 1 ) {
+            return get_pagenum_link( $paged );
+        }
+        return $canonical;
+    },
+    20
+);

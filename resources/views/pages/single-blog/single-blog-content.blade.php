@@ -11,6 +11,16 @@
 
   // Get the author name
   $author_name = get_the_author_meta('display_name', $blog_post->post_author);
+
+  // v4 (C3): potpis sa linkom ka stranici autora, datum objave i "Ažurirano" (ako je izmena
+  // kasnija od objave za više od 1 dan).
+  $author_url = get_author_posts_url((int) $blog_post->post_author);
+  $pub_ts = (int) get_post_time('U', true, $blog_post);
+  $mod_ts = (int) get_post_modified_time('U', true, $blog_post);
+  $show_updated = $mod_ts - $pub_ts > DAY_IN_SECONDS;
+
+  // v4 (C2): žanr kategorije posta (WP kategorije bez roditelja, osim pomoćnih) za red "Više iz žanra".
+  $genre_cats = array_values(array_filter(get_the_category($blog_post->ID), static fn($c) => 0 === (int) $c->parent && !in_array($c->slug, ['blog', 'uncategorized', 'nepoznato'], true)));
 @endphp
 
 <section class="single_blog_content">
@@ -20,11 +30,15 @@
 
   <div class="single-blog-main-content-holder">
     <article class="single_blog_content_header">
-      <h4 class="sb_author">{{ $author_name }}</h4>
-      <h5 class="line-devider">-</h5>
-      <h4 class="sb_date">{{ $post_date }}</h4>
-      <h5 class="line-devider">-</h5>
-      <h4 class="sb_read_time">{{ $read_time }}/min čitanja</h4>
+      <p class="sb_author"><a href="{{ $author_url }}" rel="author">{{ $author_name }}</a></p>
+      <span class="line-devider" aria-hidden="true">-</span>
+      <p class="sb_date"><time datetime="{{ get_the_date('c', $blog_post) }}">{{ $post_date }}</time></p>
+      @if($show_updated)
+        <span class="line-devider" aria-hidden="true">-</span>
+        <p class="sb_date sb_updated">Ažurirano: <time datetime="{{ get_the_modified_date('c', $blog_post) }}">{{ pzfilm_sr_date(get_the_modified_date('Y-m-d', $blog_post)) }}</time></p>
+      @endif
+      <span class="line-devider" aria-hidden="true">-</span>
+      <p class="sb_read_time">{{ $read_time }}/min čitanja</p>
 
       <div class="share-link-header">
         <a class="share_link" href="https://api.whatsapp.com/send?text={{ urlencode($blog_post->post_title . ' ' . get_permalink($blog_post->ID)) }}" target="_blank">
@@ -53,6 +67,15 @@
     <article class="single_blog_content_text">
       {!! $content !!}
     </article>
+
+    @if(!empty($genre_cats))
+      <p class="sb_more_genre">
+        Više iz žanra:
+        @foreach($genre_cats as $gi => $gc)
+          <a href="{{ get_category_link($gc->term_id) }}">{{ mb_strtoupper(mb_substr(mb_strtolower($gc->name), 0, 1)) . mb_substr(mb_strtolower($gc->name), 1) }}</a>@if($gi < count($genre_cats) - 1), @endif
+        @endforeach
+      </p>
+    @endif
 
     <article class="share_on">
       <p class="share-on-text">Podeli na:</p>
