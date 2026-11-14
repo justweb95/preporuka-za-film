@@ -198,8 +198,9 @@ delimično i CSS custom properties u `global/variables.css`. Font: "Red Hat Disp
 Sav SEO (title, meta description, Open Graph, Twitter Card, canonical, JSON-LD schema.org) se generiše
 ručno u PHP-u direktno u `resources/views/layouts/app.blade.php` (linije ~16–410), grananjem po tipu
 stranice (`is_front_page`, `is_category`, `is_singular('movie')`, `is_singular('pz_person')`,
-`is_singular('post')`, `is_search`, `is_page([...])` za igre + anketu). Nema Yoast/RankMath — sve je
-custom. Kategorije filmova imaju hardkodovan SEO title/description rečnik (`$category_seo` niz, slug →
+`is_singular('post')`, `is_search`, `is_page([...])` za igre + anketu). **ISPRAVKA 2026-11-14: na live-u
+JESTE aktivan Yoast SEO 25.5 (i WP Rocket page cache)**; lokalno je Yoast instaliran 2026-11-14. Podela
+izvora tagova je u `seo-controller.php` (vidi rundu "SEO šabloni v3" na dnu). Kategorije filmova imaju hardkodovan SEO title/description rečnik (`$category_seo` niz, slug →
 title/description) — ako se doda nova kategorija filma, po želji dodati i ovde radi boljeg SEO-a. Isti
 obrazac (`$game_seo` niz, slug → title/description, matchuje se preko `get_queried_object()->post_name`)
 pokriva igre (`vise-manje`, `ili`, `tocak-srece`, `filmski-kviz`, `pogodi-film`) i od 2026-08-21 i
@@ -470,3 +471,29 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 **Lokalno testiranje:** stranice su pod `/index.php/<slug>/` (permalink struktura je PATHINFO), npr.
 `http://localhost/preporuka-za-film/index.php/blog/`, `/index.php/category/akcioni/`. Bez `/index.php/` → 404.
 `.htaccess` nije potreban.
+
+
+## Runda "SEO šabloni v3" (2026-11-14) — grane `fix/security` i `feature/seo-templates-v3`
+
+- **Tačka 0 (bezbednost)** — `tmdb-service.php`: TMDB token samo na serveru (konstanta `PZ_TMDB_TOKEN`
+  u wp-config.php, fallback .env), `pzfilm_tmdb_get()` (keš + zajednički cooldown posle 429),
+  `pzfilm_rate_limit()` po IP-u, AJAX proxy `pzfilm_tmdb_movie`. `save_movie` prima samo TMDB ID + nonce.
+  Frontend (`tmdbControler.js`) više ne zove api.themoviedb.org. `tools/pz-suspicious-movies.php` (read-only).
+- **B1** — `seo-controller.php`: Yoast = canonical + robots (+ schema graf, rel prev/next); tema = title,
+  description, OG, Twitter, Movie/Person čvor u Yoast grafu (`wpseo_schema_graph`). Ručne Yoast vrednosti
+  (post/page/kategorija/početna) imaju prednost. Bez Yoast-a tema ispisuje sve sama.
+- **B2** — `movie-page.php` (`pzfilm_movie_seo()`, watch/providers, video, indeks post↔film),
+  `admin-tools.php` (Alati → PZ SEO alati: dopuna filmova kroz Action Scheduler, indeks pominjanja,
+  uvoz srpskih tekstova; WP-CLI `wp pz backfill-movies|index-mentions|import-sr`). Action Scheduler je
+  u `vendor/woocommerce/action-scheduler` (composer). Nove sekcije: `sm-where-to-watch`, `sm-trailer`,
+  `sm-on-our-lists`. Novi meta: `original_title`, `original_language`, `pz_watch_providers`,
+  `pz_watch_fetched_at`, `video_is_trailer`, `pz_backfill_done`, `pz_backfill_error`; na postu
+  `pz_mentioned_movies`.
+- **B3** — `person-page.php` (`pzfilm_person_view()`, keš v3, partneri, glasanje `pzfilm_person_versus_vote`
+  u istoj tabeli `wp_pzfilm_movie_versus_votes`, meta box, `pzfilm_sr_import()`). Google prevod biografija
+  pri poseti je ugašen (`pzfilm_maybe_populate_person_cache` se uklanja sa `template_redirect`). Nova polja:
+  `pz_name_sr`, `pz_bio_sr`, `pz_trivia_sr`, `pz_meta_desc_sr`, `pz_sr_updated`.
+- Zajednički JS `resources/scripts/partials/pz-enhance.js`, CSS `resources/styles/pages/pz-v3.css`.
+- **Lokalno:** Bud `setPublicPath` je apsolutan za live (`/wp-content/...`), pa lokalno dinamički JS chunk-ovi
+  daju 404 (u Playwright testovima se preusmeravaju). `.env` ima CRLF kraj reda — Python skripte moraju da
+  skinu `\r`.
