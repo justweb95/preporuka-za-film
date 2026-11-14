@@ -81,7 +81,7 @@
       <section class="pz-person-section pz-reveal" aria-labelledby="pz-bio">
         <h2 class="pz-person-h2" id="pz-bio">Biografija</h2>
         <div class="pz-person-bio-sr">
-          @foreach(preg_split('/\n\s*\n/', $v['bio_sr']) as $para)
+          @foreach(preg_split('/\n\s*\n/', pzfilm_annotate_sr_titles($v['bio_sr'], array_merge($v['acting'], $v['directed']))) as $para)
             @if(trim($para) !== '')<p>{{ trim($para) }}</p>@endif
           @endforeach
         </div>
@@ -95,7 +95,7 @@
         <ol class="pz-person-trivia">
           @foreach($v['trivia'] as $i => $t)
             <li>
-              <span>{{ $t['text'] }}</span>
+              <span>{{ pzfilm_annotate_sr_titles($t['text'], array_merge($v['acting'], $v['directed'])) }}</span>
               <a class="pz-person-source-link" href="{{ $t['url'] }}" target="_blank" rel="noopener nofollow">Izvor [{{ $i + 1 }}]</a>
             </li>
           @endforeach

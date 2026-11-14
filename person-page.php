@@ -810,3 +810,30 @@ function pzfilm_sr_import( $data, $dry_run = true ) {
     }
     return $report;
 }
+
+/**
+ * Pravilo za srpske tekstove: naziv filma ostaje u originalu, uz srpski naslov u zagradi ako film
+ * imamo u bazi. Radi se pri prikazu (ne menja upisani tekst), samo za filmove iz filmografije osobe,
+ * samo prvo pojavljivanje i samo kada se srpski naslov razlikuje i već nije naveden.
+ */
+function pzfilm_annotate_sr_titles( $text, $credits ) {
+    $text = (string) $text;
+    $pairs = array();
+    foreach ( (array) $credits as $m ) {
+        $orig = trim( (string) ( $m['title'] ?? '' ) );
+        $sr = trim( (string) ( $m['title_sr'] ?? '' ) );
+        if ( '' === $orig || '' === $sr || mb_strtolower( $orig ) === mb_strtolower( $sr ) || mb_strlen( $orig ) < 3 ) {
+            continue;
+        }
+        $pairs[ $orig ] = $sr;
+    }
+    uksort( $pairs, static fn( $a, $b ) => mb_strlen( $b ) <=> mb_strlen( $a ) );
+    foreach ( $pairs as $orig => $sr ) {
+        if ( false !== mb_strpos( $text, '(' . $sr . ')' ) ) {
+            continue;
+        }
+        $re = '~(?<![\p{L}\p{N}])' . preg_quote( $orig, '~' ) . '(?![\p{L}\p{N}:])~u';
+        $text = preg_replace( $re, $orig . ' (' . $sr . ')', $text, 1 );
+    }
+    return $text;
+}
