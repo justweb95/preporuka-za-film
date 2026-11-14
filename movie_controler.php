@@ -490,6 +490,9 @@ add_action( 'init', 'create_movie_post_type', 0 );
             wp_send_json_success( array_merge( array( 'ready' => true, 'source' => 'database' ), $cache ) );
         }
 
+        // Plaćeni Perplexity poziv - limit po IP-u (keširani odgovori iznad se ne broje).
+        pzfilm_rate_limit_or_die( 'for_who_generate', 20 );
+
         $generated = pzfilm_generate_for_who_content( $post_id );
 
         if ( is_wp_error( $generated ) ) {
@@ -529,6 +532,9 @@ add_action( 'init', 'create_movie_post_type', 0 );
         if ( ! empty( $current_content ) && 'Opis filma trenutno nije dostupan' !== $current_content ) {
             wp_send_json_success( array( 'overview' => $current_content, 'source' => 'database' ) );
         }
+
+        // TMDB + plaćeni Perplexity prevod - limit po IP-u (opis iz baze iznad se ne broji).
+        pzfilm_rate_limit_or_die( 'refresh_movie_description', 20 );
 
         $english_overview = pzfilm_fetch_tmdb_movie_overview_en( $tmdb_movie_id );
 
