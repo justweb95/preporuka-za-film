@@ -72,7 +72,21 @@ function initReveal(root = document) {
   });
 }
 
+// "Gde gledati" popup: dugme i traka u hero delu (data-watch-open) otvaraju <dialog>.
+function initWatchModal(root = document) {
+  const modal = root.querySelector('[data-watch-modal]');
+  if (!modal || typeof modal.showModal !== 'function') return;
+  const close = () => { if (modal.open) modal.close(); };
+  root.querySelectorAll('[data-watch-open]').forEach((el) => {
+    el.addEventListener('click', (e) => { e.preventDefault(); modal.showModal(); });
+  });
+  modal.querySelector('[data-watch-close]')?.addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  if (window.location.hash === '#gde-gledati') modal.showModal();
+}
+
 export function initPzEnhance(root = document) {
+  initWatchModal(root);
   initWatchCountries(root);
   initTrailerFacade(root);
   initShowMore(root);

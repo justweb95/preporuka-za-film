@@ -3,9 +3,7 @@
 @section('content')
   @if (is_singular('movie'))
     @include('pages.single-movie.sm-hero-section')
-    {{-- B2: nove sekcije (sekcije "Za koga je", "Koji film bi radije gledao" i "Slični filmovi" su netaknute) --}}
-    @include('pages.single-movie.sm-where-to-watch')
-    @include('pages.single-movie.sm-trailer')
+    {{-- B2: "Gde gledati" je popup u hero delu, trejler je popup na dugmetu "Trejler". Nove sekcije (sekcije "Za koga je", "Koji film bi radije gledao" i "Slični filmovi" su netaknute) --}}
     @include('pages.single-movie.sm-for-who', ['movie_id' => get_the_ID()])
     @include('pages.single-movie.sm-versus-widget')
     @include('pages.single-movie.sm-similar-movies')

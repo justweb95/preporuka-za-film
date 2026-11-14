@@ -1,3 +1,4 @@
+import './public-path.js';
 import domReady from '@roots/sage/client/dom-ready';
 import { enableUserProfile } from './profile/profile-main.js';
 

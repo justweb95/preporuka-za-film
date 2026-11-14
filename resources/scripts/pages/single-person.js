@@ -207,6 +207,43 @@ function initPersonVersus() {
   });
 }
 
+// Filmografija: "Svi" / "Na našem sajtu".
+function initFilmographyFilter() {
+  const list = document.querySelector('[data-pzp-timeline]');
+  const buttons = Array.from(document.querySelectorAll('[data-pzp-filter]'));
+  if (!list || !buttons.length) return;
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const site = btn.dataset.pzpFilter === 'site';
+      list.classList.toggle('is-filter-site', site);
+      buttons.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+  });
+}
+
+// Navigacija kroz stranicu: označava sekciju koja je trenutno na ekranu.
+function initSectionNav() {
+  const links = Array.from(document.querySelectorAll('[data-pzp-nav-link]'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  const visible = new Set();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+    const current = links.map((a) => a.getAttribute('href').slice(1)).find((id) => visible.has(id));
+    links.forEach((a) => a.classList.toggle('is-active', a === byId.get(current)));
+  }, { rootMargin: '-90px 0px -55% 0px' });
+  byId.forEach((_, id) => {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
+  });
+}
+
 initLazyFilmography();
 initPersonVersus();
+initFilmographyFilter();
+initSectionNav();
 initPzEnhance();
