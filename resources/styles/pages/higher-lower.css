@@ -408,7 +408,9 @@ body.hl-immersive-mode {
 /* Feedback bar — bottom */
 .hl-feedback-bar {
   position: absolute;
-  bottom: 124px;
+  /* v4.3: iznad fiksne reklame (.hl-fixed-ad: bottom 12px, širina min(92vw, 560px), kreativa 980x250)
+     + 10px razmaka; ranije bottom: 124px pa je reklama prekrivala traku za ~31px. */
+  bottom: calc(12px + min(92vw, 560px) * 250 / 980 + 10px);
   left: 0;
   right: 0;
   z-index: 10;

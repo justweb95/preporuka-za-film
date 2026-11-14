@@ -110,3 +110,87 @@ if (document.readyState === 'loading') {
 } else {
   initCategorySortFilter();
 }
+
+/* ==================== STARI KOD (AJAX paginacija/sortiranje) – ISKLJUČEN ====================
+// v4.2: isključeno zbog AdSense reklama (14.11.2026) - na novoj strani se reklamna mesta nisu
+// pokretala jer stranica nije učitavana iznova. Za vraćanje: odkomentarisati blokove ispod, vratiti
+// poziv loadCategoryList(...) u handleCategorySort() i obrisati window.location.assign(...).
+*/
+
+// --- stara handleCategorySort():
+// export function handleCategorySort() {
+//   const sortValue = arguments[0];
+//   if (!allowedSortValues.includes(sortValue)) return;
+//
+//   const url = new URL(window.location.href);
+//   url.searchParams.set('sort', sortValue);
+//
+//   updateSortUi(sortValue);
+//   loadCategoryList(url.toString(), true);
+// }
+
+// --- stari listener za klik na paginaciju (bio je u initCategorySortFilter):
+//   document.addEventListener('click', (event) => {
+//     const paginationLink = event.target.closest('.category-list .pagination a');
+//     if (!paginationLink) return;
+//
+//     event.preventDefault();
+//     loadCategoryList(paginationLink.href, true, true);
+//   });
+
+// --- stara loadCategoryList() + popstate:
+// async function loadCategoryList(url, pushHistory = false, scrollToTop = false) {
+//   const currentList = document.querySelector('.category-list');
+//   if (!currentList) {
+//     window.location.href = url;
+//     return;
+//   }
+//
+//   try {
+//     setCategoryLoadingState(true);
+//
+//     const response = await fetch(url, {
+//       credentials: 'same-origin',
+//       headers: {
+//         'X-Requested-With': 'XMLHttpRequest',
+//       },
+//     });
+//
+//     if (!response.ok) {
+//       throw new Error('Failed to load category list');
+//     }
+//
+//     const html = await response.text();
+//     const parser = new DOMParser();
+//     const doc = parser.parseFromString(html, 'text/html');
+//     const nextList = doc.querySelector('.category-list');
+//
+//     if (!nextList) {
+//       throw new Error('Category list not found in response');
+//     }
+//
+//     currentList.replaceWith(nextList);
+//
+//     if (pushHistory) {
+//       window.history.pushState({}, '', url);
+//     }
+//
+//     if (scrollToTop) {
+//       window.scrollTo({
+//         top: 0,
+//         left: 0,
+//         behavior: 'auto',
+//       });
+//     }
+//   } catch (error) {
+//     console.error('Category list update failed:', error);
+//     window.location.href = url;
+//   } finally {
+//     setCategoryLoadingState(false);
+//   }
+// }
+//
+// window.addEventListener('popstate', () => {
+//   loadCategoryList(window.location.href, false);
+// });
+// ==================== KRAJ STAROG KODA ====================

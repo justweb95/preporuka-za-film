@@ -12,6 +12,8 @@
       src="{{ 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2/' . ltrim((string) $poster_path, '/') }}"
       alt="{{ get_the_title(($movie_ID)) }} Poster"
       class="movie-card-poster"
+      width="300" height="450"
+      {{-- v4.3: dimenzije postera rezervišu visinu kartice pre učitavanja slike (CLS na kategoriji) --}}
       onerror="this.onerror=null; this.src='{{ asset('images/blog/default-blog.webp') }}'; this.classList.add('image-error');">
     <h2>{{ get_the_title($movie_ID) }}</h2>
   </a>
