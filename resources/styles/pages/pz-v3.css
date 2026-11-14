@@ -358,3 +358,9 @@
   .pz-watch-head h2 { font-size: 18px; }
   .pz-watch-list { grid-template-columns: 1fr; }
 }
+@media (max-width: 600px) {
+  .sm-watch-teaser { gap: 10px 12px; padding: 12px 14px; }
+  .sm-watch-teaser .sm-watch-teaser-label { flex: 0 0 100%; }
+  .sm-watch-teaser .sm-watch-teaser-text { flex: 1 1 120px; min-width: 120px; white-space: normal; word-break: normal; }
+  .sm-watch-teaser .sm-watch-teaser-cta { flex: 0 0 auto; margin-left: auto; }
+}
