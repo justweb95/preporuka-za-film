@@ -5,6 +5,7 @@ import { getLoggedInUserInfo } from '@scripts/profile/profile-main.js';
 import { scrolToTop } from '@scripts/helpers/scrool-to-top-helper';
 import { cyrillicFormat } from '@scripts/partials/textFormatingControler';
 import { getFavorites, getWatched } from '@scripts/partials/single-movie-card.js';
+import { initPzEnhance } from '@scripts/partials/pz-enhance.js';
 
 // Toster
 function showToast(message) {
@@ -93,6 +94,7 @@ initPeopleCarouselNav();
 initPeopleCardGlow();
 loadSimilarMovies();
 loadVersusWidget();
+initPzEnhance();
 
 async function handleFormSubmit(e) {
   // Prevent defult behavior
@@ -266,35 +268,35 @@ function handleCommentPost(comment_data) {
 
 
 window.openTrailerPopUp = function () {
-  const trailerModal = document.querySelector('#trailer-modal');  
+  const trailerModal = document.querySelector('#trailer-modal');
+  if (!trailerModal) return;
+  const iframe = document.getElementById('youtube-player');
+  // B2: lazy - src se postavlja tek pri otvaranju.
+  if (iframe && iframe.dataset.src && !iframe.getAttribute('src')) {
+    iframe.setAttribute('src', iframe.dataset.src);
+  }
   scrolToTop();
-  
-  // Show the modal
+
   trailerModal.showModal();
 
-  // Close button functionality
   const closeModalBtn = document.getElementById('closeModalBtn');
-
   closeModalBtn.onclick = function() {
       trailerModal.close();
-      stopVideo()
+      stopVideo();
   };
 
-  // Close modal when clicking outside of it
   trailerModal.addEventListener('click', function(event) {
       if (event.target === trailerModal) {
           trailerModal.close();
-          stopVideo()
+          stopVideo();
       }
   });
 }
 
-// Function to stop the YouTube video
+// Zaustavlja video: uklanja src (sledeće otvaranje ga ponovo postavlja iz data-src).
 function stopVideo() {
   const iframe = document.getElementById('youtube-player');
-  const src = iframe.src;
-  iframe.src = '';
-  iframe.src = src;
+  if (iframe) iframe.removeAttribute('src');
 }
 
 async function loadMissingMovieDescription() {

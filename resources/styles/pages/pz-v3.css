@@ -1,0 +1,283 @@
+/* =========================================================================
+   B2/B3 (SEO šabloni v3): nove sekcije na stranici filma i glumca.
+   Pravila: ništa u vrhu stranice se ne animira; bez pomeranja sadržaja (CLS) -
+   slike imaju width/height, fade-in samo na sekcijama ispod prvog ekrana;
+   prefers-reduced-motion isključuje animacije.
+   ========================================================================= */
+
+/* ---------- Zajedničko ---------- */
+.pz-reveal.pz-reveal-armed {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.pz-reveal.pz-reveal-armed.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-reveal.pz-reveal-armed { opacity: 1; transform: none; transition: none; }
+}
+
+.pz-section-title,
+.sm-watch-section h2,
+.sm-trailer-section h2,
+.sm-lists-section h2 {
+  color: var(--Light, #EDFEEC);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* ---------- Hero filma: H1 + originalni naslov ---------- */
+.sm-info-content-title-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.sm-info-content-subtitle {
+  color: #B3C2CD;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+}
+.sm-review-link {
+  color: var(--Green, #18BF7C);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+/* ---------- Gde gledati ---------- */
+.sm-watch-section {
+  padding: 40px 0 8px;
+}
+.sm-watch-holder {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sm-watch-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sm-watch-countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sm-watch-country {
+  border: 1px solid var(--Grey, #22374A);
+  background: transparent;
+  color: #B3C2CD;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+  &:hover { border-color: var(--Green, #18BF7C); color: var(--Light, #EDFEEC); }
+  &.is-active {
+    background: var(--Green, #18BF7C);
+    border-color: var(--Green, #18BF7C);
+    color: #06131E;
+  }
+}
+.sm-watch-panel {
+  background: #152533;
+  border-radius: 12px;
+  padding: 20px;
+}
+.sm-watch-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.sm-watch-group-title {
+  color: var(--Light, #EDFEEC);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.sm-watch-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-watch-provider a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+  border-radius: 10px;
+  color: var(--Light, #EDFEEC);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background-color .2s ease;
+  img {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    flex: 0 0 46px;
+    background: #0d1c28;
+  }
+  &:hover { background: #1c3043; }
+}
+.sm-watch-empty {
+  color: #B3C2CD;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 16px;
+}
+.sm-watch-source {
+  color: #8FA3B3;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 13px;
+  a { color: #B3C2CD; }
+}
+
+/* ---------- Trejler (slika umesto iframe-a dok se ne klikne) ---------- */
+.sm-trailer-section {
+  padding: 32px 0 8px;
+}
+.sm-trailer-holder {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sm-trailer-frame {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0d1c28;
+  iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+.sm-trailer-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .4s ease, filter .4s ease;
+  }
+  &:hover img { transform: scale(1.03); filter: brightness(.85); }
+}
+.sm-trailer-play-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform .2s ease;
+  .sm-trailer-play:hover & { transform: translate(-50%, -50%) scale(1.08); }
+}
+.sm-trailer-note {
+  color: #8FA3B3;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-trailer-play img, .sm-trailer-play-icon { transition: none; }
+}
+
+/* ---------- Ovaj film je na našim listama ---------- */
+.sm-lists-section {
+  padding: 32px 0;
+}
+.sm-lists-holder {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sm-lists-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.sm-lists-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  background: #152533;
+  text-decoration: none;
+  transition: transform .2s ease, background-color .2s ease;
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  &:hover { transform: translateY(-3px); background: #1c3043; }
+}
+.sm-lists-meta {
+  color: var(--Green, #18BF7C);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sm-lists-title {
+  color: var(--Light, #EDFEEC);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---------- Footer: TMDB atribucija ---------- */
+.footer-tmdb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #8FA3B3;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  img { display: block; width: 90px; height: 12px; }
+}
+
+@media (max-width: 768px) {
+  .pz-section-title,
+  .sm-watch-section h2,
+  .sm-trailer-section h2,
+  .sm-lists-section h2 { font-size: 22px; }
+  .sm-watch-panel { padding: 14px; }
+}
+
+/* Hero: "Gde gledati" (ranije mrtvo dugme "Gledaj kod nas" sa oznakom "Uskoro") */
+.sm-info-cta-where {
+  scroll-margin-top: 90px;
+}
+#gde-gledati { scroll-margin-top: 90px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#gde-gledati) { scroll-behavior: smooth; }
+}

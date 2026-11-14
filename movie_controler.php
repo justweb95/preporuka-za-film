@@ -162,6 +162,11 @@ add_action( 'init', 'create_movie_post_type', 0 );
         update_post_meta( $post_id, 'original_title', sanitize_text_field( $data['original_title'] ) );
         update_post_meta( $post_id, 'our_recommendations', 'false' );
 
+        // B2: odmah i dostupnost (RS/HR/BA/ME/MK) - isti keširani TMDB odgovor, bez novog poziva.
+        if ( function_exists( 'pzfilm_movie_backfill_one' ) ) {
+            pzfilm_movie_backfill_one( $post_id );
+        }
+
         wp_send_json_success( array(
             'message'  => 'Movie created successfully!',
             'post_url' => get_permalink( $post_id ),

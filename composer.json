@@ -40,7 +40,8 @@
   },
   "require": {
     "php": ">7.0.0",
-    "roots/acorn": "^4.3"
+    "roots/acorn": "^4.3",
+    "woocommerce/action-scheduler": "^3.9"
   },
   "require-dev": {
     "laravel/pint": "^1.13"

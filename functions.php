@@ -96,6 +96,10 @@ require_once get_template_directory() . '/movie_controler.php';
 // SEO: jedan izvor za svaki head tag (tema + Yoast), vidi seo-controller.php
 require_once get_template_directory() . '/seo-controller.php';
 
+// B2: stranica filma (dostupnost, trejler, veza sa postovima, SEO) + admin alati / WP-CLI
+require_once get_template_directory() . '/movie-page.php';
+require_once get_template_directory() . '/admin-tools.php';
+
 // Not Activated User Redirect
 require_once get_template_directory() . '/auth-controller.php';
 

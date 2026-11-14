@@ -171,21 +171,11 @@
 			}
  
 			if (is_singular('movie')) {
-				$movie_title = get_the_title();
-				$movie_excerpt = get_the_excerpt();
-				if (empty($movie_excerpt)) {
-					$movie_excerpt = wp_trim_words(wp_strip_all_tags((string) get_the_content()), 25, '...');
-				}
-
-				$meta_title = $movie_title . ' - Recenzija, Opis i Gde Gledati';
-				$og_title = $movie_title;
-				$meta_description = trim($movie_excerpt . ' Pogledajte recenziju, ocenu i saznajte gde mozete pogledati film ' . $movie_title . '.');
-				
-				// ✅ FIX: Ensure meta_description nije duzi od 160 karaktera
-				if (strlen($meta_description) > 160) {
-					$meta_description = substr($meta_description, 0, 157) . '...';
-				}
-				
+				// B2: title/description iz podataka (movie-page.php -> pzfilm_movie_seo).
+				$pz_movie_seo = pzfilm_movie_seo(get_the_ID());
+				$meta_title = $pz_movie_seo['meta_title'];
+				$og_title = $pz_movie_seo['title'] . ($pz_movie_seo['year'] ? ' (' . $pz_movie_seo['year'] . ')' : '');
+				$meta_description = $pz_movie_seo['meta_description'];
 				$og_type = 'video.movie';
 
 				$featured_image = get_the_post_thumbnail_url(get_the_ID(), 'large');
@@ -195,6 +185,7 @@
 
 				$poster_path = get_post_meta(get_the_ID(), 'poster_path', true);
 				if (!empty($poster_path)) {
+					$poster_path = '/' . ltrim($poster_path, '/');
 					if (empty($og_image)) {
 						$og_image = 'https://media.themoviedb.org/t/p/w780' . $poster_path;
 					}
@@ -331,59 +322,8 @@
  
 			$page_schema = null;
 			if (is_singular('movie')) {
-				$poster_path = get_post_meta(get_the_ID(), 'poster_path', true);
-				$image = !empty($poster_path) ? ('https://media.themoviedb.org/t/p/w780' . $poster_path) : $og_image;
-				$release_date = get_post_meta(get_the_ID(), 'release_date', true);
-				$movie_rating = get_post_meta(get_the_ID(), 'movie_rating', true);
-				$imdb_rating = get_post_meta(get_the_ID(), 'imdb_rating', true);
-				$vote_average = get_post_meta(get_the_ID(), 'vote_average', true);
-				$vote_count = get_post_meta(get_the_ID(), 'vote_count', true);
-				$rating_value = '';
-				$best_rating = 10;
-				$rating_count = (int) get_comments_number(get_the_ID());
-
-				if ($movie_rating !== '') {
-					$rating_value = $movie_rating;
-					$best_rating = 5;
-				} elseif ($imdb_rating !== '') {
-					$rating_value = $imdb_rating;
-					$best_rating = 10;
-				} elseif ($vote_average !== '') {
-					$rating_value = $vote_average;
-					$best_rating = 10;
-				}
-
-				if ($rating_count <= 0) {
-					$rating_count = (int) $vote_count;
-				}
- 
-				$page_schema = [
-					'@context' => 'https://schema.org',
-					'@type' => 'Movie',
-					'name' => get_the_title() ?: '',
-					'description' => $meta_description,
-					'url' => $meta_url,
-					'image' => $image,
-				];
- 
-				if (!empty($release_date)) {
-					$page_schema['datePublished'] = $release_date;
-				}
- 
-				if ($rating_value !== '' && $rating_count > 0) {
-					$rating = (float) $rating_value;
-					$count = (int) $rating_count;
-					
-					if ($rating >= 0 && $rating <= $best_rating && $count > 0) {
-						$page_schema['aggregateRating'] = [
-							'@type' => 'AggregateRating',
-							'ratingValue' => $rating,
-							'ratingCount' => $count,
-							'bestRating' => $best_rating,
-							'worstRating' => 0,
-						];
-					}
-				}
+				// B2: Movie JSON-LD (aggregateRating samo iz naših ocena u komentarima).
+				$page_schema = $pz_movie_seo['schema'];
 			} elseif (is_singular('pz_person')) {
 				$cache = get_post_meta(get_the_ID(), 'tmdb_person_cache', true);
 				$details = is_array($cache) ? ($cache['details'] ?? []) : [];

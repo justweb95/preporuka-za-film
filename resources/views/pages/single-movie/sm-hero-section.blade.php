@@ -4,8 +4,8 @@
   $movie_id = $movie->ID;
 
   // Get the title of the movie (post title) and sanitize it
-  $title = get_the_title($movie);
-  $title = strtok($title, '&'); // Remove everything after '&'
+  // B2: pun naslov (ranije strtok(..., '&') je sekao naslove sa entitetima, npr. "Top Gan &#8211; Maverik" -> "Top Gan").
+  $title = html_entity_decode(get_the_title($movie), ENT_QUOTES, 'UTF-8');
   // Get the 'genres' meta field
   $genres = get_post_meta($movie->ID, 'genres', true);
   // Poster Path
@@ -93,6 +93,15 @@
 
   $average_rating = $total_comments > 0 ? round($total_ratings / $total_comments, 1) : 0;
 
+  // B2: originalni naslov, video (trejler ili drugi video), recenzija, podela sa linkovima.
+  $pz_seo = pzfilm_movie_seo($movie_id);
+  $pz_video = $pz_seo['video'];
+  $video_url = $pz_video['key'] ?? $video_url;
+  $pz_subtitle = array_values(array_filter([
+    $pz_seo['show_original'] ? $pz_seo['original'] : '',
+    $pz_seo['year'],
+  ]));
+
 
 @endphp
 
@@ -163,12 +172,20 @@
     <article class="sm-info" >
       <div class="sm-info-poster">
         <img src="{{ 'https://media.themoviedb.org/t/p/w300_and_h450_bestv2/' . $poster_path }}" alt="{{ $title }}">
-        <p class="copyrights">© 2024 TMDb − All rights reserved.</p>
+        <p class="copyrights">Poster: TMDB</p>
       </div>
       <div class="sm-info-content">
         {{-- Single Movie Title --}}
         <div class="sm-info-content-title-holder">
-          <h2 class="sm-info-content-title" id="sm-info-content-title">{{ $title }}</h2>
+          <div class="sm-info-content-title-text">
+            <h1 class="sm-info-content-title" id="sm-info-content-title">{{ $title }}</h1>
+            @if(!empty($pz_subtitle))
+              <p class="sm-info-content-subtitle"><span lang="{{ $pz_seo['show_original'] ? 'en' : 'sr' }}">{{ implode(' · ', $pz_subtitle) }}</span></p>
+            @endif
+            @if(!empty($pz_seo['review_id']))
+              <a class="sm-review-link" href="{{ get_permalink($pz_seo['review_id']) }}">Pročitaj našu recenziju →</a>
+            @endif
+          </div>
           <div class="sm-info-imdb-rating-holder">
             <span>
               <svg class="star-gold" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -307,14 +324,16 @@
 
         {{-- sm-info CTA --}}
         <div class="sm-info-content-cta" id="sm-info-content-cta">
-          <button href="#" onclick="openTrailerPopUp()" class="sm-info-cta-trailer">
+          @if($pz_video)
+          <button type="button" onclick="openTrailerPopUp()" class="sm-info-cta-trailer">
             <svg width="21" height="24" viewBox="0 0 21 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path fill-rule="evenodd" clip-rule="evenodd" d="M2.5911 3.83643V20.1636C2.5911 21.6931 4.30383 22.6054 5.5825 21.7569L17.8861 13.5934C19.0285 12.8354 19.0285 11.1646 17.8861 10.4066L5.5825 2.24306C4.30383 1.39465 2.5911 2.30693 2.5911 3.83643ZM0.666992 3.83643V20.1636C0.666992 23.2226 4.09246 25.0471 6.6498 23.3503L18.9534 15.1867C21.2382 13.6708 21.2382 10.3292 18.9534 8.81325L6.6498 0.649686C4.09245 -1.04714 0.666992 0.777436 0.666992 3.83643Z" fill="white"/>
             </svg>              
-            Trejler
+            {{ $pz_video['is_trailer'] ? 'Trejler' : 'Video' }}
           </button>
+          @endif
 
-          <a href="https://www.amazon.com/gp/video/primesignup?tag=preporukazafi-20" class="sm-info-cta-affiliate-amazon">
+          <a href="https://www.amazon.com/gp/video/primesignup?tag=preporukazafi-20" class="sm-info-cta-affiliate-amazon" rel="sponsored noopener" target="_blank">
             <svg width="28" height="24" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M21.2544 14.6446L20.4201 13.3693C20.1629 12.9763 20.0261 12.5182 20.0261 12.0501V6.6935C20.0261 4.55533 20.1828 0 14.0099 0C8.98833 0 7.43549 2.64661 6.95535 4.28356C6.76472 4.93344 7.21268 5.59516 7.89332 5.66462L9.83964 5.86321C10.2978 5.90993 10.7371 5.66946 10.9358 5.25856C11.3131 4.47813 11.9707 3.31586 14.0001 3.31586C14.7864 3.31586 15.8919 3.64471 15.8919 4.60623C15.8919 6.00137 15.89 6.66257 15.89 6.66257C15.8953 6.95372 15.6581 7.19262 15.3636 7.19262H13.4612C12.0258 7.19262 6.57129 7.9206 6.57129 13.3149C6.57129 18.7091 12.3592 18.0885 12.7435 17.9994C13.4605 17.8332 14.8038 17.348 16.0662 16.1575C16.2783 15.9575 16.6167 15.975 16.8009 16.2004L17.8204 17.448C18.2166 17.9329 18.9456 17.9839 19.407 17.559L21.0827 16.0155C21.4684 15.6601 21.5408 15.0823 21.2544 14.6446ZM12.887 14.344C10.9492 14.344 11.0044 12.6113 11.4516 11.7888C11.8699 11.0192 12.9752 9.65487 15.9426 9.56195L15.9686 10.9936C15.988 12.0578 15.4929 13.0801 14.6127 13.6925C14.0673 14.0721 13.4722 14.344 12.887 14.344Z" fill="white"/>
               <path d="M0.115567 19.2707C-0.179131 19.0074 0.141563 18.541 0.497823 18.7145C3.00166 19.9343 7.7154 21.8201 12.9259 21.8201C18.2505 21.8201 22.7051 20.5623 24.9471 19.7861C25.3116 19.6599 25.5743 20.1318 25.2742 20.3722C23.4954 21.797 19.6756 24.0011 13.0659 24.0011C6.48092 24.0011 2.20355 21.1367 0.115567 19.2707Z" fill="#FFAC35"/>
@@ -322,7 +341,7 @@
             </svg>
             Gledaj na Amazonu
           </a>
-          <a href="#" class="sm-info-cta-affiliate-netflix">
+          <a href="#gde-gledati" class="sm-info-cta-where">
             <svg class="preporuka-svg" width="28" height="24" viewBox="0 0 42 48" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path fill-rule="evenodd" clip-rule="evenodd" d="M21 42C32.598 42 42 32.598 42 21C42 9.40202 32.598 0 21 0C9.40202 0 0 9.40202 0 21V42L5.37209 47.3721V35.0277V21C5.37209 12.3689 12.3689 5.37209 21 5.37209C29.6311 5.37209 36.6279 12.3689 36.6279 21C36.6279 29.6311 29.6311 36.6279 21 36.6279C16.0595 36.6279 11.6545 34.3354 8.7907 30.7562V38.088C12.2312 40.5506 16.4463 42 21 42Z" fill="url(#paint0_linear_555_20)"/>
               <path fill-rule="evenodd" clip-rule="evenodd" d="M20.9993 33.2086C27.7424 33.2086 33.2086 27.7424 33.2086 20.9993C33.2086 14.2563 27.7424 8.79004 20.9993 8.79004C14.2563 8.79004 8.79004 14.2563 8.79004 20.9993C8.79004 27.7424 14.2563 33.2086 20.9993 33.2086ZM19.5471 13.07C20.2888 14.3548 19.8487 15.9975 18.5639 16.7392C17.2792 17.481 15.6365 17.0408 14.8947 15.7561C14.153 14.4714 14.5932 12.8286 15.8779 12.0869C17.1626 11.3451 18.8054 11.7853 19.5471 13.07ZM27.1169 26.1812C27.8586 27.4659 27.4184 29.1087 26.1337 29.8504C24.849 30.5922 23.2062 30.152 22.4645 28.8673C21.7228 27.5825 22.1629 25.9398 23.4477 25.198C24.7324 24.4563 26.3751 24.8965 27.1169 26.1812ZM23.4477 16.7392C22.163 15.9975 21.7228 14.3548 22.4645 13.07C23.2063 11.7853 24.849 11.3451 26.1338 12.0869C27.4185 12.8286 27.8586 14.4714 27.1169 15.7561C26.3752 17.0408 24.7324 17.481 23.4477 16.7392ZM14.8948 26.1812C14.153 27.4659 14.5932 29.1087 15.8779 29.8504C17.1627 30.5922 18.8054 30.152 19.5471 28.8673C20.2889 27.5825 19.8487 25.9398 18.564 25.198C17.2793 24.4563 15.6365 24.8965 14.8948 26.1812ZM25.8831 20.9997C25.8831 22.4831 27.0857 23.6857 28.5692 23.6857C30.0526 23.6857 31.2552 22.4831 31.2552 20.9997C31.2552 19.5162 30.0526 18.3136 28.5692 18.3136C27.0857 18.3136 25.8831 19.5162 25.8831 20.9997ZM13.4296 23.6857C11.9462 23.6857 10.7436 22.4831 10.7436 20.9997C10.7436 19.5162 11.9462 18.3136 13.4296 18.3136C14.9131 18.3136 16.1157 19.5162 16.1157 20.9997C16.1157 22.4831 14.9131 23.6857 13.4296 23.6857Z" fill="white"/>
@@ -333,7 +352,7 @@
               </linearGradient>
               </defs>
             </svg>                
-            Gledaj kod nas
+            Gde gledati
           </a>
         </div>
       </div>
@@ -384,12 +403,21 @@
 	          @endforeach
 	        @else
 	          <p class='sm-people-loader' data-sm-people-loader></p>
+	          @php $pz_cast_links = pzfilm_person_links_by_names(array_slice($cast ?: [], 0, 16)); @endphp
 	          @forelse(array_slice($cast, 0, 16) as $actor)
-	            <div class='sm-person-card sm-person-card--skeleton' aria-hidden='true'>
-	              <span class='sm-person-avatar'><span class='sm-person-initials'>{{ substr($actor, 0, 1) }}</span></span>
+	            @if(!empty($pz_cast_links[$actor]))
+	              <a class='sm-person-card sm-person-card--skeleton' href='{{ $pz_cast_links[$actor] }}'>
+	                <span class='sm-person-avatar'><span class='sm-person-initials'>{{ mb_substr($actor, 0, 1) }}</span></span>
+	                <span class='sm-person-name'>{{ $actor }}</span>
+	                <span class='sm-person-meta'>Glumac</span>
+	              </a>
+	            @else
+	            <div class='sm-person-card sm-person-card--skeleton'>
+	              <span class='sm-person-avatar' aria-hidden='true'><span class='sm-person-initials'>{{ mb_substr($actor, 0, 1) }}</span></span>
 	              <span class='sm-person-name'>{{ $actor }}</span>
 	              <span class='sm-person-meta'>Glumac</span>
 	            </div>
+	            @endif
 	          @empty
 	            <div class='sm-person-card sm-person-card--skeleton' aria-hidden='true'>
 	              <span class='sm-person-avatar'><span class='sm-person-initials'>?</span></span>
