@@ -1,4 +1,4 @@
-<section class="home-pros" data-pz-bg="svemir">
+<section class="home-pros">
   <div class="home-pros-holder container">
     <article class="standard-search">
       <span class="standard-search-heading">

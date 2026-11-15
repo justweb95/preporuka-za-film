@@ -1,9 +1,13 @@
 footer {
-  padding: 40px 0px 24px;
-  background-image: url('../images/partials/footer-background.webp');
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
+  /* v4.7: slika samo iza donjeg dela futera; sekcija sa CTA je na običnoj pozadini kao susedne sekcije */
+  padding: 40px 0px 0px;
+  .footer-bottom {
+    padding: 40px 0px 24px;
+    background-image: url('../images/partials/footer-background.webp');
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
   .footer-holder {
     .footer-cta {
       margin: 120px auto 100px;

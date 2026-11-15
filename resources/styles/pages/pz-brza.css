@@ -280,8 +280,8 @@
    - Desktop/tablet: dok ništa nije izabrano, čipovi stoje uz desnu ivicu (preko rezervisane, nevidljive zone
      dugmadi). Posle izbora pojave se Poništi i Nastavi, a čipovi klize ulevo SAMO preko transform: translateX
      (oko 200 ms) - raspored se ne menja, ništa drugo na stranici se ne pomera.
-   - "Nastavi": bela slova i strelica na tamnijoj zelenoj (#0D7F53, kontrast 5,0:1, WCAG AA).
-   - Pozadina: varijanta A (filmska traka) ili B (tačkice) - samo CSS, bez slike sa servera.
+   - "Nastavi": bela slova i strelica na zelenoj boji sajta (var(--Green)).
+   - Pozadina: filmska traka (varijanta A, Pavle izabrao u v4.7) - samo CSS, bez slike sa servera.
    - Telefon: fiksna visina 150 px; dugmad se pojavljuju u redu nadnaslova (nadnaslov se tada sakrije).
    ========================================================================= */
 .pz-brza {
@@ -300,18 +300,11 @@
     radial-gradient(120% 160% at 0% 0%, rgba(24, 191, 124, 0.34) 0%, rgba(24, 191, 124, 0) 55%),
     linear-gradient(100deg, #10394a 0%, #13314a 50%, #172a44 100%);
 }
-/* Varijanta B: zeleno-tirkizni gradijent + suptilne tačkice, zelena linija levo */
-.pz-brza--b {
-  background:
-    radial-gradient(rgba(237, 254, 236, 0.13) 1px, transparent 1.6px) 0 0 / 16px 16px,
-    linear-gradient(115deg, rgba(24, 191, 124, 0.38) 0%, rgba(24, 191, 124, 0.08) 45%, rgba(24, 191, 124, 0) 70%),
-    linear-gradient(100deg, #12394a 0%, #142f47 60%, #1a2c4a 100%);
-  border-left: 4px solid var(--Green, #18BF7C);
-}
 
-/* "Nastavi" - bela slova, AA kontrast */
-.pz-brza .pz-brza-next { background: #0D7F53; color: #fff; }
-.pz-brza .pz-brza-next:hover, .pz-brza .pz-brza-next:focus-visible { background: #0B6E47; }
+/* "Nastavi" - zelena boja sajta (ista promenljiva kao logo i nadnaslov), bela slova i strelica (Pavle, v4.7).
+   Kontrast belog na #18BF7C je 2,39:1 (ispod WCAG AA 4,5:1) - alternativa sa tamnoplavim slovima u izveštaju v4.7. */
+.pz-brza .pz-brza-next { background: var(--Green, #18BF7C); color: #fff; }
+.pz-brza .pz-brza-next:hover, .pz-brza .pz-brza-next:focus-visible { background: #22d18d; }
 .pz-brza .pz-brza-next svg { color: #fff; }
 
 /* Čipovi uz desnu ivicu dok nema izbora; klizanje ulevo posle izbora */

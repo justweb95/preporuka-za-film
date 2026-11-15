@@ -1,5 +1,7 @@
 <footer class="footer">
-  <div class="footer-holder container">
+  {{-- v4.7: gornji deo (reklama + "Najbrža besplatna preporuka za film") je na običnoj pozadini stranice;
+       slika futera (footer-background.webp, postoji od ranije) je samo iza donjeg dela (.footer-bottom). --}}
+  <div class="footer-holder footer-top container">
 
     {{-- Baner placeholder --}}
     @include('placements/horizontal-980-250', ['ad_slot' => 'footer-horizontal'])
@@ -9,12 +11,15 @@
       @include('placements.mobile-inline', ['ad_slot' => 'mobile-footer'])
     </div>
 
-    <section class="footer-cta" data-pz-bg="grad">
+    <section class="footer-cta">
       <h2 class="footer-title">Najbrža besplatna preporuka za film</h2>
       <p class="footer-text">Odgovorite na 6 kratkih pitanja, i uživajte u najboljim filmovima za vas.</p>
       <a href="{{ pzfilm_anketa_url('futer') }}" class="footer-btn" data-pz-cta="futer" data-cta-type="dugme" data-cta-click>Brza preporuka</a>
     </section>
-    
+  </div>
+
+  <div class="footer-bottom">
+  <div class="footer-holder container">
     <ul class="footer-content">
       <li class="footer-logo">
         <img class="desktop-logo" src="@asset('images/partials/preporuka-za-film-logo.svg')" alt="Footer Logo" loading="lazy">
@@ -58,7 +63,7 @@
       <a href="https://www.themoviedb.org/" target="_blank" rel="noopener nofollow" aria-label="TMDB">
         <img src="@asset('images/partials/tmdb-logo.svg')" alt="TMDB" width="90" height="12" loading="lazy" decoding="async">
       </a>
-      <span>This product uses the TMDB API but is not endorsed or certified by TMDB. Podaci o filmovima i glumcima: TMDB; podaci o dostupnosti na servisima: JustWatch.</span>
+      <span>This product uses the TMDB API but is not endorsed or certified by TMDB. Podatke o filmovima i glumcima obezbeđuje TMDB, a podatke o dostupnosti na servisima JustWatch.</span>
     </p>
     <div class="footer-info">
       <p class="footer-par">Copyright © 2026 preporukazafilm.com. Sva prava zadržana</p>
@@ -80,4 +85,5 @@
         Pratite nas na Instagramu</a>  
     </div>
   </div>
+</div>
 </footer>

@@ -23,7 +23,7 @@
 @endphp
 
 @if(!empty($pz_cluster))
-  <section class="blog_list pz-cat-blogs{{ $pz_is_carousel ? ' is-carousel' : '' }}" aria-labelledby="pz-cat-blogs-title" data-pz-carousel data-pz-bg="pustinja">
+  <section class="blog_list pz-cat-blogs{{ $pz_is_carousel ? ' is-carousel' : '' }}" aria-labelledby="pz-cat-blogs-title" data-pz-carousel>
     <div class="container pz-cat-blogs-head">
       <h2 id="pz-cat-blogs-title">{{ $pz_title }}</h2>
       @if($pz_is_carousel)
