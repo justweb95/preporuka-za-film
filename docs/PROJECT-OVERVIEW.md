@@ -579,8 +579,11 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - `pzfilm_genre_names()` / `pzfilm_genre_best()` / `pzfilm_genre_plural()` (functions.php) – jedina mapa naziva žanrova.
   `pzfilm_fix_digraphs()` + filter `get_term` (frontend i AJAX) – „LJubavni“ → „Ljubavni“.
 - `authors.php` – `pzfilm_author_avatar()`, meta `pz_author_photo`, Person.image, 404 za autora bez postova.
-- Traka: varijanta pozadine `PZFILM_BRZA_TRAKA` (brza-preporuka.php), pregled `?pz_traka=` (localhost/urednik).
-- Pozadine sekcija: `pz-sections.css` + `partials/section-bg.js` (`data-pz-bg="svemir|pustinja|grad"`), slike u
-  `resources/images/sections/`.
 - Block CSS (wp-block-library, global-styles) samo na stranicama sa blokovima (WP 7 štampa global-styles u
   wp_footer i prebacuje u head – zato se uklanja i akcija `wp_footer`).
+
+## Runda v4.7 (2026-11-15) — grana `feature/seo-v4.7`
+
+- Pozadine sekcija iz v4.6 povučene (nema pz-sections.css, section-bg.js ni slika sections/).
+- Futer: `.footer-top` (reklama + CTA, obična pozadina) i `.footer-bottom` (slika footer-background.webp).
+- Traka: samo pozadina `.pz-brza--a`; „Nastavi“ = var(--Green), bela slova.

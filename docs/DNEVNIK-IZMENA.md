@@ -4,6 +4,10 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-15 (v4.7) | Pozadine sekcija | v4.6: naizmenične trake, gradijenti i 3 pozadinske slike (početna, kategorija, film, post, /blog/, autor) | Povučeno u celosti – stanje kao pre v4.6; slike izbačene iz teme i paketa |
+| 2026-11-15 (v4.7) | Sekcija pre futera „Najbrža besplatna preporuka za film“ | Iza nje slika futera (footer-background.webp, postoji od ranije) + u v4.6 još bg-grad | Obična pozadina stranice; slika futera samo iza donjeg dela futera (logo, linkovi, TMDB, copyright) |
+| 2026-11-15 (v4.7) | Traka – varijanta i „Nastavi“ | Varijante A i B; „Nastavi“ #0D7F53 | Samo A (filmska traka); „Nastavi“ var(--Green) #18BF7C, bela slova i strelica (kontrast 2,39:1, alternativa sa tamnim slovima u izveštaju) |
+| 2026-11-15 (v4.7) | Futer – TMDB | Logo iznad, tekst centriran; „Podaci o filmovima i glumcima: TMDB; …: JustWatch.“ | Logo levo, tekst desno poravnat levo (na uskom telefonu ispod logotipa); „Podatke o filmovima i glumcima obezbeđuje TMDB, a podatke o dostupnosti na servisima JustWatch.“ |
 | 2026-11-15 (v4.6) | Traka „Ne znaš šta da gledaš?“ | Čipovi odmah do zone dugmadi (prazno desno), „Nastavi“ tamna slova na zelenoj, tamna pozadina kao stranica, na telefonu 212 px | Čipovi uz desnu ivicu, posle izbora klize ulevo (translateX 200 ms, ništa se ne pomera); „Nastavi“ bela slova na #0D7F53 (kontrast 5,0:1); pozadina A (filmska traka) ili B (tačkice), samo CSS; telefon 150 px fiksno |
 | 2026-11-15 (v4.6) | Sekcije (početna, kategorija, film, post, /blog/) | Sve u istoj tamnoplavoj boji, sekcije se stapaju | Naizmenične svetlije trake + tanka zelena linija; 3 pozadinske slike ispod pregiba (WebP 12–36 KB, backdrop-i iz baze, tamni preliv, lazy preko IntersectionObserver) |
 | 2026-11-15 (v4.6) | /blog/ filter | „Katekorija:“ i „Sve Kategorije“ | „Kategorija“ i „Sve kategorije“ |
