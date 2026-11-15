@@ -180,3 +180,110 @@
 @media (prefers-reduced-motion: reduce) {
   .blog_list.pz-cat-blogs.is-carousel .pz-cat-blogs-track { scroll-behavior: auto; }
 }
+
+/* =========================================================================
+   v4.9: igre - okvir samo na početnom ekranu, panel posle igre, tajmer i niz (Pogodi film),
+   liste najboljih, korak sa žanrom, oznaka NOVO u kvizu, obaveštenje iznad zaglavlja.
+   ========================================================================= */
+
+/* (1) Okvir "Kako se igra" se sakriva kad igra počne (klasa na <body> iz JS-a igre) */
+body.pz-game-started .pz-game-about { display: none; }
+
+/* (2) Panel posle igre - kartica kao blok na dnu filma */
+.pz-game-panel {
+  margin: 20px 0 8px;
+  padding: 22px 20px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, rgba(24, 191, 124, .14) 0%, rgba(245, 124, 54, .12) 100%);
+  border: 1px solid rgba(255, 255, 255, .1);
+  text-align: center;
+  font-family: "Red Hat Display", sans-serif;
+  color: #EDFEEC;
+}
+.pz-game-panel-status { display: grid; gap: 4px; margin-bottom: 14px; }
+.pz-game-panel-line { margin: 0; font-size: 15px; font-weight: 600; color: rgba(237, 254, 236, .85); }
+.pz-game-panel-line.pz-game-panel-result { font-size: 18px; font-weight: 800; color: #fff; }
+.pz-game-panel-countdown { font-variant-numeric: tabular-nums; min-height: 20px; }
+.pz-game-panel-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.pz-game-panel .pz-share-btn, .pz-game-panel-extra {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 28px; border-radius: 80px; border: 2px solid var(--Green, #18BF7C);
+  background: var(--Green, #18BF7C); color: #fff;
+  font: 800 15px/1.2 "Red Hat Display", sans-serif; text-transform: uppercase; cursor: pointer;
+  transition: background-color .2s ease, box-shadow .2s ease;
+  &:hover, &:focus-visible { background: transparent; box-shadow: 0 0 14px var(--Green, #18BF7C); }
+}
+.pz-game-panel-extra { background: var(--Orange, #F57C36); border-color: var(--Orange, #F57C36); &:hover, &:focus-visible { box-shadow: 0 0 14px var(--Orange, #F57C36); } }
+.pz-game-panel-title { margin: 18px 0 10px; font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: rgba(237, 254, 236, .7); }
+.pz-game-panel-games { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pz-game-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 14px;
+  background: #12293B; border: 1px solid rgba(24, 191, 124, .28);
+  color: #EDFEEC; font: 700 14px/1.2 "Red Hat Display", sans-serif; text-decoration: none;
+  transition: border-color .2s ease, background-color .2s ease;
+  svg { color: var(--Green, #18BF7C); flex: 0 0 auto; }
+  &:hover, &:focus-visible { border-color: var(--Green, #18BF7C); background: #163248; }
+  &:focus-visible { outline: 2px solid var(--Green, #18BF7C); outline-offset: 2px; }
+}
+.hl-fullscreen-game > .pz-game-panel {
+  position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px)); z-index: 5; background-color: rgba(6, 19, 30, .94);
+}
+.pz-game-panel--result { margin: 24px auto 8px; max-width: 640px; }
+
+/* (3) Pogodi film - tajmer, niz, liste */
+.pf-timer { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; font: 800 16px/1 "Red Hat Display", sans-serif; color: #EDFEEC; font-variant-numeric: tabular-nums; }
+.pf-timer-text { min-width: 40px; }
+.pf-timer-track { position: relative; flex: 1; height: 8px; border-radius: 8px; background: rgba(237, 254, 236, .12); overflow: hidden; }
+.pf-timer-bar { position: absolute; inset: 0; background: var(--Green, #18BF7C); transform-origin: left center; transition: transform 1s linear, background-color .3s ease; }
+.pf-timer.is-low .pf-timer-bar { background: var(--Orange, #F57C36); }
+.pf-timer.is-low { color: var(--Orange, #F57C36); }
+.pf-run-info { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; font: 700 14px "Red Hat Display", sans-serif; color: #EDFEEC; }
+.pf-lives { display: inline-flex; gap: 4px; color: #ff5d6c; .is-lost { color: rgba(237, 254, 236, .2); } }
+.pf-lb-tabs { display: flex; gap: 8px; margin: 0 0 12px; }
+.pf-lb-tab {
+  padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(237, 254, 236, .28); background: transparent;
+  color: #EDFEEC; font: 700 14px "Red Hat Display", sans-serif; cursor: pointer;
+  &[aria-pressed="true"] { background: var(--Green, #18BF7C); border-color: var(--Green, #18BF7C); color: #fff; }
+  &:focus-visible { outline: 2px solid var(--Green, #18BF7C); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .pf-timer-bar { transition: none; } }
+
+/* (5) Korak sa žanrom */
+.pz-genre-step { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: rgba(3, 10, 16, .72); }
+.pz-genre-step-box {
+  position: relative; width: min(560px, 100%); padding: 28px 24px 22px; border-radius: 18px;
+  background: #0E2232; border: 1px solid rgba(24, 191, 124, .28); text-align: center; font-family: "Red Hat Display", sans-serif;
+}
+.pz-genre-step-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #B3C2CD; cursor: pointer; &:hover, &:focus-visible { color: #fff; background: rgba(237, 254, 236, .08); } }
+.pz-genre-step-kicker { margin: 0; color: var(--Green, #18BF7C); font-size: 13px; font-weight: 800; }
+.pz-genre-step-title { margin: 6px 0 18px; color: #fff; font: 700 20px/1.3 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif; }
+.pz-genre-step-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pz-genre-step-msg { min-height: 22px; margin: 14px 0 0; color: #F5B58A; font-size: 14px; font-weight: 600; }
+
+/* (6) Kviz - oznaka NOVO */
+.movie-quiz-card { position: relative; }
+.movie-quiz-new {
+  position: absolute; top: 10px; left: 10px; z-index: 2; padding: 4px 10px; border-radius: 999px;
+  background: var(--Orange, #F57C36); color: #fff; font: 800 12px/1.2 "Red Hat Display", sans-serif; letter-spacing: .06em;
+}
+
+/* (7) Obaveštenje iznad zaglavlja - fiksna visina; zatvoreno = skriveno pre prikaza (klasa na <html>) */
+.pz-obav {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  height: 40px; padding: 0 48px 0 16px; position: relative; overflow: hidden;
+  background: #0B2A27; border-bottom: 1px solid rgba(24, 191, 124, .35);
+  color: rgba(237, 254, 236, .9); font: 600 14px/1.2 "Red Hat Display", sans-serif;
+}
+html.pz-obav-zatvoreno .pz-obav { display: none; }
+.pz-obav-text { display: flex; align-items: center; gap: 10px; margin: 0; min-width: 0; }
+.pz-obav-text > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pz-obav-dot { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--Green, #18BF7C); }
+.pz-obav a { color: var(--Green, #18BF7C); font-weight: 800; text-decoration: underline; }
+.pz-obav-close {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent; color: rgba(237, 254, 236, .8); cursor: pointer;
+  &:hover, &:focus-visible { color: #fff; background: rgba(237, 254, 236, .1); }
+  &:focus-visible { outline: 2px solid var(--Green, #18BF7C); }
+}

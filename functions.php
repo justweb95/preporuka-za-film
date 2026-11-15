@@ -111,6 +111,7 @@ require_once get_template_directory() . '/profile-controller.php';
 
 // Game Controller
 require_once get_template_directory() . '/games-controller.php';
+require_once get_template_directory() . '/pogodi-film-v49.php'; // v4.9: tajmer, bodovi, liste najboljih, niz po žanru
 require_once get_template_directory() . '/brza-preporuka.php'; // v4.3: Brza preporuka (anketa) - pozivi
 
 // Google AdSense — konfiguracija reklamnih mesta

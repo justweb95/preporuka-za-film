@@ -12,6 +12,8 @@
 		</script>
  
 		<meta charset="utf-8">
+		{{-- v4.9 (7): obaveštenje koje je posetilac zatvorio se sakriva pre prikaza (bez pomeranja sadržaja) --}}
+		<script>try{if(localStorage.getItem('pz_obavestenje_zatvoreno')==='{{ defined('PZFILM_OBAVESTENJE_VERZIJA') ? PZFILM_OBAVESTENJE_VERZIJA : 'v1' }}')document.documentElement.classList.add('pz-obav-zatvoreno');}catch(e){}</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		
 		<?php
@@ -453,6 +455,7 @@
 		<div id="app">
 			{{-- Header --}}
 			{{-- Do not show header on my-profile page --}}
+			@include('partials.obavestenje')
 			@if (!is_page('moj-profil'))
 				@include('partials.header')
 			@endif

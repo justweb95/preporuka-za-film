@@ -196,6 +196,8 @@ function pzfilm_save_game_score_handler() {
 // proteklo vreme se prate server-side preko sesijskog transient-a (vidi pzfilm_daily_guess_start_handler).
 
 define('PZFILM_DAILY_GUESS_MAX_ATTEMPTS', 6);
+define('PZFILM_PF_ATTEMPT_SECONDS', 15); // v4.9: tajmer po pokušaju (kao filmski kviz)
+define('PZFILM_PF_GRACE_SECONDS', 3);    // v4.9: tolerancija za mrežu pri proveri vremena
 
 /**
  * Bira film dana - deterministicki po datumu (isti film ceo dan, za sve posetioce), kesirano do
@@ -386,7 +388,7 @@ function pzfilm_daily_guess_pick_options($answer_post_id, $count = 6) {
             $release_date = get_post_meta($id, 'release_date', true);
             return [
                 'post_id' => $id,
-                'title' => get_the_title($id),
+                'title' => html_entity_decode(get_the_title($id), ENT_QUOTES, 'UTF-8'), // v4.9: bez &#8230; u dugmetu
                 'year' => $release_date ? date('Y', strtotime($release_date)) : '',
             ];
         },
@@ -394,11 +396,12 @@ function pzfilm_daily_guess_pick_options($answer_post_id, $count = 6) {
     );
 }
 
+/* v4.9: staro bodovanje (zamenjeno - 70 - pokušaji*10 minus minut razmišljanja). Za vraćanje skini komentar.
 /**
  * Racuna bodove za tacan pogodak - baza po broju pokusaja (nagradjuje manje pokusaja) minus
  * kazna po proteklom vremenu kao tie-breaker (nagradjuje brzinu), kapirano da igrac nikad
  * ne izgubi sve poene za tacan pogodak.
- */
+ * /
 function pzfilm_daily_guess_calculate_score($attempts_used, $elapsed_minutes) {
     $base = 70 - ($attempts_used * 10);
     $penalty = min($elapsed_minutes, 50);
@@ -406,43 +409,18 @@ function pzfilm_daily_guess_calculate_score($attempts_used, $elapsed_minutes) {
     return max(5, $base - $penalty);
 }
 
-add_action('wp_ajax_pzfilm_daily_guess_start', 'pzfilm_daily_guess_start_handler');
-add_action('wp_ajax_nopriv_pzfilm_daily_guess_start', 'pzfilm_daily_guess_start_handler');
+*/
 
-function pzfilm_daily_guess_start_handler() {
-    check_ajax_referer('pzfilm_global_nonce', 'nonce');
-
-    $post_id = pzfilm_get_daily_guess_post_id();
-
-    if (!$post_id) {
-        wp_send_json_error(['message' => 'Nema dostupnih filmova za igru.'], 404);
-    }
-
-    $backdrop_path = get_post_meta($post_id, 'backdrop_path', true);
-    $poster_path = get_post_meta($post_id, 'poster_path', true);
-    $image_path = $backdrop_path ?: $poster_path;
-    $image_path = ltrim((string) $image_path, '/');
-    $image_size = $backdrop_path ? 'w1280' : 'w780';
-
-    // Sesijski token cuva koji je film u pitanju i kad je igrac krenuo - identitet filma i
-    // proteklo vreme se drze SAMO server-side (transient), klijent samo prosledjuje token
-    // nazad na verify. Ovo spurecava da klijent lazira attempt broj ili vreme radi vise poena.
-    $session_token = bin2hex(random_bytes(16));
-    set_transient('pzfilm_pf_sess_' . $session_token, [
-        'post_id' => $post_id,
-        'start' => time(),
-        'attempts' => 0,
-    ], 2 * HOUR_IN_SECONDS);
-
-    wp_send_json_success([
-        'date' => current_time('Y-m-d'),
-        'session_token' => $session_token,
-        'image_url' => $image_path ? "https://image.tmdb.org/t/p/{$image_size}/{$image_path}" : '',
-        'max_attempts' => PZFILM_DAILY_GUESS_MAX_ATTEMPTS,
-        'hints' => pzfilm_build_daily_guess_hints($post_id),
-        'options' => pzfilm_daily_guess_pick_options($post_id, 6),
-    ]);
+/**
+ * v4.9 (3): bodovi za pogodak u dnevnoj zagonetki - 60 za 1. pokušaj, 50 za 2. ... 10 za 6.,
+ * plus preostale sekunde tog pokušaja (0-15). Najviše 75. Računa se SAMO na serveru.
+ */
+function pzfilm_daily_guess_calculate_score($attempts_used, $remaining_seconds) {
+    $base = max(10, 70 - ((int) $attempts_used * 10));
+    return $base + max(0, min(PZFILM_PF_ATTEMPT_SECONDS, (int) $remaining_seconds));
 }
+
+// v4.9: pzfilm_daily_guess_start_handler je premešten u pogodi-film-v49.php (tajmer, rangirana prva igra dana).
 
 /**
  * v4.3 (1g): "Igraj po žanru" - neograničeno zagonetki iz filmova izabranog žanra (sa slikom i
@@ -500,57 +478,27 @@ function pzfilm_genre_guess_start_handler() {
     ]);
 }
 
-add_action('wp_ajax_pzfilm_daily_guess_verify', 'pzfilm_daily_guess_verify_handler');
-add_action('wp_ajax_nopriv_pzfilm_daily_guess_verify', 'pzfilm_daily_guess_verify_handler');
+// v4.9: pzfilm_daily_guess_verify_handler je premešten u pogodi-film-v49.php (tajmer 15 s, bodovi, rezultat za listu).
 
-function pzfilm_daily_guess_verify_handler() {
-    check_ajax_referer('pzfilm_global_nonce', 'nonce');
-
-    $session_token = isset($_POST['session_token']) ? sanitize_text_field(wp_unslash($_POST['session_token'])) : '';
-    $guess_post_id = isset($_POST['guess_post_id']) ? absint($_POST['guess_post_id']) : 0;
-
-    $session_key = 'pzfilm_pf_sess_' . $session_token;
-    $session = $session_token ? get_transient($session_key) : false;
-
-    if (empty($session) || empty($session['post_id'])) {
-        wp_send_json_error(['message' => 'Sesija je istekla, pokreni igru ponovo.'], 400);
+/**
+ * v4.9 (5): žanrovi za korak sa žanrom na Točku sreće i Ili-Ili - kategorije filmova sa bar 5 filmova,
+ * po broju filmova (najviše 10). Keš 12 h (briše se sa ostalim pzfilm_guess_* pri čuvanju filma).
+ */
+function pzfilm_game_genres() {
+    $cached = get_transient('pzfilm_guess_game_genres');
+    if (is_array($cached)) {
+        return $cached;
     }
-
-    $answer_post_id = (int) $session['post_id'];
-    $start_time = (int) $session['start'];
-    // Broj pokusaja se racuna server-side (ne veruje se klijentu) - sprecava manipulaciju skora.
-    $attempts_used = (int) ($session['attempts'] ?? 0) + 1;
-
-    $is_correct = $guess_post_id && $guess_post_id === $answer_post_id;
-    $attempts_exhausted = $attempts_used >= PZFILM_DAILY_GUESS_MAX_ATTEMPTS;
-    $game_over = $is_correct || $attempts_exhausted;
-
-    $response = [
-        'correct' => $is_correct,
-        'game_over' => $game_over,
-        'attempt' => $attempts_used,
-        'score' => 0,
-    ];
-
-    if ($is_correct) {
-        $elapsed_minutes = (int) floor(max(0, time() - $start_time) / 60);
-        $response['score'] = pzfilm_daily_guess_calculate_score($attempts_used, $elapsed_minutes);
+    $out = [];
+    foreach (get_categories(['taxonomy' => 'category', 'parent' => 0, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC']) as $cat) {
+        if (in_array($cat->slug, ['blog', 'uncategorized', 'nepoznato'], true) || (int) $cat->count < 5) {
+            continue;
+        }
+        $out[] = ['slug' => $cat->slug, 'name' => $cat->name];
+        if (count($out) >= 10) {
+            break;
+        }
     }
-
-    // Otkrij odgovor SAMO kad je pogodjeno ili kad su pokusaji potroseni - ne ranije.
-    if ($game_over) {
-        $response['answer'] = [
-            'post_id' => $answer_post_id,
-            'title' => get_the_title($answer_post_id),
-        ];
-        delete_transient($session_key);
-    } else {
-        set_transient($session_key, [
-            'post_id' => $answer_post_id,
-            'start' => $start_time,
-            'attempts' => $attempts_used,
-        ], 2 * HOUR_IN_SECONDS);
-    }
-
-    wp_send_json_success($response);
+    set_transient('pzfilm_guess_game_genres', $out, 12 * HOUR_IN_SECONDS);
+    return $out;
 }

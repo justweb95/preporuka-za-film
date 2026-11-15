@@ -34,7 +34,7 @@
     <article class="movie-quiz-left-panel movie-quiz-cards-panel">
       {{-- v4.3 (1f): kviz po žanru - samo žanrovi koji imaju pitanja u data/movie-quiz.js; canonical /filmski-kviz/ --}}
       @php
-        $pz_quiz_genres = ['komedija' => 'Komedija', 'akcioni' => 'Akcioni', 'triler' => 'Triler', 'naucna-fantastika' => 'Naučna fantastika'];
+        $pz_quiz_genres = ['horor' => 'Horor', 'drama' => 'Drama', 'komedija' => 'Komedija', 'akcioni' => 'Akcioni', 'triler' => 'Triler', 'naucna-fantastika' => 'Naučna fantastika'];
         $pz_zanr = isset($_GET['zanr']) ? sanitize_key(wp_unslash($_GET['zanr'])) : '';
         $pz_base = get_permalink();
       @endphp

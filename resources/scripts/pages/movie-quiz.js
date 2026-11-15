@@ -1,15 +1,27 @@
 import { trackGame, mountShareButton } from '@scripts/partials/game-share.js';
+import { renderGamePanel, removeGamePanel } from '@scripts/partials/game-panel.js';
 import {
   fetchGameLeaderboard,
   saveGameScore,
   isTopTenScore,
   renderSimpleLeaderboard,
 } from '@scripts/helpers/game-leaderboard';
-import { MOVIE_DATA } from '@scripts/data/movie-quiz';
+import { MOVIE_DATA as MOVIE_DATA_OLD, MOVIE_DATA_V49 } from '@scripts/data/movie-quiz';
+
+// v4.9 (6): novi filmovi su na vrhu liste i imaju oznaku NOVO 30 dana od dodavanja (polje added).
+const NEW_DAYS = 30;
+function isNewMovie(m) {
+  if (!m.added) return false;
+  const days = (Date.now() - Date.parse(`${m.added}T00:00:00`)) / 86400000;
+  return days >= 0 && days < NEW_DAYS;
+}
+const MOVIE_DATA = [...MOVIE_DATA_V49.filter(isNewMovie), ...MOVIE_DATA_OLD, ...MOVIE_DATA_V49.filter((m) => !isNewMovie(m))];
 
 // v4.2 (B5): kviz po žanru preko ?zanr=<slug kategorije> (bez novog indeksiranog URL-a; canonical
 // ostaje /filmski-kviz/). Žanr je polje "genre" u data/movie-quiz.js.
 const QUIZ_GENRES = {
+  horor: { genre: 'Horor', label: 'horor' }, // v4.9 (6)
+  drama: { genre: 'Drama', label: 'drama' }, // v4.9 (6)
   komedija: { genre: 'Komedija', label: 'komedija' },
   akcioni: { genre: 'Akcija', label: 'akcioni filmovi' },
   triler: { genre: 'Triler', label: 'trileri' },
@@ -103,7 +115,8 @@ function renderMovieCards() {
   // v4.3: izbor žanra je sada na stranici (server), pa se napomena više ne ispisuje.
   cardsContainer.innerHTML = visibleMovies.map((movie) => `
     <article class="movie-quiz-card" data-movie-id="${movie.id}">
-      <img src="${movie.poster}" alt="${movie.title} poster">
+      ${isNewMovie(movie) ? '<span class="movie-quiz-new" aria-label="Novo u kvizu">NOVO</span>' : ''}
+      <img src="${movie.poster}" alt="${movie.title} poster" loading="lazy" decoding="async">
       <h3>${movie.title}</h3>
       <p>${movie.year} • ${movie.genre}</p>
       <button type="button">Pokreni kviz</button>
@@ -150,6 +163,8 @@ function startQuiz(movie) {
     sideImageElement.alt = `${movie.title} poster`;
   }
 
+  document.body.classList.add('pz-game-started'); // v4.9 (1): okvir "Kako se igra" se sakriva
+  removeGamePanel(gameSection);
   homeSection.hidden = true;
   if (cardsSection) {
     cardsSection.hidden = true;
@@ -160,6 +175,10 @@ function startQuiz(movie) {
 }
 
 function buildMovieQuestionPool(movie, allMovies) {
+  // v4.9 (6): novi filmovi imaju samo pitanja iz proverljivih podataka (bez zemlje i opisa).
+  if (movie.facts) {
+    return factQuestions(movie, allMovies);
+  }
   const customQuestions = normalizeCustomQuestions(movie.questions || []);
   const generatedQuestions = createQuestionPool(movie, allMovies);
   const mergedQuestions = [...customQuestions, ...generatedQuestions];
@@ -273,10 +292,16 @@ function finishQuiz(reason) {
 
   // v4.2 (B2, B6): merenje i deljenje rezultata.
   trackGame('game_complete', 'filmski_kviz', { score, quiz_movie: selectedMovie?.title || '', correct_answers: correctAnswers });
-  mountShareButton(endActions, () => ({
-    game: 'filmski_kviz',
-    text: `Filmski kviz "${selectedMovie?.title || ''}": ${score} poena (${correctAnswers}/${questions.length} tačnih) na Preporuka za film. Možeš li bolje?`,
-  }));
+  // v4.9 (2): zajednički panel posle igre (ranije samo dugme "Podeli rezultat" u endActions):
+  // mountShareButton(endActions, () => ({ game: 'filmski_kviz', text: ... }));
+  renderGamePanel(gameSection.querySelector('.movie-quiz-left-panel') || gameSection, {
+    title: 'Igraj još',
+    lines: [{ cls: 'pz-game-panel-result', text: `${score} poena, ${correctAnswers} od ${questions.length} tačnih` }],
+    share: () => ({
+      game: 'filmski_kviz',
+      text: `Filmski kviz "${selectedMovie?.title || ''}" 🎬 ${score} poena (${correctAnswers}/${questions.length} tačnih) na Preporuka za film. Možeš li bolje?`,
+    }),
+  });
 
   if (isTopTenScore(score, leaderboard)) {
     openPopup();
@@ -287,6 +312,7 @@ function goToHome() {
   clearQuestionTimer();
   isGameOver = false;
   closePopup();
+  document.body.classList.remove('pz-game-started'); // v4.9 (1): novi početni ekran - okvir se vraća
   homeSection.hidden = false;
   if (cardsSection) {
     cardsSection.hidden = false;
@@ -618,4 +644,40 @@ function shuffleArray(array) {
   }
 
   return copy;
+}
+
+/**
+ * v4.9 (6): pitanja iz podataka iz naše baze (TMDb) za nove filmove - godina, režiser, glumci, originalni naslov,
+ * trajanje, žanr sa sajta, budžet. Pogrešni odgovori su vrednosti drugih filmova iz kviza (ili ± godine/minuti).
+ */
+function factQuestions(movie, allMovies) {
+  const f = movie.facts;
+  const others = allMovies.filter((m) => m.id !== movie.id);
+  const otherCast = uniqueValues(others.flatMap((m) => (m.facts ? m.facts.cast : [m.lead])).filter((n) => n && !f.cast.includes(n)));
+  const directors = uniqueValues(others.map((m) => m.director).filter((d) => d && d !== movie.director));
+  const originals = uniqueValues(others.map((m) => m.facts?.original).filter((o) => o && o !== f.original));
+  const genres = uniqueValues(['Horor', 'Drama', 'Komedija', 'Akcija', 'Triler', 'Crtani', 'Porodični', 'Misterija', 'Naučna fantastika']);
+  const y = movie.year;
+  const mil = (b) => (b < 10000000 ? `${(b / 1000000).toFixed(1).replace('.', ',')} miliona dolara` : `${Math.round(b / 1000000)} miliona dolara`);
+  const list = [
+    buildQuestion(`Ko je režirao film "${movie.title}"?`, movie.director, directors),
+    buildQuestion(`Koje godine je izašao film "${movie.title}"?`, String(y), [String(y - 2), String(y - 1), String(y + 1), String(y + 3)]),
+    buildQuestion(`Koji od ovih glumaca igra u filmu "${movie.title}"?`, f.cast[0], otherCast),
+    buildQuestion(`Ko od ovih glumaca takođe igra u filmu "${movie.title}"?`, f.cast[1], otherCast),
+    buildQuestion(`Koji od ovih glumaca NE igra u filmu "${movie.title}"?`, otherCast[0] || 'Tom Hanks', f.cast.slice(0, 3)),
+    buildQuestion(`Kako glasi originalni naslov filma "${movie.title}"?`, f.original, originals),
+    buildQuestion(`Koliko traje film "${movie.title}"?`, `${f.runtime} minuta`, [`${f.runtime - 21} minuta`, `${f.runtime + 17} minuta`, `${f.runtime + 34} minuta`]),
+    buildQuestion(`U kom žanru je film "${movie.title}" na našem sajtu?`, movie.genre, genres),
+    buildQuestion(`Koji par glumaca igra u filmu "${movie.title}"?`, `${f.cast[0]} i ${f.cast[2] || f.cast[1]}`, [
+      `${f.cast[0]} i ${otherCast[1] || otherCast[0]}`,
+      `${otherCast[2] || otherCast[0]} i ${f.cast[1]}`,
+      `${otherCast[3] || otherCast[1]} i ${otherCast[4] || otherCast[2]}`,
+    ]),
+    buildQuestion(`Koje decenije je izašao film "${movie.title}"?`, `${Math.floor(y / 10) * 10}-e`, ['1970-e', '1980-e', '1990-e', '2000-e', '2010-e', '2020-e']),
+    buildQuestion(`Ko režira film "${movie.title}" u kom igra ${f.cast[0]}?`, movie.director, directors),
+  ];
+  if (f.budget > 0) {
+    list.push(buildQuestion(`Koliki je bio budžet filma "${movie.title}"?`, mil(f.budget), [mil(f.budget * 0.5), mil(f.budget * 2), mil(f.budget * 3.5)]));
+  }
+  return list;
 }

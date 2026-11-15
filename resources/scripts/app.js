@@ -1,11 +1,13 @@
 import './public-path.js';
 import domReady from '@roots/sage/client/dom-ready';
+import { initObavestenje } from './partials/obavestenje.js'; // v4.9 (7): statički, bez dodatnog zahteva
 import { enableUserProfile } from './profile/profile-main.js';
 
 /**
  * Application entrypoint
  */
 domReady(async () => {
+  initObavestenje();
   // Dynamically import the burger menu script
   await import('./partials/burger.js');
   await import('./partials/mega-header.js');

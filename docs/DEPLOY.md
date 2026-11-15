@@ -6,6 +6,13 @@
 |---|---|
 | `preporuka-za-film.v4.8-full.zip` (Desktop) | `feature/seo-v4.8` / `release-v4.8` |
 
+## Baza (v4.9)
+
+Nova tabela `{prefix}pzfilm_pf_results` (liste najboljih za Pogodi film: dnevna, nedeljna, niz po žanru) pravi se SAMA pri prvom
+učitavanju sajta posle upload-a (opcija `pzfilm_pf_results_version` = 1.0.0). Postojeća tabela `pzfilm_game_scores` se ne menja
+(kviz i Više ili manje je i dalje koriste; stara lista „Pogodi film“ u njoj ostaje, ali se više ne prikazuje). Ništa se ne briše.
+Novi kolačić `pz_pid` (anonimni ID igrača, HttpOnly, 1 godina) služi samo da se na listu upiše prva igra dana.
+
 ## Konačan redosled
 
 1. **Backup teme i baze.** Preuzmi ceo folder `wp-content/themes/preporuka-za-film` sa live-a (zip) i izvezi bazu (cPanel → phpMyAdmin → Export, ili backup alat hostinga). Bez ovoga ne kreći.

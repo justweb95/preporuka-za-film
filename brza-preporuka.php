@@ -12,7 +12,7 @@
 /** Dozvoljena mesta (parametar izvor i GA4 placement). */
 const PZFILM_CTA_PLACEMENTS = array(
     'zaglavlje', 'blog_arhiva', 'kategorija_vrh', 'film_vrh', 'film_dno', 'blog_sredina', 'blog_kraj', 'glumac', '404',
-    'pretraga_prazno', 'futer',
+    'pretraga_prazno', 'futer', 'igra_kraj', // v4.9: igra_kraj = panel posle igre
 );
 
 /** Prvo pitanje ankete: tekst, da li je višestruki izbor i odgovori (ključ = vrednost u URL-u p1). */
@@ -201,4 +201,18 @@ function pzfilm_anketa_fallback_ajax() {
     }
     $genre = $slug ? get_category_by_slug( $slug ) : null;
     wp_send_json_success( array( 'genre' => $genre ? $genre->name : '', 'movies' => $out ) );
+}
+
+/**
+ * v4.9 (7): obaveštenje o novom sajtu iznad zaglavlja. Prikazuje se do PZFILM_OBAVESTENJE_DO (uključujući taj dan).
+ * Nova poruka ubuduće = nova PZFILM_OBAVESTENJE_VERZIJA (stara zatvaranja u localStorage tada ne važe).
+ */
+if ( ! defined( 'PZFILM_OBAVESTENJE_DO' ) ) {
+    define( 'PZFILM_OBAVESTENJE_DO', '2026-12-15' );
+}
+if ( ! defined( 'PZFILM_OBAVESTENJE_VERZIJA' ) ) {
+    define( 'PZFILM_OBAVESTENJE_VERZIJA', 'v1' );
+}
+function pzfilm_obavestenje_aktivno() {
+    return current_time( 'Y-m-d' ) <= PZFILM_OBAVESTENJE_DO;
 }

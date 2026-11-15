@@ -5,6 +5,7 @@ import { clearSelectedMovies } from '@scripts/helpers/session-storage';
 import { scrolToTop } from '@scripts/helpers/scrool-to-top-helper';
 import { populateMovieHandlerWof } from '@scripts/partials/wof-custom-add';
 import { showToast } from "@scripts/helpers/toastify-helper";
+import { askGenre } from '@scripts/partials/genre-step.js';
 
 const wof = wheelOfFortune('.wof-wheel-imgs-holder');
 const startBtn = document.querySelector('.wof-start-game');
@@ -35,20 +36,28 @@ wofAddWithAIButton.addEventListener('click', async () => {
     return;
   }
 
-  const sixMovies = await getSixMoviesForGame();
-
-  if (sixMovies?.success && Array.isArray(sixMovies.data.movies)) {
-    sixMovies.data.movies
-      .slice(0, emptySlots) // ✅ only fill empty slots
-      .forEach(movie => {
-        populateMovieHandlerWof(
-          movie.title,
-          movie.id,
-          movie.release_year,
-          `https://image.tmdb.org/t/p/w200${movie.poster}`
-        );
-      });
-  }
+  // v4.9 (5): pre izbora korak sa žanrom ("Svejedno" = kao ranije). Stari poziv: getSixMoviesForGame() bez žanra.
+  await askGenre(async (slug, name) => {
+    const sixMovies = await getSixMoviesForGame(slug);
+    if (!sixMovies?.success) {
+      return sixMovies?.data?.message === 'not_enough'
+        ? `Za žanr ${name} nema dovoljno filmova. Izaberi drugi žanr ili Svejedno.`
+        : 'Došlo je do greške, probaj ponovo.';
+    }
+    if (Array.isArray(sixMovies.data.movies)) {
+      sixMovies.data.movies
+        .slice(0, emptySlots) // ✅ only fill empty slots
+        .forEach(movie => {
+          populateMovieHandlerWof(
+            movie.title,
+            movie.id,
+            movie.release_year,
+            `https://image.tmdb.org/t/p/w200${movie.poster}`
+          );
+        });
+    }
+    return true;
+  });
 
   wofAddWithAIButton.disabled = false;
     wofAddWithAIButton.innerHTML = `
@@ -63,6 +72,7 @@ wofAddWithAIButton.addEventListener('click', async () => {
 
 
 startBtn.addEventListener('click', async () => {  
+  document.body.classList.add('pz-game-started'); // v4.9 (1): okvir "Kako se igra" se sakriva kad se točak zavrti
   const winnerEl = await wof.spin();
   if (!winnerEl) return;
 
@@ -88,12 +98,13 @@ async function gameEnd(movie_id) {
 
 
 // Backend Related Function
-async function getSixMoviesForGame() {  
+async function getSixMoviesForGame(zanr = '') {  
   const response = await fetch(pzfilm_globals.ajaxurl, {
     method: "POST",
     credentials: 'same-origin',
     body: new URLSearchParams({
       action: 'get_six_movies',
+      zanr, // v4.9 (5)
     })
   });  
 

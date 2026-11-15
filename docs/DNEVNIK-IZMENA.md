@@ -4,6 +4,13 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-15 (v4.9) | Igre – okvir „Kako se igra“ | v4.8: pravila uklonjena; okvir uvek vidljiv; anketa imala okvir | Pravila vraćena (po kodu); okvir samo na početnom ekranu (kviz, Pogodi film, Više ili manje, Ili-Ili, Točak do okretanja); anketa bez okvira |
+| 2026-11-15 (v4.9) | Panel posle igre | Red sa podvučenim linkovima „Dok čekaš igraj …“ | Kartica: rezultat, „Podeli rezultat“, „Dok čekaš sledeću zagonetku“ / „Igraj još“ i 3 dugmeta sa ikonicom ka drugim igrama (isti na svim igrama) |
+| 2026-11-15 (v4.9) | Pogodi film | 6 pokušaja bez tajmera; 70−10×pokušaj minus minuti; jedna lista Top 10 bez provere | Tajmer 15 s po pokušaju; 60…10 + preostale sekunde (najviše 75), sve na serveru; dnevna i nedeljna lista; na listu samo prva igra dana (kolačić pz_pid); upis preko jednokratnog tokena |
+| 2026-11-15 (v4.9) | Pogodi film po žanru | Neograničeno zagonetki, 6 pokušaja | „Niz“: 3 života, 3 pokušaja po 15 s, 30/20/10 + sekunde, bez ponavljanja filma; nedeljna lista po žanru |
+| 2026-11-15 (v4.9) | Točak sreće, Ili-Ili | „AI nasumični izbor“ / „Iznenadi me“ bez žanra | Korak sa čipovima žanrova i „Svejedno“; poruka kad žanr nema dovoljno filmova |
+| 2026-11-15 (v4.9) | Filmski kviz | 13 filmova, žanrovi komedija/akcioni/triler/SF | +12 filmova (4 horora, 4 drame, 4 iz 2025) sa pitanjima iz podataka baze; oznaka NOVO 30 dana, na vrhu liste; horor i drama u izboru žanra |
+| 2026-11-15 (v4.9) | Obaveštenje | — | Traka iznad zaglavlja do 15.12.2026, zatvaranje se pamti (bez pomeranja), GA4 obavestenje_zatvoreno |
 | 2026-11-15 (v4.8) | Igre – tekst ispod igre | Sekcija „Kako se igra“ (H2 + pravila) na kvizu, Pogodi film, Više ili manje i anketi | Uklonjena; ostaju uvod, „Ostale filmske igre“ i povezane liste (86–106 reči) |
 | 2026-11-15 (v4.8) | Anketa | „Pitanje X od 6“ ispod trake sa krugovima | Uklonjeno, napredak pokazuje samo traka |
 | 2026-11-15 (v4.8) | Futer | v4.7: slika samo iza donjeg dela; footer-background.webp 438 KB | Slika iza celog futera kao pre v4.6; ista slika 1440×833 sada 15 KB (WebP) |

@@ -2526,3 +2526,273 @@ export const MOVIE_DATA = [
     ],
   },
 ];
+
+// v4.9 (6): 12 novih filmova (4 horora, 4 drame, 4 iz 2025). Podaci SAMO iz naše baze (TMDb): godina,
+// režiser, glavni glumci, originalni naslov, trajanje, žanr sa sajta, budžet. Pitanja pravi factQuestions()
+// u pages/movie-quiz.js iz ovih podataka (bez izmišljenih činjenica). added = datum dodavanja (oznaka NOVO 30 dana).
+export const MOVIE_DATA_V49 = [
+  {
+    "id": "tiho-mesto",
+    "title": "Tiho mesto",
+    "year": 2018,
+    "director": "John Krasinski",
+    "genre": "Horor",
+    "lead": "Emily Blunt",
+    "poster": "https://image.tmdb.org/t/p/w342/nAU74GmpUk7t5iklEp3bufwDq4n.jpg",
+    "added": "2026-11-15",
+    "postId": 616,
+    "facts": {
+      "original": "A Quiet Place",
+      "runtime": 91,
+      "cast": [
+        "Emily Blunt",
+        "John Krasinski",
+        "Millicent Simmonds",
+        "Noah Jupe"
+      ],
+      "budget": 17000000
+    }
+  },
+  {
+    "id": "nosferatu",
+    "title": "Nosferatu",
+    "year": 2024,
+    "director": "Robert Eggers",
+    "genre": "Horor",
+    "lead": "Lily-Rose Depp",
+    "poster": "https://image.tmdb.org/t/p/w342/5qGIxdEO841C0tdY8vOdLoRVrr0.jpg",
+    "added": "2026-11-15",
+    "postId": 600,
+    "facts": {
+      "original": "Nosferatu",
+      "runtime": 133,
+      "cast": [
+        "Lily-Rose Depp",
+        "Nicholas Hoult",
+        "Bill Skarsgård",
+        "Aaron Taylor-Johnson"
+      ],
+      "budget": 50000000
+    }
+  },
+  {
+    "id": "varvarin",
+    "title": "Varvarin",
+    "year": 2022,
+    "director": "Zach Cregger",
+    "genre": "Horor",
+    "lead": "Georgina Campbell",
+    "poster": "https://image.tmdb.org/t/p/w342/idT5mnqPcJgSkvpDX7pJffBzdVH.jpg",
+    "added": "2026-11-15",
+    "postId": 622,
+    "facts": {
+      "original": "Barbarian",
+      "runtime": 102,
+      "cast": [
+        "Georgina Campbell",
+        "Justin Long",
+        "Bill Skarsgård",
+        "Richard Brake"
+      ],
+      "budget": 4500000
+    }
+  },
+  {
+    "id": "prizivanje-zla-poslednji-obredi",
+    "title": "Prizivanje zla: Poslednji obredi",
+    "year": 2025,
+    "director": "Michael Chaves",
+    "genre": "Horor",
+    "lead": "Vera Farmiga",
+    "poster": "https://image.tmdb.org/t/p/w342/gXMnx7C3cufzBHPZynWZLUHOMOT.jpg",
+    "added": "2026-11-15",
+    "postId": 626,
+    "facts": {
+      "original": "The Conjuring: Last Rites",
+      "runtime": 136,
+      "cast": [
+        "Vera Farmiga",
+        "Patrick Wilson",
+        "Mia Tomlinson",
+        "Ben Hardy"
+      ],
+      "budget": 55000000
+    }
+  },
+  {
+    "id": "bekstvo-iz-sosenka",
+    "title": "Bekstvo iz Šošenka",
+    "year": 1994,
+    "director": "Frank Darabont",
+    "genre": "Drama",
+    "lead": "Tim Robbins",
+    "poster": "https://image.tmdb.org/t/p/w342/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg",
+    "added": "2026-11-15",
+    "postId": 636,
+    "facts": {
+      "original": "The Shawshank Redemption",
+      "runtime": 142,
+      "cast": [
+        "Tim Robbins",
+        "Morgan Freeman",
+        "Bob Gunton",
+        "William Sadler"
+      ],
+      "budget": 25000000
+    }
+  },
+  {
+    "id": "kum",
+    "title": "Kum",
+    "year": 1972,
+    "director": "Francis Ford Coppola",
+    "genre": "Drama",
+    "lead": "Marlon Brando",
+    "poster": "https://image.tmdb.org/t/p/w342/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+    "added": "2026-11-15",
+    "postId": 709,
+    "facts": {
+      "original": "The Godfather",
+      "runtime": 175,
+      "cast": [
+        "Marlon Brando",
+        "Al Pacino",
+        "James Caan",
+        "Robert Duvall"
+      ],
+      "budget": 6000000
+    }
+  },
+  {
+    "id": "openhajmer",
+    "title": "Openhajmer",
+    "year": 2023,
+    "director": "Christopher Nolan",
+    "genre": "Drama",
+    "lead": "Cillian Murphy",
+    "poster": "https://image.tmdb.org/t/p/w342/6CTF4sdKq0QNN81SE2042HvtJPu.jpg",
+    "added": "2026-11-15",
+    "postId": 606,
+    "facts": {
+      "original": "Oppenheimer",
+      "runtime": 181,
+      "cast": [
+        "Cillian Murphy",
+        "Emily Blunt",
+        "Matt Damon",
+        "Robert Downey Jr."
+      ],
+      "budget": 100000000
+    }
+  },
+  {
+    "id": "banshi-inisira",
+    "title": "Banši Inišira",
+    "year": 2022,
+    "director": "Martin McDonagh",
+    "genre": "Drama",
+    "lead": "Colin Farrell",
+    "poster": "https://image.tmdb.org/t/p/w342/4yFG6cSPaCaPhyJ1vtGOtMD1lgh.jpg",
+    "added": "2026-11-15",
+    "postId": 701,
+    "facts": {
+      "original": "The Banshees of Inisherin",
+      "runtime": 114,
+      "cast": [
+        "Colin Farrell",
+        "Brendan Gleeson",
+        "Kerry Condon",
+        "Barry Keoghan"
+      ],
+      "budget": 20000000
+    }
+  },
+  {
+    "id": "majnkraft-film",
+    "title": "Majnkraft film",
+    "year": 2025,
+    "director": "Jared Hess",
+    "genre": "Porodični",
+    "lead": "Jason Momoa",
+    "poster": "https://image.tmdb.org/t/p/w342/yFHHfHcUgGAxziP1C3lLt0q2T4s.jpg",
+    "added": "2026-11-15",
+    "postId": 521,
+    "facts": {
+      "original": "A Minecraft Movie",
+      "runtime": 101,
+      "cast": [
+        "Jason Momoa",
+        "Jack Black",
+        "Sebastian Eugene Hansen",
+        "Emma Myers"
+      ],
+      "budget": 150000000
+    }
+  },
+  {
+    "id": "racunovodja-2",
+    "title": "Računovođa 2",
+    "year": 2025,
+    "director": "Gavin O'Connor",
+    "genre": "Misterija",
+    "lead": "Ben Affleck",
+    "poster": "https://image.tmdb.org/t/p/w342/lUvfTcOZiK0sdcX0WNLPbMyKjGm.jpg",
+    "added": "2026-11-15",
+    "postId": 627,
+    "facts": {
+      "original": "The Accountant²",
+      "runtime": 133,
+      "cast": [
+        "Ben Affleck",
+        "Jon Bernthal",
+        "Cynthia Addai-Robinson",
+        "J.K. Simmons"
+      ],
+      "budget": 80000000
+    }
+  },
+  {
+    "id": "goli-pistolj",
+    "title": "Goli pištolj",
+    "year": 2025,
+    "director": "Akiva Schaffer",
+    "genre": "Akcija",
+    "lead": "Liam Neeson",
+    "poster": "https://image.tmdb.org/t/p/w342/hF4pG0CMDzC4GCiiUR9iNrzoW2p.jpg",
+    "added": "2026-11-15",
+    "postId": 547,
+    "facts": {
+      "original": "The Naked Gun",
+      "runtime": 85,
+      "cast": [
+        "Liam Neeson",
+        "Pamela Anderson",
+        "Paul Walter Hauser",
+        "Danny Huston"
+      ],
+      "budget": 42000000
+    }
+  },
+  {
+    "id": "zootropolis-2",
+    "title": "Zootropolis 2",
+    "year": 2025,
+    "director": "Jared Bush",
+    "genre": "Crtani",
+    "lead": "Ginnifer Goodwin",
+    "poster": "https://image.tmdb.org/t/p/w342/bjUWGw0Ao0qVWxagN3VCwBJHVo6.jpg",
+    "added": "2026-11-15",
+    "postId": 694,
+    "facts": {
+      "original": "Zootopia 2",
+      "runtime": 107,
+      "cast": [
+        "Ginnifer Goodwin",
+        "Jason Bateman",
+        "Ke Huy Quan",
+        "Fortune Feimster"
+      ],
+      "budget": 150000000
+    }
+  }
+];

@@ -16,7 +16,18 @@
             <path d="M5 7L1 11M1 11L5 15M1 11H14C16.7614 11 19 8.76142 19 6C19 3.23858 16.7614 1 14 1H9" stroke="#F57C36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <p class="pf-attempts-counter">Pokušaj <strong id="pf-attempt-current">1</strong> / <span id="pf-attempt-max">6</span></p>
+        <p class="pf-attempts-counter">Pokušaj <strong id="pf-attempt-current">1</strong> od <span id="pf-attempt-max">6</span></p>
+        {{-- v4.9 (4): niz po žanru - životi i bodovi --}}
+        <div class="pf-run-info" id="pf-run-info" hidden>
+          <span class="pf-lives" id="pf-lives" role="img" aria-label="Preostalo života 3"></span>
+          <span class="pf-run-score" id="pf-run-score"></span>
+        </div>
+      </div>
+
+      {{-- v4.9 (3): tajmer od 15 s po pokušaju --}}
+      <div class="pf-timer" id="pf-timer" aria-live="off">
+        <span class="pf-timer-text" id="pf-timer-text">15 s</span>
+        <span class="pf-timer-track"><span class="pf-timer-bar" id="pf-timer-bar"></span></span>
       </div>
 
       <div class="pf-image-holder" oncontextmenu="return false;">

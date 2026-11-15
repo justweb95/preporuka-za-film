@@ -2,6 +2,7 @@ import confetti from 'canvas-confetti';
 import { clearSelectedMovies } from '@scripts/helpers/session-storage.js';
 import { poplateResult } from '@scripts/helpers/recommendation-results-helper.js';
 import { showToast } from "@scripts/helpers/toastify-helper";
+import { askGenre } from '@scripts/partials/genre-step.js';
 import { scrolToTop } from '@scripts/helpers/scrool-to-top-helper.js';
 
 import {
@@ -62,6 +63,7 @@ start_game_btns.forEach(btn => btn.addEventListener('click', (event) => {
       return;
     }
     
+    document.body.classList.add('pz-game-started'); // v4.9 (1)
     startGameWithMovies(five_movie_array);
     collectProgressItems();
     handleProgressNumber(0);
@@ -82,11 +84,21 @@ async function startGameHandler(isCustom) {
     const button_loader = document.querySelector('.suprise-start-btn');
     button_loader.textContent = 'AI Nalazi Filmove...'
     
-    const movies_response = await getFiveMoviesForGame();
-    
-    if(!movies_response) return;
-    
+    // v4.9 (5): pre izbora korak sa žanrom ("Svejedno" = kao ranije).
+    let movies_response = null;
+    const picked = await askGenre(async (slug, name) => {
+      const r = await getFiveMoviesForGame(slug);
+      if (!r?.success) {
+        return r?.data?.message === 'not_enough'
+          ? `Za žanr ${name} nema dovoljno filmova. Izaberi drugi žanr ili Svejedno.`
+          : 'Došlo je do greške, probaj ponovo.';
+      }
+      movies_response = r;
+      return true;
+    });
     button_loader.textContent = 'Pokreni igru'
+    if (!picked || !movies_response) return;
+    document.body.classList.add('pz-game-started'); // v4.9 (1): okvir se sakriva kad igra počne
     five_movie_array = movies_response.data.movies;
 
     startGameWithMovies(five_movie_array);
@@ -237,12 +249,13 @@ async function gameEnd(resultObject) {
 }
 
 // Backend Related Function
-async function getFiveMoviesForGame() {  
+async function getFiveMoviesForGame(zanr = '') {  
   const response = await fetch(pzfilm_globals.ajaxurl, {
     method: "POST",
     credentials: 'same-origin',
     body: new URLSearchParams({
       action: 'get_five_movies',
+      zanr, // v4.9 (5)
     })
   });  
 

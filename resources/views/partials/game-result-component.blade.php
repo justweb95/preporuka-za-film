@@ -129,6 +129,14 @@
       </a> --}}
     </div>
 
+    {{-- v4.9 (2): isti panel kao posle ostalih igara - "Igraj još" i dugmad ka drugim igrama --}}
+    @if(!empty($game_slug))
+      <div class="pz-game-panel pz-game-panel--result">
+        <p class="pz-game-panel-title">Igraj još</p>
+        <div class="pz-game-panel-games">@include('partials.game-links', ['exclude' => $game_slug])</div>
+      </div>
+    @endif
+
     {{-- Donatino --}}
     <span class="game-result-donation">
       <p class="donation-text">Ako si zadovoljan onime što pruža ovaj sajt možete nas počastiti kafom</p>

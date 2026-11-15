@@ -1,4 +1,5 @@
 import { trackGame, mountShareButton } from '@scripts/partials/game-share.js';
+import { renderGamePanel, removeGamePanel } from '@scripts/partials/game-panel.js';
 import {
   fetchGameLeaderboard,
   saveGameScore,
@@ -111,6 +112,8 @@ function startGame() {
   setButtonsDisabled(false);
   resetVsState();
 
+  document.body.classList.add('pz-game-started'); // v4.9 (1)
+  removeGamePanel(gameSection);
   homeSection.hidden = true;
   gameSection.hidden = false;
   enableImmersiveMode();
@@ -160,10 +163,16 @@ function endGame() {
   // v4.2 (B2, B6)
   trackGame('game_complete', 'vise_manje', { score });
   // Gore, uz "Igraj ponovo" - traku sa porukom na dnu pokriva fiksna reklama.
-  mountShareButton(document.querySelector('.hl-top-actions'), () => ({
-    game: 'vise_manje',
-    text: `Više ili manje: ${score} tačnih zaredom na Preporuka za film. Pobedi me!`,
-  }));
+  // v4.9 (2): zajednički panel posle igre (ranije samo dugme u .hl-top-actions):
+  // mountShareButton(document.querySelector('.hl-top-actions'), () => ({ game: 'vise_manje', text: ... }));
+  renderGamePanel(gameSection, {
+    title: 'Igraj još',
+    lines: [{ cls: 'pz-game-panel-result', text: `${score} ${score === 1 ? 'tačan odgovor' : 'tačnih'} zaredom` }],
+    share: () => ({
+      game: 'vise_manje',
+      text: `Više ili manje 🎬 ${score} tačnih zaredom na Preporuka za film. Pobedi me!`,
+    }),
+  });
   if (isTopTenScore(score, leaderboard)) {
     openPopup();
   }
@@ -267,6 +276,7 @@ function openPopup() {
 function goHome() {
   popup && (popup.hidden = true);
   gameSection.hidden = true;
+  document.body.classList.remove('pz-game-started'); // v4.9 (1)
   homeSection.hidden = false;
   disableImmersiveMode();
   clearFeedback();

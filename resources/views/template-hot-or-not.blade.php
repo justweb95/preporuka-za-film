@@ -14,5 +14,8 @@
   {{-- Hot Or Not Pop UP --}}
   @include('pages.hot-or-not.hot-or-not-pop-up')
   {{-- Result Game --}}
-  @include('partials.game-result-component')
+  @include('partials.game-result-component', ['game_slug' => 'ili'])
+  {{-- v4.9 (1, 5): okvir "Kako se igra" (samo početni ekran) i korak sa žanrom --}}
+  @include('pages.games.game-about', ['game' => 'ili'])
+  @include('partials.genre-step')
 @endsection

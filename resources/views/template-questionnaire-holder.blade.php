@@ -54,5 +54,5 @@
     {{-- Banner --}}
     {{-- @include('pages.single-blog.single-blog-banner')     --}}
   </section>
-  @include('pages.games.game-about', ['game' => 'anketa'])
+  {{-- v4.9 (1): okvir ispod ankete uklonjen u celosti. Za vraćanje: @include('pages.games.game-about', ['game' => 'anketa']) uz unos 'anketa' u game-about.blade.php (release-v4.8). --}}
 @endsection

@@ -545,6 +545,9 @@ function get_five_movies_handler() {
     $already_watched = [];
     $exclude_ids = [];
     $movies = [];
+    // v4.9 (5): korak sa žanrom - zanr=<slug kategorije> (prazno = Svejedno). Sa žanrom se omiljeni i
+    // gledani filmovi ne ubacuju (mogu biti iz drugog žanra), a ako filmova nema dovoljno vraća se greška.
+    $pz_term = !empty($_POST['zanr']) ? get_category_by_slug(sanitize_key(wp_unslash($_POST['zanr']))) : null;
 
     $get_poster = function($post_id) {
         $poster = get_post_meta($post_id, 'poster_path', true);
@@ -557,7 +560,7 @@ function get_five_movies_handler() {
     };
 
     // --- If user is logged in, get favorites and already watched ---
-    if ($user && $user->ID !== 0) {
+    if (!$pz_term && $user && $user->ID !== 0) {
         $user_id = $user->ID;
 
         $favorite_movies = json_decode(get_user_meta($user_id, 'favorite_movies', true), true) ?: [];
@@ -607,6 +610,7 @@ function get_five_movies_handler() {
             'posts_per_page' => $needed,
             'orderby' => 'rand',
             'post__not_in' => $exclude_ids,
+            'cat' => $pz_term ? (int) $pz_term->term_id : 0,
             'meta_query' => [
                 [
                     'key' => 'vote_average',
@@ -635,6 +639,10 @@ function get_five_movies_handler() {
     // --- Just in case, make sure we always return exactly 5 ---
     $movies = array_slice($movies, 0, 5);
 
+    if ($pz_term && count($movies) < 5) {
+        wp_send_json_error(['message' => 'not_enough', 'count' => count($movies), 'genre' => $pz_term->name]);
+    }
+
     wp_send_json_success(['movies' => $movies]);
 }
 
@@ -647,6 +655,9 @@ function get_six_movies_handler() {
     $already_watched = [];
     $exclude_ids = [];
     $movies = [];
+    // v4.9 (5): korak sa žanrom - zanr=<slug kategorije> (prazno = Svejedno). Sa žanrom se omiljeni i
+    // gledani filmovi ne ubacuju (mogu biti iz drugog žanra), a ako filmova nema dovoljno vraća se greška.
+    $pz_term = !empty($_POST['zanr']) ? get_category_by_slug(sanitize_key(wp_unslash($_POST['zanr']))) : null;
 
     $get_poster = function($post_id) {
         $poster = get_post_meta($post_id, 'poster_path', true);
@@ -659,7 +670,7 @@ function get_six_movies_handler() {
     };
 
     // --- If user is logged in, get favorites and already watched ---
-    if ($user && $user->ID !== 0) {
+    if (!$pz_term && $user && $user->ID !== 0) {
         $user_id = $user->ID;
 
         $favorite_movies = json_decode(get_user_meta($user_id, 'favorite_movies', true), true) ?: [];
@@ -709,6 +720,7 @@ function get_six_movies_handler() {
             'posts_per_page' => $needed,
             'orderby' => 'rand',
             'post__not_in' => $exclude_ids,
+            'cat' => $pz_term ? (int) $pz_term->term_id : 0,
             'meta_query' => [
                 [
                     'key' => 'vote_average',
@@ -736,6 +748,10 @@ function get_six_movies_handler() {
 
     // --- Always return exactly 6 movies ---
     $movies = array_slice($movies, 0, 6);
+
+    if ($pz_term && count($movies) < 6) {
+        wp_send_json_error(['message' => 'not_enough', 'count' => count($movies), 'genre' => $pz_term->name]);
+    }
 
     wp_send_json_success(['movies' => $movies]);
 }
