@@ -441,6 +441,8 @@
 		<?php endif; ?>
  
 		<link rel="icon" href="<?php echo esc_url(asset('images/partials/favicon.svg')); ?>" type="image/svg+xml">
+		{{-- v4.6: Unbounded (naslovi, iznad pregiba na svim stranicama) - samo latinični podskup; ćirilica se ne preload-uje --}}
+		<link rel="preload" href="<?php echo esc_url(asset('fonts/Unbounded/Unbounded-latin.woff2')); ?>" as="font" type="font/woff2" crossorigin>
 		<link rel="preload" href="<?php echo esc_url(asset('images/home/hero-background.webp')); ?>" as="image">
  
 		<?php do_action('get_header'); ?>

@@ -316,14 +316,11 @@ add_action('pre_get_posts', 'custom_query_override');
 
 
 function enqueue_profile_main_js() {
-    wp_enqueue_script(
-        'profile-main',
-        get_template_directory_uri() . '/resources/scripts/profile/profile-main.js',
-        array(),
-        null,
-        true
-    );
-    wp_script_add_data('profile-main', 'type', 'module'); // <- important
+    // v4.6: ranije se ovde učitavao SIROV resources/scripts/profile/profile-main.js (ES modul bez type="module")
+    // -> greška "Cannot use import statement outside a module" u konzoli na svakoj stranici i jedan zahtev više.
+    // Isti kod je već u app.js (import enableUserProfile). Ostaje samo prazan handle koji nosi ajax_object.
+    wp_register_script('profile-main', false, array(), null, true);
+    wp_enqueue_script('profile-main');
 
 
     wp_localize_script('profile-main', 'ajax_object', array(
@@ -564,14 +561,19 @@ remove_action('wp_print_styles', 'print_emoji_styles');
 // v4.6 (4): CSS blok editora (wp-block-library, global-styles, classic-theme-styles) samo gde treba.
 // Postovi se pišu u klasičnom editoru; blokove (<!-- wp:) imaju samo neke stranice (npr. Privacy Policy),
 // pa na tim stranicama CSS ostaje (has_blocks proverava sadržaj stranice koja se prikazuje).
-add_action('wp_enqueue_scripts', static function () {
+// WP 7 global-styles štampa u wp_footer i prebacuje u <head> (wp_hoist_late_printed_styles), pa se uklanja i ta akcija.
+add_action('template_redirect', static function () {
     if (is_singular() && has_blocks((int) get_queried_object_id())) {
         return;
     }
-    foreach (['wp-block-library', 'wp-block-library-theme', 'global-styles', 'classic-theme-styles', 'core-block-supports'] as $pz_handle) {
-        wp_dequeue_style($pz_handle);
-    }
-}, 100);
+    remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles');
+    remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
+    add_action('wp_enqueue_scripts', static function () {
+        foreach (['wp-block-library', 'wp-block-library-theme', 'global-styles', 'classic-theme-styles', 'core-block-supports'] as $pz_handle) {
+            wp_dequeue_style($pz_handle);
+        }
+    }, 100);
+});
 
 /**
  * v4.6 (3): digrafi Lj, Nj, Dž. Naziv termina u bazi je "LJubavni" (obična slova L i J) - pri ispisu se
@@ -645,3 +647,17 @@ function pzfilm_genre_plural($slug, $name = '')
     return mb_strtoupper(mb_substr($name, 0, 1)) . mb_strtolower(mb_substr($name, 1)) . ' filmovi';
 }
 
+// v4.6 (3): breadcrumbs u Yoast schemi (BreadcrumbList) - isti naziv kao vidljivi breadcrumb ("Ljubavni filmovi").
+add_filter('wpseo_breadcrumb_links', static function ($links) {
+    foreach ((array) $links as $i => $link) {
+        if (!empty($link['term_id'])) {
+            $t = get_term((int) $link['term_id']);
+            if ($t instanceof WP_Term && $t->taxonomy === 'category') {
+                $links[$i]['text'] = pzfilm_genre_plural($t->slug, $t->name);
+            }
+        } elseif (isset($link['text'])) {
+            $links[$i]['text'] = pzfilm_fix_digraphs($link['text']);
+        }
+    }
+    return $links;
+});
