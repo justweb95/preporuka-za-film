@@ -4,6 +4,18 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-15 (v4.6) | Traka „Ne znaš šta da gledaš?“ | Čipovi odmah do zone dugmadi (prazno desno), „Nastavi“ tamna slova na zelenoj, tamna pozadina kao stranica, na telefonu 212 px | Čipovi uz desnu ivicu, posle izbora klize ulevo (translateX 200 ms, ništa se ne pomera); „Nastavi“ bela slova na #0D7F53 (kontrast 5,0:1); pozadina A (filmska traka) ili B (tačkice), samo CSS; telefon 150 px fiksno |
+| 2026-11-15 (v4.6) | Sekcije (početna, kategorija, film, post, /blog/) | Sve u istoj tamnoplavoj boji, sekcije se stapaju | Naizmenične svetlije trake + tanka zelena linija; 3 pozadinske slike ispod pregiba (WebP 12–36 KB, backdrop-i iz baze, tamni preliv, lazy preko IntersectionObserver) |
+| 2026-11-15 (v4.6) | /blog/ filter | „Katekorija:“ i „Sve Kategorije“ | „Kategorija“ i „Sve kategorije“ |
+| 2026-11-15 (v4.6) | Nazivi žanrova | Breadcrumb „Komedija Filmovi“, rezervni title „Najbolji {Naziv} Filmovi“, alt „Triler filmovi“, schema breadcrumb „LJubavni“ | Jedna mapa (pzfilm_genre_names): breadcrumb „Komedije“, „Ljubavni filmovi“; rezervni title/opis i alt iz mape; schema breadcrumb isto |
+| 2026-11-15 (v4.6) | Kategorija „LJubavni“ | Naziv termina u bazi (ID 13) je „LJubavni“ (obična slova L i J) | Normalizacija pri ispisu (Lj, Nj, Dž i Unicode digrafi) na celom frontendu; u adminu ispraviti naziv u „Ljubavni“ (slug ostaje ljubavni) |
+| 2026-11-15 (v4.6) | Dvotačke u šablonima | „Podeli na:“, „Glumci:“, „Sortiraj po:“, „Godina:“, „Rekord:“, „Rezultati pretrage za:“ i dr. | Bez dvotačke (spisak u izveštaju v4.6) |
+| 2026-11-15 (v4.6) | Font Unbounded | 259 KB (variable, sva pisma); pomeranje naslova 45 px kad font stigne | Latinični podskup 58 KB (č ć š ž đ, „ “ – …) + ćirilica 22 KB samo kad treba; preload; rezervni font sa size-adjust/ascent/descent |
+| 2026-11-15 (v4.6) | gtag.js | v4.5: odloženo posle load | Standardno async u <head> (kao pre v4.5) |
+| 2026-11-15 (v4.6) | CSS blok editora | wp-block-library + global-styles (86 KB) na svakoj stranici | Samo na stranicama koje imaju blokove (Privacy Policy, Sample Page) |
+| 2026-11-15 (v4.6) | Autori | Gravatar na stranici autora, bez slike uz potpis; prazna arhiva autora vraća 200 | Krug sa inicijalima (SVG) ili „Fotografija autora“ iz profila; Person.image samo uz pravu fotografiju; arhiva bez postova → 404 |
+| 2026-11-15 (v4.6) | Futer | — | Link „Kako biramo filmove“ samo kad je stranica /kako-biramo-filmove/ objavljena |
+| 2026-11-15 (v4.6) | Konzola | „Cannot use import statement outside a module“ na svakoj stranici (sirov profile-main.js) | Sirov fajl se više ne učitava (kod je u app.js), ajax_object ostaje |
 | 2026-11-15 | Traka „Prvo pitanje“ | Pitanje „…želite da gledate…“, link „nešto slično“, znakovi → i ✕, na desktopu tekst iznad čipova; u postu je stil teksta kvario traku | Oblik sa „ti“ („Kakav film želiš da gledaš večeras?“), tri zone u jednom redu (tekst, čipovi, dugmad), SVG ikonice, bez linka „slično“, izolovana od stilova posta; nova pozicija na /blog/ (izvor blog_arhiva) |
 | 2026-11-15 | Zaglavlje | Dugme „Brza preporuka“ (i ikonica na telefonu) | Isključeno, kod zakomentarisan sa uputstvom za vraćanje |
 | 2026-11-15 | Naši tekstovi (v4–v4.5) | Dvotačke i „·“ (npr. „Blog: top liste…“, „Igraj: Pogodi film dana“, „Ostale igre: Ili-Ili · Točak sreće“) | Preformulisano, 28 izmena (spisak u izveštaju v4.5) |

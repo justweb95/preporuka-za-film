@@ -569,3 +569,18 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
   rezervni predlog ankete (`pzfilm_anketa_fallback` AJAX).
 - TMDb slike: uvek `image.tmdb.org` (media.themoviedb.org preusmerava). gtag.js se učitava posle `load`.
 - Unbounded font je 259 KB (variable, sva pisma) - najveći preostali teret za LCP; subset preporučen.
+
+## Runda v4.6 (2026-11-15) — grana `feature/seo-v4.6`, poslednja pre deploy-a
+
+- Fontovi: `Unbounded-latin.woff2` (58 KB, Latin + Latin Ext-A + navodnici/crte, težine 400–900) i
+  `Unbounded-cyrillic.woff2` (22 KB, unicode-range). Pravljeni alatom `subset-font` (npm, harfbuzz) iz
+  `Unbounded-VariableFont_wght.ttf` – alat nije u temi. Rezervni fontovi `Unbounded Fallback` (Arial) i
+  `Unbounded Fallback R` (Roboto) sa size-adjust/ascent/descent; svi `font-family: 'Unbounded'` ih imaju u nizu.
+- `pzfilm_genre_names()` / `pzfilm_genre_best()` / `pzfilm_genre_plural()` (functions.php) – jedina mapa naziva žanrova.
+  `pzfilm_fix_digraphs()` + filter `get_term` (frontend i AJAX) – „LJubavni“ → „Ljubavni“.
+- `authors.php` – `pzfilm_author_avatar()`, meta `pz_author_photo`, Person.image, 404 za autora bez postova.
+- Traka: varijanta pozadine `PZFILM_BRZA_TRAKA` (brza-preporuka.php), pregled `?pz_traka=` (localhost/urednik).
+- Pozadine sekcija: `pz-sections.css` + `partials/section-bg.js` (`data-pz-bg="svemir|pustinja|grad"`), slike u
+  `resources/images/sections/`.
+- Block CSS (wp-block-library, global-styles) samo na stranicama sa blokovima (WP 7 štampa global-styles u
+  wp_footer i prebacuje u head – zato se uklanja i akcija `wp_footer`).
