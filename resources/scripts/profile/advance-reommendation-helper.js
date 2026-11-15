@@ -193,7 +193,7 @@ function renderSelectedMovies() {
 
     // Movie year
     const p = document.createElement('p');
-    p.textContent = `Godina: ${movie.release_year || 'N/A'}`;
+    p.textContent = `Godina ${movie.release_year || 'N/A'}`;
 
     // Click to remove
     div.addEventListener('click', () => toggleSelectedMovie(id));

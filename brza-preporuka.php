@@ -202,3 +202,24 @@ function pzfilm_anketa_fallback_ajax() {
     $genre = $slug ? get_category_by_slug( $slug ) : null;
     wp_send_json_success( array( 'genre' => $genre ? $genre->name : '', 'movies' => $out ) );
 }
+
+/**
+ * v4.6 (1): pozadina trake "Ne znaš šta da gledaš?" - varijanta A (filmska traka) ili B (tačkice).
+ * Izabrana varijanta: PZFILM_BRZA_TRAKA (Pavle bira; za promenu upiši 'b'). Pregled druge varijante bez
+ * izmene koda: ?pz_traka=a ili ?pz_traka=b - radi samo na lokalu (localhost) ili za ulogovanog urednika,
+ * posetioci i Google uvek vide izabranu varijantu.
+ */
+if ( ! defined( 'PZFILM_BRZA_TRAKA' ) ) {
+    define( 'PZFILM_BRZA_TRAKA', 'a' );
+}
+function pzfilm_brza_variant() {
+    $v = in_array( PZFILM_BRZA_TRAKA, array( 'a', 'b' ), true ) ? PZFILM_BRZA_TRAKA : 'a';
+    $host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( (string) $_SERVER['HTTP_HOST'] ) : '';
+    if ( isset( $_GET['pz_traka'] ) && ( 0 === strpos( $host, 'localhost' ) || current_user_can( 'edit_posts' ) ) ) {
+        $q = sanitize_key( wp_unslash( $_GET['pz_traka'] ) );
+        if ( in_array( $q, array( 'a', 'b' ), true ) ) {
+            $v = $q;
+        }
+    }
+    return $v;
+}

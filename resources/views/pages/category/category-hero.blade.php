@@ -48,7 +48,7 @@
         <path d="M3 1.5L8 7.00001L3 12.5" stroke="#18BF7C" stroke-width="2"/>
       </svg></li>
       <li>
-        <a id="movie_category" href="{{ url('/category/' . $category_link) }}">{{ $category_name }} Filmovi</a>
+        <a id="movie_category" href="{{ url('/category/' . $category_link) }}">{{ pzfilm_genre_plural($category_link, $category_name) }}</a>
       </li>
     </ul>
   
@@ -56,32 +56,7 @@
     <div class="category-header">
       {{-- v4.4 (v4.1): gramatički ispravan H1, ključna reč žanra ostaje. Yoast title/opis se ne menjaju.
            Nova kategorija bez unosa: "Najbolji {naziv malim slovima} filmovi" kao ranije. --}}
-      @php
-        $pz_h1_map = [
-          'akcioni' => 'Najbolji akcioni filmovi',
-          'avanturisticki' => 'Najbolji avanturistički filmovi',
-          'blog' => 'Blog o filmovima',
-          'crtani' => 'Najbolji crtani filmovi',
-          'dokumentarni' => 'Najbolji dokumentarni filmovi',
-          'drama' => 'Najbolje drame',
-          'fantastika' => 'Najbolji filmovi fantastike',
-          'horor' => 'Najbolji horor filmovi',
-          'istorijski' => 'Najbolji istorijski filmovi',
-          'komedija' => 'Najbolje komedije',
-          'krimi' => 'Najbolji krimi filmovi',
-          'ljubavni' => 'Najbolji ljubavni filmovi',
-          'misterija' => 'Najbolji filmovi misterije',
-          'muzicki' => 'Najbolji muzički filmovi',
-          'naucna-fantastika' => 'Najbolji filmovi naučne fantastike',
-          'nepoznato' => 'Filmovi nepoznatog žanra',
-          'porodicni' => 'Najbolji porodični filmovi',
-          'ratni' => 'Najbolji ratni filmovi',
-          'triler' => 'Najbolji trileri',
-          'uncategorized' => 'Filmovi bez kategorije',
-          'vestern' => 'Najbolji vesterni',
-        ];
-        $pz_h1 = $pz_h1_map[$category_link] ?? ('Najbolji ' . mb_strtolower($category_name) . ' filmovi');
-      @endphp
+      @php $pz_h1 = pzfilm_genre_best($category_link, $category_name); /* v4.6: mapa je u functions.php (pzfilm_genre_names) */ @endphp
       <h1>{{ $pz_h1 }}</h1>
       {{-- v4.3: umesto reda "Ne možeš se odlučiti? koristi nasu AI pretragu" - traka Brza preporuka (jedini poziv na kategoriji) --}}
     </div>
@@ -92,7 +67,7 @@
       {{-- Category drop-down --}}
       <div class="category-drop-down">
         <span class="category-drop-down-holder" onclick="handleCategoryDropdown()">
-          <p class="cat">Kategorija:</p>
+          <p class="cat">Kategorija</p>
           <p class="cat-net">{{ $category_name }}</p>
           <svg xmlns="http://www.w3.org/2000/svg" width="13" height="8" viewBox="0 0 13 8" fill="none">
             <path d="M12 1.5L6.49999 6.5L12 1.5ZM6.49999 6.5L1 1.5L6.49999 6.5Z" fill="#EDFEEC"/>
@@ -118,7 +93,7 @@
       <div class="category-filters">
         <div class="sort-drop-down">
           <button type="button" class="sort-drop-down-holder" onclick="handleCategorySortDropdown()" aria-expanded="false">
-            <p class="cat">Sortiraj po:</p>
+            <p class="cat">Sortiraj po</p>
             <p class="cat-net js-sort-current" data-current-sort="{{ $current_sort }}">{{ $current_sort_label }}</p>
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="8" viewBox="0 0 13 8" fill="none">
               <path d="M12 1.5L6.49999 6.5L12 1.5ZM6.49999 6.5L1 1.5L6.49999 6.5Z" fill="#EDFEEC"/>

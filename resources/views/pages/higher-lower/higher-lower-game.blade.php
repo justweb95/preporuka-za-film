@@ -9,7 +9,7 @@
       <strong class="hl-stat-value" id="hl-stat-value"></strong>
       <span class="hl-stat-label" id="hl-stat-label"></span>
     </div>
-    <p class="hl-corner-score hl-corner-score--left">Rekord: <strong id="hl-high-score">0</strong></p>
+    <p class="hl-corner-score hl-corner-score--left">Rekord <strong id="hl-high-score">0</strong></p>
   </div>
 
   {{-- VS badge --}}
@@ -45,7 +45,7 @@
       </div>
       <p class="hl-question-vs" id="hl-question-vs"></p>
     </div>
-    <p class="hl-corner-score hl-corner-score--right">Rezultat: <strong id="hl-current-score">0</strong></p>
+    <p class="hl-corner-score hl-corner-score--right">Rezultat <strong id="hl-current-score">0</strong></p>
   </div>
 
   {{-- Feedback bar (bottom) --}}

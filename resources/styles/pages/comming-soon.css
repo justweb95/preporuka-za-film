@@ -28,7 +28,7 @@
       max-width: 876px;
       color: var(--White, #FFF);
       text-align: center;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: 48px;
       font-style: normal;
       font-weight: 400;

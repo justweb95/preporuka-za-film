@@ -10,7 +10,7 @@ footer {
       text-align: center;
       .footer-title {
         color: var(--White, #FFF);
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         font-size: clamp(24px, 4vw, 32px);
         font-style: normal;
         font-weight: 400;

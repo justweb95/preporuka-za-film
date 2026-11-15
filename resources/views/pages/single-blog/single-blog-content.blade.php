@@ -34,7 +34,7 @@
 
   <div class="single-blog-main-content-holder">
     <article class="single_blog_content_header">
-      <p class="sb_author"><a href="{{ $author_url }}" rel="author">{{ $author_name }}</a></p>
+      <p class="sb_author"><a href="{{ $author_url }}" rel="author"><span class="sb_author_avatar" aria-hidden="true">{!! pzfilm_author_avatar((int) $blog_post->post_author, 32, 'sb_author_img') !!}</span>{{ $author_name }}</a></p>
       <span class="line-devider" aria-hidden="true">-</span>
       <p class="sb_date"><time datetime="{{ get_the_date('c', $blog_post) }}">{{ $post_date }}</time></p>
       @if($show_updated)
@@ -84,7 +84,7 @@
     @include('components.brza-end', ['izvor' => 'blog_kraj', 'daily' => true])
 
     <article class="share_on">
-      <p class="share-on-text">Podeli na:</p>
+      <p class="share-on-text">Podeli na</p>
       <div class="share-link-header">
         <a class="share_link" href="https://api.whatsapp.com/send?text={{ urlencode($blog_post->post_title . ' ' . get_permalink($blog_post->ID)) }}" target="_blank">
           <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="100" height="100" viewBox="0,0,256,256">

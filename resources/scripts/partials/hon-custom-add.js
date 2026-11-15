@@ -31,7 +31,7 @@ searchResultsAddMovie.forEach(btn => btn.addEventListener('click', (e) => {
 
   const img = selected_movie.querySelector('img.movie-card-poster').src;
   const name = selected_movie.querySelector('h2').textContent;
-  const year = selected_movie.querySelector('p').textContent.replace('Godina: ', '');
+  const year = selected_movie.querySelector('p').textContent.replace(/^Godina:? */, '');
   const movieID = selected_movie.dataset.movieId;
   
   if(selected_movie) {    
@@ -228,7 +228,7 @@ function renderSearchedMovieCard(suggestions) {
 
     // Movie year
     const p = document.createElement('p');
-    p.textContent = `Godina: ${movie.release_year || 'N/A'}`;
+    p.textContent = `Godina ${movie.release_year || 'N/A'}`;
 
     const btn = document.createElement('button');
     btn.classList.add('search-results-add-movie');

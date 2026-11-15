@@ -10,7 +10,7 @@
 
   .banner-heading {
     color: #FFF;
-    font-family: 'Unbounded', sans-serif;
+    font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
     font-size: 24px;
     font-style: normal;
     font-weight: 500;
@@ -18,7 +18,7 @@
   .banner-description {
     margin: 12px 0px 24px;
     color: #FFF;
-    font-family: 'Unbounded', sans-serif;
+    font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;

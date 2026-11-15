@@ -323,27 +323,27 @@ function pzfilm_build_daily_guess_hints($post_id) {
 
     $release_date = get_post_meta($post_id, 'release_date', true);
     if ($release_date) {
-        $hints[] = 'Godina izlaska: ' . date('Y', strtotime($release_date));
+        $hints[] = 'Godina izlaska ' . date('Y', strtotime($release_date));
     }
 
     $categories = get_the_category($post_id);
     if (!empty($categories)) {
-        $hints[] = 'Žanr: ' . $categories[0]->name;
+        $hints[] = 'Žanr ' . $categories[0]->name;
     }
 
     $runtime = get_post_meta($post_id, 'runtime', true);
     if ($runtime) {
-        $hints[] = 'Trajanje: ' . (int) $runtime . ' minuta';
+        $hints[] = 'Trajanje ' . (int) $runtime . ' minuta';
     }
 
     $director = get_post_meta($post_id, 'director', true);
     if (!empty($director) && is_array($director)) {
-        $hints[] = 'Režija: ' . sanitize_text_field($director[0]);
+        $hints[] = 'Režija ' . sanitize_text_field($director[0]);
     }
 
     $tagline = get_post_meta($post_id, 'tagline', true);
     if (!empty($tagline)) {
-        $hints[] = 'Slogan filma: "' . sanitize_text_field($tagline) . '"';
+        $hints[] = 'Slogan filma „' . sanitize_text_field($tagline) . '“';
     }
 
     return array_slice($hints, 0, 5);

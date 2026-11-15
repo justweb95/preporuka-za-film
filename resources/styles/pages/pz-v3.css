@@ -331,7 +331,7 @@
 .pz-watch-head { display: flex; align-items: center; gap: 16px; padding: 24px 72px 18px 24px; }
 .pz-watch-poster { width: 64px; height: 96px; border-radius: 10px; object-fit: cover; box-shadow: 0 10px 20px -8px #000; }
 .pz-watch-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--Green, #18BF7C); }
-.pz-watch-head h2 { margin-top: 4px; font-family: "Unbounded", sans-serif; font-size: 22px; font-weight: 600; line-height: 1.25; }
+.pz-watch-head h2 { margin-top: 4px; font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.25; }
 .pz-watch-countries { display: flex; gap: 8px; overflow-x: auto; padding: 0 24px 16px; scrollbar-width: none; border-bottom: 1px solid rgba(237, 254, 236, 0.08); }
 .pz-watch-country {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px;
@@ -417,7 +417,11 @@
   gap: 20px;
   text-align: left;
 }
-.pz-author-avatar img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 3px #06131E, 0 0 0 5px rgba(24, 191, 124, 0.6); }
+/* v4.6: fotografija autora ili krug sa inicijalima (SVG) - ista veličina, bez Gravatar-a */
+.pz-author-avatar img, .pz-author-avatar svg { display: block; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #06131E, 0 0 0 5px rgba(24, 191, 124, 0.6); }
+.single_blog_content_header .sb_author a { display: inline-flex; align-items: center; gap: 10px; }
+.sb_author_avatar { display: inline-block; width: 32px; height: 32px; flex: 0 0 32px; }
+.sb_author_avatar img, .sb_author_avatar svg { display: block; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 .pz-author-bio {
   max-width: 760px;
   margin-top: 18px;

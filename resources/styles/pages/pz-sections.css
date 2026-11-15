@@ -1,0 +1,95 @@
+/* =========================================================================
+   v4.6 (2): sekcije se jasno razlikuju - naizmenične pozadine i tanka linija na početku sekcije.
+   "Traka" (pz-band): malo svetlija tamnoplava + blagi zeleni sjaj, linija gore. Bez slika.
+   Pozadinske slike (data-pz-bg) samo ispod pregiba: WebP do 40 KB (backdrop-i filmova iz naše baze, TMDb),
+   tamni preliv preko slike; slika se preuzima tek kad JS doda klasu pz-bg-in (section-bg.js).
+   Pune širine bez promene HTML-a: pseudo-element ::before preko cele širine ekrana, iza sadržaja.
+   ========================================================================= */
+.home-category-subhero,
+.our-system,
+.home-pros,
+.sm-for-who-section,
+.sm-versus-section,
+.sm-lists-section,
+.pz-cat-blogs,
+.single-blog-related,
+.blog_hero,
+.footer-cta {
+  position: relative;
+  isolation: isolate;
+}
+.home-category-subhero::before,
+.our-system::before,
+.home-pros::before,
+.sm-for-who-section::before,
+.sm-versus-section::before,
+.sm-lists-section::before,
+.pz-cat-blogs::before,
+.single-blog-related::before,
+.blog_hero::before,
+.footer-cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+  border-top: 1px solid rgba(24, 191, 124, 0.22);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Svetlija traka (bez slike) */
+.home-category-subhero::before,
+.our-system::before,
+.sm-for-who-section::before,
+.sm-lists-section::before,
+.blog_hero::before {
+  background-image:
+    radial-gradient(90% 120% at 15% 0%, rgba(24, 191, 124, 0.10) 0%, rgba(24, 191, 124, 0) 60%),
+    linear-gradient(180deg, #0c2232 0%, #0a1c2a 100%);
+}
+/* Bez linije na samom vrhu stranice (hero /blog/ je odmah ispod zaglavlja) */
+.blog_hero::before { border-top: 0; }
+
+/* Sekcije sa slikom: dok slika ne stigne, tamna traka (isti ton kao preliv) - nema skoka u boji */
+.home-pros::before,
+.sm-versus-section::before,
+.pz-cat-blogs::before,
+.single-blog-related::before,
+.footer-cta::before {
+  background-image: linear-gradient(180deg, #08192a 0%, #071520 100%);
+}
+.home-pros.pz-bg-in::before,
+.single-blog-related.pz-bg-in::before {
+  background-image:
+    linear-gradient(180deg, rgba(6, 19, 30, 0.92) 0%, rgba(6, 19, 30, 0.78) 45%, rgba(6, 19, 30, 0.94) 100%),
+    url('@images/sections/bg-svemir.webp');
+}
+.sm-versus-section.pz-bg-in::before,
+.pz-cat-blogs.pz-bg-in::before {
+  background-image:
+    linear-gradient(180deg, rgba(6, 19, 30, 0.93) 0%, rgba(6, 19, 30, 0.80) 50%, rgba(6, 19, 30, 0.95) 100%),
+    url('@images/sections/bg-pustinja.webp');
+}
+.footer-cta.pz-bg-in::before {
+  background-image:
+    linear-gradient(180deg, rgba(6, 19, 30, 0.94) 0%, rgba(6, 19, 30, 0.80) 50%, rgba(6, 19, 30, 0.94) 100%),
+    url('@images/sections/bg-grad.webp');
+}
+
+/* Razmak unutar traka da sadržaj ne dodiruje ivicu */
+.pz-cat-blogs { padding-top: 40px; }
+.single-blog-related { padding-top: 36px; padding-bottom: 36px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-pros::before, .sm-versus-section::before, .pz-cat-blogs::before,
+  .single-blog-related::before, .footer-cta::before { transition: background-image .3s ease; }
+}
+
+/* Traka pune širine (100vw) ne sme da napravi horizontalni skrol */
+body { overflow-x: clip; }

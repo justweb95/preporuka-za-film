@@ -30,7 +30,7 @@
 .pf-heading {
   margin-top: 10px;
   color: #fff;
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: 40px;
   font-weight: 500;
   line-height: 120%;
@@ -54,7 +54,7 @@
       border-radius: 50%;
       background: #18BF7C;
       color: #fff;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: 12px;
       font-weight: 700;
       display: flex;
@@ -109,7 +109,7 @@
 
   .pf-lb-title {
     color: #fff;
-    font-family: 'Unbounded', sans-serif;
+    font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
     font-size: 18px;
     font-weight: 500;
     margin-bottom: 14px;
@@ -141,7 +141,7 @@
 
     .lb-rank {
       color: #EF8D53;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: 12px;
       font-weight: 700;
       min-width: 56px;
@@ -176,7 +176,7 @@
 
     .lb-score {
       color: #18BF7C;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: 14px;
       font-weight: 700;
     }

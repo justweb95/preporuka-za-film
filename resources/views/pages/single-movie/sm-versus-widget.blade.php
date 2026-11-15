@@ -5,7 +5,7 @@
   Ili-Ili igre (hot-or-not-game.blade.php / hot-or-not.css), samo bez elimination-turnira - jedno
   poredjenje po poseti stranice.
 --}}
-<section class="sm-versus-section" data-versus-widget hidden aria-label="Koji bi radije gledao">
+<section class="sm-versus-section" data-pz-bg="pustinja" data-versus-widget hidden aria-label="Koji bi radije gledao">
   <div class="sm-for-who-orbs sm-versus-orbs" aria-hidden="true">
     <span class="sm-for-who-orb sm-for-who-orb--1 sm-versus-orb--green"></span>
     <span class="sm-for-who-orb sm-for-who-orb--2 sm-versus-orb--orange"></span>

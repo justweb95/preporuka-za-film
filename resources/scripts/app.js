@@ -1,11 +1,13 @@
 import './public-path.js';
 import domReady from '@roots/sage/client/dom-ready';
+import { initSectionBackgrounds } from './partials/section-bg.js';
 import { enableUserProfile } from './profile/profile-main.js';
 
 /**
  * Application entrypoint
  */
 domReady(async () => {
+  initSectionBackgrounds(); // v4.6: pozadine sekcija (lazy, bez dodatnog zahteva za JS)
   // Dynamically import the burger menu script
   await import('./partials/burger.js');
   await import('./partials/mega-header.js');

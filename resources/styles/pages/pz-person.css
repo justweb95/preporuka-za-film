@@ -74,7 +74,7 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  font-family: "Unbounded", sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: 96px;
   color: var(--pzp-green);
 }
@@ -100,7 +100,7 @@
 }
 .pzp-name {
   margin-top: 16px;
-  font-family: "Unbounded", sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(32px, 5vw, 56px);
   font-weight: 700;
   line-height: 1.05;
@@ -126,7 +126,7 @@
   text-transform: uppercase;
 }
 .pzp-name-sr-text {
-  font-family: "Unbounded", sans-serif; /* isti font kao glavni naslov */
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif; /* isti font kao glavni naslov */
   font-size: clamp(22px, 3.2vw, 36px);
   font-weight: 700;
   line-height: 1.1;
@@ -246,7 +246,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
-  font-family: "Unbounded", sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: 24px;
   font-weight: 600;
   color: #fff;
@@ -319,7 +319,7 @@
   p { font-size: 15.5px; line-height: 1.65; color: var(--pzp-text); flex: 1; }
 }
 .pzp-trivia-num {
-  font-family: "Unbounded", sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: 28px;
   font-weight: 700;
   line-height: 1;
@@ -369,7 +369,7 @@
   grid-column: auto;
   text-align: center;
   dd {
-    font-family: "Unbounded", sans-serif;
+    font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
     font-size: 30px;
     color: var(--pzp-green);
   }
@@ -523,7 +523,7 @@ a.pzp-movie:hover .pzp-movie-poster {
   border-radius: 999px;
   background: #06131E;
   border: 2px solid var(--pzp-green);
-  font-family: "Unbounded", sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: 13px;
   font-weight: 700;
   color: #EDFEEC;
@@ -577,7 +577,7 @@ a.pzp-movie:hover .pzp-movie-poster {
   display: grid;
   place-items: center;
   height: 100%;
-  font-family: "Unbounded", sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: 32px;
   color: rgba(24, 191, 124, 0.6);
 }
@@ -642,7 +642,7 @@ a.pzp-movie:hover .pzp-movie-poster {
   overflow: hidden;
   background: #0a1824;
   box-shadow: 0 0 0 3px #06131E, 0 0 0 5px rgba(24, 191, 124, 0.55);
-  font-family: "Unbounded", sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: 34px;
   color: var(--pzp-green);
   img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }

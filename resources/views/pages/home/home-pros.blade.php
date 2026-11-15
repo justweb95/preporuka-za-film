@@ -1,10 +1,10 @@
-<section class="home-pros">
+<section class="home-pros" data-pz-bg="svemir">
   <div class="home-pros-holder container">
     <article class="standard-search">
       <span class="standard-search-heading">
         <h3 class="standard-heading">Standardna pretraga</h3>
         <p class="standard-text">Koliko puta ste tražili film, a završili razočarani? 
-          Nama se dešavalo milion puta:</p>
+          Nama se dešavalo milion puta.</p>
       </span>
       <span class="standard-search-content">
         <svg class="standard-content-icon" width="36" height="37" viewBox="0 0 36 37" fill="none" xmlns="http://www.w3.org/2000/svg">

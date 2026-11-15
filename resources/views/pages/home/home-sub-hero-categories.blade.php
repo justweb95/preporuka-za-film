@@ -49,8 +49,8 @@
             : home_url('/category/' . $category_card['slug'] . '/');
         @endphp
 
-        <a class="home-category-subhero-card" href="{{ esc_url($category_link) }}" aria-label="{{ esc_attr($category_card['name']) }} filmovi">
-          <img src="@asset($category_card['image'])" alt="{{ esc_attr($category_card['name']) }} filmovi" loading="lazy" decoding="async">
+        <a class="home-category-subhero-card" href="{{ esc_url($category_link) }}" aria-label="{{ esc_attr(pzfilm_genre_plural($category_card['slug'], $category_card['name'])) }}">
+          <img src="@asset($category_card['image'])" alt="{{ esc_attr(pzfilm_genre_plural($category_card['slug'], $category_card['name'])) }}" loading="lazy" decoding="async">
           <span>{{ $category_card['name'] }}</span>
         </a>
       @endforeach

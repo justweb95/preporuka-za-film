@@ -24,7 +24,7 @@
     </ul>
 
     <div class="blog_header pz-author-header">
-      <span class="pz-author-avatar" aria-hidden="true">{!! get_avatar($pz_author->ID, 96, '', '', ['class' => 'pz-author-avatar-img']) !!}</span>
+      <span class="pz-author-avatar" aria-hidden="true">{!! pzfilm_author_avatar($pz_author->ID, 96) !!}</span>
       <div>
         <h1>{{ $pz_name }}</h1>
         <h2>Autor na Preporuka za film, {{ $pz_count }} {{ ($pz_count % 10 === 1 && $pz_count % 100 !== 11) ? 'tekst' : (($pz_count % 10 >= 2 && $pz_count % 10 <= 4 && ($pz_count % 100 < 12 || $pz_count % 100 > 14)) ? 'teksta' : 'tekstova') }}</h2>

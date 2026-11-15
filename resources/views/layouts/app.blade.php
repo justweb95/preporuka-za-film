@@ -1,30 +1,14 @@
 <!doctype html>
 <html {!! get_language_attributes() !!}>
 	<head>
-		<!-- Google tag (gtag.js). v4.5: sam skript (188 KiB) se učitava POSLE prikaza stranice (load + slobodan
-		     trenutak, najkasnije 3 s), da ne deli mrežu sa LCP slikom. dataLayer/gtag() su odmah dostupni, pa se
-		     page_view i događaji (cta_*, game_*) čuvaju u redu i šalju čim skript stigne.
-		     Za staro ponašanje: vrati <script async src="https://www.googletagmanager.com/gtag/js?id=G-LVKSE9X06E"></script> ovde. -->
+		<!-- Google tag (gtag.js). v4.6: vraćeno standardno učitavanje (async u <head>, kako Google preporučuje),
+		     da se kratke posete broje kao i pre v4.5 (poređenje sesija sa ranijim periodom). -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-LVKSE9X06E"></script>
 		<script>
 			window.dataLayer = window.dataLayer || [];
 			function gtag(){dataLayer.push(arguments);}
 			gtag('js', new Date());
 			gtag('config', 'G-LVKSE9X06E');
-			(function () {
-				var loaded = false;
-				function loadGtag() {
-					if (loaded) return; loaded = true;
-					var s = document.createElement('script');
-					s.async = true;
-					s.src = 'https://www.googletagmanager.com/gtag/js?id=G-LVKSE9X06E';
-					document.head.appendChild(s);
-				}
-				window.addEventListener('load', function () {
-					if ('requestIdleCallback' in window) { requestIdleCallback(loadGtag, { timeout: 3000 }); } else { setTimeout(loadGtag, 1500); }
-				});
-				// Ako korisnik napušta stranicu pre load-a, pokušaj da pošalješ page_view.
-				document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') loadGtag(); });
-			})();
 		</script>
  
 		<meta charset="utf-8">
@@ -175,8 +159,9 @@
 						$meta_title = $category_seo[$cat_slug]['title'];
 						$meta_description = $category_seo[$cat_slug]['description'];
 					} else {
-						$meta_title = 'Najbolji ' . $cat_name . ' Filmovi - Top Liste i Preporuke 2026';
-						$meta_description = 'Pogledajte najbolje ' . $cat_name . ' filmove. Top liste, recenzije i preporuke za odlican filmski dozivljaj.';
+						// v4.6: gramatički naziv iz zajedničke mape (pzfilm_genre_best), bez "Najbolji Komedija Filmovi".
+						$meta_title = pzfilm_genre_best($cat_slug, $cat_name) . ' - Top liste i preporuke 2026';
+						$meta_description = pzfilm_genre_best($cat_slug, $cat_name) . ' na jednom mestu. Top liste, recenzije i preporuke za odličan filmski doživljaj.';
 					}
 
 					$og_title = $meta_title;

@@ -1,6 +1,6 @@
 <section class="our-system">
   <div class="system-holder container">
-    <h3 class="system-heading">Naš AI sistem pokriva:</h3>
+    <h3 class="system-heading">Naš AI sistem pokriva</h3>
     <article class="system-card-holder">
       <span class="system-card">
         <h4 class="card-heading" id="interactive-pf"><strong>5.000</strong>+</h4>

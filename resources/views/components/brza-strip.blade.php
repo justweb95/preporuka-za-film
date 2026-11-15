@@ -10,9 +10,10 @@
   $pz_q1 = pzfilm_anketa_q1();
   $pz_zanr = isset($zanr) && array_key_exists($zanr, pzfilm_anketa_genre_map()) ? $zanr : '';
   $pz_anketa = pzfilm_anketa_url($izvor, array_filter(['zanr' => $pz_zanr]));
+  $pz_bg = pzfilm_brza_variant(); // v4.6: pozadina A (filmska traka) ili B (tačkice)
 @endphp
 
-<section class="pz-brza" data-pz-cta="{{ $izvor }}" data-cta-type="prvo_pitanje" data-anketa="{{ $pz_anketa }}" data-multi="{{ $pz_q1['multi'] ? '1' : '0' }}" aria-label="Brza preporuka, prvo pitanje">
+<section class="pz-brza pz-brza--{{ $pz_bg }}" data-pz-cta="{{ $izvor }}" data-cta-type="prvo_pitanje" data-anketa="{{ $pz_anketa }}" data-multi="{{ $pz_q1['multi'] ? '1' : '0' }}" aria-label="Brza preporuka, prvo pitanje">
   <div class="pz-brza-text">
     <p class="pz-brza-kicker">Ne znaš šta da gledaš?</p>
     <p class="pz-brza-q">{{ $pz_q1['text_ti'] }}</p>

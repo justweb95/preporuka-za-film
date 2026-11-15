@@ -26,7 +26,7 @@
       onerror="this.onerror=null; this.src='{{ asset('images/blog/default-blog.webp') }}'; this.classList.add('image-error');">
     <h2>{{ get_the_title($movie_ID) }}</h2>
   </a>
-  <p>Godina: {{ $release_year }}</p>
+  <p>Godina {{ $release_year }}</p>
 
   @if (!isset($single_movie_control) || $single_movie_control !== false)
     <div class="movie-card-menu-btn-holder">

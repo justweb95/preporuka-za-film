@@ -20,7 +20,7 @@
       margin: -20px auto 0px;
       width: 70%;
       color: #FFF;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: 16px;
       font-style: normal;
       font-weight: 500;
@@ -44,7 +44,7 @@
         animation: fadeInUp .9s ease-in-out;
         text-align: center;
         color: #FFF;
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         font-size: 20px;
         font-style: normal;
         font-weight: 500;

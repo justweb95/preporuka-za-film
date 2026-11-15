@@ -180,7 +180,7 @@
       display: block;
       margin-left: auto;
       color: var(--White, #FFF);
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: 12px;
       font-weight: 400;
       line-height: 140%;

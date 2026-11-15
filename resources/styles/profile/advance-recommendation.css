@@ -47,7 +47,7 @@
     .warning-note, .success-note {
       min-width: 470px;
       font-size: 12px;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       color: #FFD54F;
       line-height: 1.4;
       img {
@@ -82,7 +82,7 @@
         background: transparent;
         padding: 6px 22px;
         font-size: 12px;
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         color: #FFF;
         line-height: 1.4;
         cursor: pointer;
@@ -99,7 +99,7 @@
         border-radius: 12px;
         padding: 4px 8px;
         font-size: 10px;
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         text-align: center;
         color: #FFF;
         width: 130px;
@@ -149,7 +149,7 @@
         padding: 8.5px 16px;
         margin-left: auto;
         color: var(--White, #FFF);
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         font-size: 12px;
         font-weight: 400;
         line-height: 140%;
@@ -325,7 +325,7 @@
           padding: 8px 12px;
           font-size: 12px;
           color: #FFD54F;
-          font-family: 'Unbounded', sans-serif;
+          font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         }
       }
 

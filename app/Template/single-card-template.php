@@ -15,7 +15,7 @@
       <h2><?php echo get_the_title($movie_ID); ?></h2>
     </a>
 
-    <p>Godina: <?php echo $release_year; ?></p>
+    <p>Godina <?php echo $release_year; ?></p>
 
     <div class="movie-card-menu-btn-holder">
       <?php

@@ -154,7 +154,7 @@ function createMovieCardHTML(movie) {
     <article class="single-movie-card" data-movie-id="${movie.id}">
       <img class="movie-card-poster" src="${movie.poster ? `https://image.tmdb.org/t/p/w200${movie.poster}` : 'https://via.placeholder.com/150x225?text=No+Image'}" alt="${movie.title} Poster"/>
       <h2>${movie.title}</h2>
-      <p>Godina: ${movie.release_year || 'N/A'}</p>
+      <p>Godina ${movie.release_year || 'N/A'}</p>
       <button class="choose-movie-btn">Izaberi ovaj film</button>
     </article>
   `;

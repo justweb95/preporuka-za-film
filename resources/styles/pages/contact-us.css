@@ -16,7 +16,7 @@
       h1 {
         margin: 24px 0px 80px;
         color: #FFF;
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         font-size: 48px;
         font-style: normal;
         font-weight: 600;
@@ -28,7 +28,7 @@
         background: var(--GreyTransparent);
         padding: 12px 16px;
         color: var(--Green, #18BF7C);
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         font-size: 16px;
         font-style: normal;
         font-weight: 500;
@@ -100,7 +100,7 @@
               .wpcf7-not-valid-tip {
                 margin-top: 4px;
                 color: var(--Red, #FF6161);
-                font-family: 'Unbounded', sans-serif;
+                font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
                 font-size: 14px;
                 font-style: normal;
                 font-weight: 400;
@@ -147,7 +147,7 @@
             transition: .3s ease;
             text-align: center;
             color: #FFF;
-            font-family: 'Unbounded', sans-serif;
+            font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
             font-size: 20px;
             font-style: normal;
             font-weight: 500;
@@ -177,7 +177,7 @@
           background: #152533;
           border-color: var(--Orange);
           color: var(--Orange);
-          font-family: 'Unbounded', sans-serif;
+          font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
           font-size: 14px;
           font-style: normal;
           font-weight: 500;

@@ -14,12 +14,12 @@ if ($blog_parent_category) {
 // Add default category "Sve Kategorije" to the beginning of the categories array
 array_unshift($categories, (object) [
   'term_id' => 0,
-  'name' => 'Sve Kategorije',
+  'name' => 'Sve kategorije',
   'slug' => 'sve-kategorije'
 ]);
 
 // Get the name and slug of the category
-$category_name = !empty($category->name) ? $category->name : "Sve Kategorije";
+$category_name = !empty($category->name) ? $category->name : "Sve kategorije";
 $category_link =  !empty($category->slug) ? $category->slug : "Sve Kategorije";
 
 // Get the current page for pagination
@@ -58,7 +58,7 @@ $max_pages = $blog_posts->max_num_pages;
   {{-- Blog drop-down --}}
   <div class="category-drop-down container">
     <span class="category-drop-down-holder" onclick="handleCategoryDropdown()">
-      <p class="cat">Katekorija:</p>
+      <p class="cat">Kategorija</p>
       <p class="cat-net">{{ $category_name }}</p>
       <svg class="cat-svg" xmlns="http://www.w3.org/2000/svg" width="13" height="8" viewBox="0 0 13 8" fill="none">
         <path d="M12 1.5L6.49999 6.5L12 1.5ZM6.49999 6.5L1 1.5L6.49999 6.5Z" fill="#EDFEEC"/>

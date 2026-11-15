@@ -2059,7 +2059,7 @@
 
     .sm-versus-games-teaser-title {
       color: #FFF;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: 22px;
       font-weight: 500;
       line-height: 130%;

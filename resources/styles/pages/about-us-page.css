@@ -24,7 +24,7 @@
 }
 
 .about-hero-content h1 {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(32px, 2.3vw + 16px, 48px);
   font-weight: 400;
   color: #EDFEEC;
@@ -50,7 +50,7 @@
 
 /* Section Titles */
 .about-section-title {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(28px, 3vw + 4px, 40px);
   font-weight: 400;
   color: #EDFEEC;
@@ -75,7 +75,7 @@
 }
 
 .about-intro-text h2 {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(24px, 3vw + 4px, 32px);
   font-weight: 400;
   color: #EDFEEC;
@@ -137,7 +137,7 @@
 }
 
 .about-feature-item h3 {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(18px, 1vw + 10px, 20px);
   font-weight: 400;
   color: #EDFEEC;
@@ -196,7 +196,7 @@
 }
 
 .about-profile-box h3 {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(20px, 2vw + 8px, 28px);
   font-weight: 400;
   color: #EDFEEC;
@@ -231,7 +231,7 @@
 }
 
 .about-profile-item strong {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(16px, 1vw + 8px, 18px);
   font-weight: 400;
   color: #EDFEEC;
@@ -299,7 +299,7 @@
 }
 
 .about-game-header h3 {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(20px, 1.5vw + 10px, 24px);
   font-weight: 400;
   color: #EDFEEC;
@@ -316,7 +316,7 @@
 }
 
 .about-game-description strong {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(16px, 1vw + 8px, 18px);
   color: #EDFEEC;
   display: block;
@@ -376,7 +376,7 @@
 }
 
 .about-tech-item strong {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(16px, 1vw + 8px, 18px);
   font-weight: 400;
   color: #EDFEEC;
@@ -424,7 +424,7 @@
 
 .about-vision-box h3,
 .about-mission-box h3 {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(20px, 2vw + 8px, 24px);
   font-weight: 400;
   color: #EDFEEC;
@@ -452,7 +452,7 @@
 }
 
 .about-cta-section h2 {
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(28px, 3vw + 4px, 36px);
   font-weight: 400;
   color: #EDFEEC;

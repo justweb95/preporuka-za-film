@@ -115,6 +115,7 @@ require_once get_template_directory() . '/brza-preporuka.php'; // v4.3: Brza pre
 
 // Google AdSense — konfiguracija reklamnih mesta
 require_once get_template_directory() . '/ads-controller.php';
+require_once get_template_directory() . '/authors.php'; // v4.6: avatar sa inicijalima, fotografija autora, 404 bez postova
 
 
 
@@ -430,8 +431,8 @@ function auto_image_alt_text($attr, $attachment, $size) {
         $categories = get_the_category($parent_post->ID);
 
         if (!empty($categories)) {
-            $category_name = $categories[0]->name;
-            $attr['alt'] = $post_title . ' - ' . $category_name . ' film preporuka';
+            // v4.6: gramatički naziv žanra ("Get Hard - Komedije, preporuka") umesto "Komedija film preporuka".
+            $attr['alt'] = $post_title . ' - ' . pzfilm_genre_plural($categories[0]->slug, $categories[0]->name) . ', preporuka';
         } else {
             $attr['alt'] = $post_title . ' - Film preporuka';
         }
@@ -559,3 +560,88 @@ function pzfilm_call_perplexity() {
 // v4.5 (brzina): WordPress emoji skripta i stilovi se ne koriste u temi (6 KB JS + inline CSS na svakoj stranici).
 remove_action('wp_head', 'print_emoji_detection_script', 7);
 remove_action('wp_print_styles', 'print_emoji_styles');
+
+// v4.6 (4): CSS blok editora (wp-block-library, global-styles, classic-theme-styles) samo gde treba.
+// Postovi se pišu u klasičnom editoru; blokove (<!-- wp:) imaju samo neke stranice (npr. Privacy Policy),
+// pa na tim stranicama CSS ostaje (has_blocks proverava sadržaj stranice koja se prikazuje).
+add_action('wp_enqueue_scripts', static function () {
+    if (is_singular() && has_blocks((int) get_queried_object_id())) {
+        return;
+    }
+    foreach (['wp-block-library', 'wp-block-library-theme', 'global-styles', 'classic-theme-styles', 'core-block-supports'] as $pz_handle) {
+        wp_dequeue_style($pz_handle);
+    }
+}, 100);
+
+/**
+ * v4.6 (3): digrafi Lj, Nj, Dž. Naziv termina u bazi je "LJubavni" (obična slova L i J) - pri ispisu se
+ * normalizuje u "Ljubavni". Unicode digrafi (ǅ ǆ Ǆ ǈ ǉ Ǉ ǋ ǌ Ǌ) se rastavljaju na dva slova.
+ * "LJUBAVNI" (sve velikim) ostaje kakvo jeste.
+ */
+function pzfilm_fix_digraphs($text)
+{
+    $text = (string) $text;
+    if ($text === '') {
+        return $text;
+    }
+    $text = strtr($text, ['ǅ' => 'Dž', 'ǆ' => 'dž', 'Ǆ' => 'DŽ', 'ǈ' => 'Lj', 'ǉ' => 'lj', 'Ǉ' => 'LJ', 'ǋ' => 'Nj', 'ǌ' => 'nj', 'Ǌ' => 'NJ']);
+    return (string) preg_replace_callback('/(LJ|NJ|DŽ)(?=\p{Ll})/u', static fn($m) => mb_substr($m[1], 0, 1) . mb_strtolower(mb_substr($m[1], 1)), $text);
+}
+
+// Svaki termin učitan na frontendu (kategorije u meniju, listama, karticama, breadcrumbs) ima ispravan naziv.
+add_filter('get_term', static function ($term) {
+    if ($term instanceof WP_Term && (!is_admin() || wp_doing_ajax())) { // i AJAX igara (Žanr u nagoveštaju)
+        $term->name = pzfilm_fix_digraphs($term->name);
+    }
+    return $term;
+});
+
+/**
+ * v4.6 (3): nazivi žanrova - jedna mapa za ceo sajt (H1, breadcrumbs, rezervni title, kartice).
+ * 'najbolji' = H1 kategorije (v4.4), 'mn' = množina za breadcrumbs i natpise ("Komedije", "Ljubavni filmovi").
+ */
+function pzfilm_genre_names()
+{
+    return [
+        'akcioni' => ['Najbolji akcioni filmovi', 'Akcioni filmovi'],
+        'avanturisticki' => ['Najbolji avanturistički filmovi', 'Avanturistički filmovi'],
+        'blog' => ['Blog o filmovima', 'Blog'],
+        'crtani' => ['Najbolji crtani filmovi', 'Crtani filmovi'],
+        'dokumentarni' => ['Najbolji dokumentarni filmovi', 'Dokumentarni filmovi'],
+        'drama' => ['Najbolje drame', 'Drame'],
+        'fantastika' => ['Najbolji filmovi fantastike', 'Filmovi fantastike'],
+        'horor' => ['Najbolji horor filmovi', 'Horor filmovi'],
+        'istorijski' => ['Najbolji istorijski filmovi', 'Istorijski filmovi'],
+        'komedija' => ['Najbolje komedije', 'Komedije'],
+        'krimi' => ['Najbolji krimi filmovi', 'Krimi filmovi'],
+        'ljubavni' => ['Najbolji ljubavni filmovi', 'Ljubavni filmovi'],
+        'misterija' => ['Najbolji filmovi misterije', 'Filmovi misterije'],
+        'muzicki' => ['Najbolji muzički filmovi', 'Muzički filmovi'],
+        'naucna-fantastika' => ['Najbolji filmovi naučne fantastike', 'Filmovi naučne fantastike'],
+        'nepoznato' => ['Filmovi nepoznatog žanra', 'Filmovi nepoznatog žanra'],
+        'porodicni' => ['Najbolji porodični filmovi', 'Porodični filmovi'],
+        'ratni' => ['Najbolji ratni filmovi', 'Ratni filmovi'],
+        'triler' => ['Najbolji trileri', 'Trileri'],
+        'uncategorized' => ['Filmovi bez kategorije', 'Filmovi bez kategorije'],
+        'vestern' => ['Najbolji vesterni', 'Vesterni'],
+    ];
+}
+
+/** "Najbolje komedije" za slug; nova kategorija bez unosa -> "Najbolji {naziv malim slovima} filmovi". */
+function pzfilm_genre_best($slug, $name = '')
+{
+    $map = pzfilm_genre_names();
+    return $map[$slug][0] ?? ('Najbolji ' . mb_strtolower(pzfilm_fix_digraphs($name)) . ' filmovi');
+}
+
+/** "Komedije" / "Ljubavni filmovi" za slug; nova kategorija -> "{Naziv} filmovi". */
+function pzfilm_genre_plural($slug, $name = '')
+{
+    $map = pzfilm_genre_names();
+    if (isset($map[$slug])) {
+        return $map[$slug][1];
+    }
+    $name = pzfilm_fix_digraphs($name);
+    return mb_strtoupper(mb_substr($name, 0, 1)) . mb_strtolower(mb_substr($name, 1)) . ' filmovi';
+}
+

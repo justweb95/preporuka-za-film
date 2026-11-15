@@ -5,9 +5,9 @@
         <h2 id="movie-quiz-selected-title"></h2>
         <div class="movie-quiz-game-meta">
           <p>Pitanje <span id="movie-quiz-question-index">1</span>/10</p>
-          <p>Poeni: <span id="movie-quiz-score">0</span></p>
-          <p>Tacno: <span id="movie-quiz-correct">0</span></p>
-          <p>Bonus vreme: <span id="movie-quiz-time-bonus">0</span></p>
+          <p>Poeni <span id="movie-quiz-score">0</span></p>
+          <p>Tačno <span id="movie-quiz-correct">0</span></p>
+          <p>Bonus vreme <span id="movie-quiz-time-bonus">0</span></p>
         </div>
       </div>
 

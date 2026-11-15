@@ -17,7 +17,7 @@
 @endphp
 
 @if (!empty($related_posts))
-  <section class="single-blog-related container" aria-label="Jos zanimljivih tekstova">
+  <section class="single-blog-related container" data-pz-bg="svemir" aria-label="Jos zanimljivih tekstova">
     <div class="single-blog-related-header">
       <div class="single-blog-related-header-text">
         <h2>Jos zanimljivih tekstova</h2>

@@ -23,7 +23,7 @@
       margin: 20px auto 24px;
       color: var(--White, #FFF);
       text-align: center;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: 40px;
       font-style: normal;
       font-weight: 400;
@@ -58,7 +58,7 @@
 
         .card-heading {
           text-align: center;
-          font-family: 'Unbounded', sans-serif;
+          font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
           font-size: 24px;
           font-weight: 500;
           line-height: 150%;
@@ -131,7 +131,7 @@
         border-bottom: 2px solid #EF8D53;
         h3 {
           text-align: center;
-          font-family: 'Unbounded', sans-serif;
+          font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
           font-size: 20px;
           font-weight: 500;
           line-height: 150%;
@@ -416,7 +416,7 @@
     width: 95%;
     max-width: 1080px;
     .hon-pop-up-title {
-      font-family: 'Unbounded';
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-style: normal;
       font-weight: 400;
       font-size: 32px;
@@ -566,7 +566,7 @@
         padding: 8px 12px;
         font-size: 16px;
         color: #FFD54F;
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       }
     }
   }

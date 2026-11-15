@@ -9,7 +9,7 @@
       @include('placements.mobile-inline', ['ad_slot' => 'mobile-footer'])
     </div>
 
-    <section class="footer-cta">
+    <section class="footer-cta" data-pz-bg="grad">
       <h2 class="footer-title">Najbrža besplatna preporuka za film</h2>
       <p class="footer-text">Odgovorite na 6 kratkih pitanja, i uživajte u najboljim filmovima za vas.</p>
       <a href="{{ pzfilm_anketa_url('futer') }}" class="footer-btn" data-pz-cta="futer" data-cta-type="dugme" data-cta-click>Brza preporuka</a>
@@ -64,6 +64,12 @@
       <p class="footer-par">Copyright © 2026 preporukazafilm.com. Sva prava zadržana</p>
       <div class="footer-link">
         <a class="privacy-policy" href="{{ home_url() }}/o-nama">O Nama</a>
+        {{-- v4.6: link se prikazuje tek kad je stranica /kako-biramo-filmove/ objavljena (na live-u je nacrt). --}}
+        @php $pz_kbf = get_page_by_path('kako-biramo-filmove'); @endphp
+        @if($pz_kbf && get_post_status($pz_kbf) === 'publish')
+        /
+        <a class="privacy-policy" href="{{ get_permalink($pz_kbf) }}">Kako biramo filmove</a>
+        @endif
         /
         <a class="privacy-policy" href="{{ home_url() }}/privacy-policy">Pravila Korišćenja</a>
       </div>

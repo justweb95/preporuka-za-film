@@ -17,9 +17,11 @@
   margin: 18px 0 22px;
   padding: 18px 24px;
   border-radius: 18px;
-  background: linear-gradient(100deg, #0f1f2c 0%, #142839 55%, #12303a 100%);
+  background: linear-gradient(100deg, #0f1f2c 0%, #142839 55%, #12303a 100%); /* v4.6: zamenjuje varijanta A/B ispod */
   border: 1px solid rgba(237, 254, 236, 0.1);
   box-shadow: 0 16px 30px -22px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  isolation: isolate;
   font-family: "Red Hat Display", sans-serif;
   color: #EDFEEC;
   text-align: left;
@@ -126,7 +128,7 @@
 .pz-brza.pz-brza.pz-brza :where(p, span, a, button) { margin: 0 !important; letter-spacing: normal; }
 .pz-brza.pz-brza.pz-brza p.pz-brza-kicker { font: 800 12px/1.3 "Red Hat Display", sans-serif !important; letter-spacing: .12em !important; color: var(--Green, #18BF7C) !important; }
 .pz-brza.pz-brza.pz-brza p.pz-brza-q { margin-top: 6px !important; font-family: "Red Hat Display", sans-serif !important; font-size: clamp(17px, 1.6vw, 21px) !important; font-weight: 800 !important; line-height: 1.25 !important; color: #fff !important; }
-.pz-brza.pz-brza.pz-brza a.pz-brza-next { color: #06131E !important; text-decoration: none !important; font: 800 15px/1.2 "Red Hat Display", sans-serif !important; letter-spacing: .04em !important; padding: 11px 20px !important; }
+.pz-brza.pz-brza.pz-brza a.pz-brza-next { color: #fff !important; text-decoration: none !important; font: 800 15px/1.2 "Red Hat Display", sans-serif !important; letter-spacing: .04em !important; padding: 11px 20px !important; }
 .pz-brza.pz-brza.pz-brza button.pz-brza-chip { font: 700 15px/1.2 "Red Hat Display", sans-serif !important; }
 /* U tekstu posta: puna širina kolone, razmak iznad i ispod. */
 .single_blog_content_text .pz-brza.pz-brza.pz-brza { margin: 36px 0 !important; width: 100%; }
@@ -145,7 +147,7 @@
   font-family: "Red Hat Display", sans-serif;
   color: #EDFEEC;
 }
-.pz-brza-end-title { font-family: "Unbounded", sans-serif; font-size: 20px; font-weight: 700; color: #fff; }
+.pz-brza-end-title { font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif; font-size: 20px; font-weight: 700; color: #fff; }
 .pz-brza-end-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
 .pz-btn-secondary {
   display: inline-flex;
@@ -271,4 +273,105 @@
 @media (min-width: 761px) {
   .single_blog_content_text .pz-brza.pz-brza.pz-brza { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .single_blog_content_text .pz-brza .pz-brza-actions { justify-content: flex-end; }
+}
+
+/* =========================================================================
+   v4.6 (1): traka "Ne znaš šta da gledaš?"
+   - Desktop/tablet: dok ništa nije izabrano, čipovi stoje uz desnu ivicu (preko rezervisane, nevidljive zone
+     dugmadi). Posle izbora pojave se Poništi i Nastavi, a čipovi klize ulevo SAMO preko transform: translateX
+     (oko 200 ms) - raspored se ne menja, ništa drugo na stranici se ne pomera.
+   - "Nastavi": bela slova i strelica na tamnijoj zelenoj (#0D7F53, kontrast 5,0:1, WCAG AA).
+   - Pozadina: varijanta A (filmska traka) ili B (tačkice) - samo CSS, bez slike sa servera.
+   - Telefon: fiksna visina 150 px; dugmad se pojavljuju u redu nadnaslova (nadnaslov se tada sakrije).
+   ========================================================================= */
+.pz-brza {
+  --pzb-act-w: 236px;   /* širina zone Poništi + Nastavi (rezervisana od početka) */
+  --pzb-gap: 22px;
+  border-color: rgba(24, 191, 124, 0.35);
+  box-shadow: 0 0 0 1px rgba(6, 19, 30, 0.6), 0 18px 36px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(237, 254, 236, 0.08);
+}
+.pz-brza > * { position: relative; z-index: 1; }
+
+/* Varijanta A: zeleni gradijent + perforacija filmske trake uz gornju i donju ivicu */
+.pz-brza--a {
+  background:
+    repeating-linear-gradient(90deg, rgba(237, 254, 236, 0.16) 0 10px, transparent 10px 22px) top 6px left 14px / calc(100% - 28px) 5px no-repeat,
+    repeating-linear-gradient(90deg, rgba(237, 254, 236, 0.16) 0 10px, transparent 10px 22px) bottom 6px left 14px / calc(100% - 28px) 5px no-repeat,
+    radial-gradient(120% 160% at 0% 0%, rgba(24, 191, 124, 0.34) 0%, rgba(24, 191, 124, 0) 55%),
+    linear-gradient(100deg, #10394a 0%, #13314a 50%, #172a44 100%);
+}
+/* Varijanta B: zeleno-tirkizni gradijent + suptilne tačkice, zelena linija levo */
+.pz-brza--b {
+  background:
+    radial-gradient(rgba(237, 254, 236, 0.13) 1px, transparent 1.6px) 0 0 / 16px 16px,
+    linear-gradient(115deg, rgba(24, 191, 124, 0.38) 0%, rgba(24, 191, 124, 0.08) 45%, rgba(24, 191, 124, 0) 70%),
+    linear-gradient(100deg, #12394a 0%, #142f47 60%, #1a2c4a 100%);
+  border-left: 4px solid var(--Green, #18BF7C);
+}
+
+/* "Nastavi" - bela slova, AA kontrast */
+.pz-brza .pz-brza-next { background: #0D7F53; color: #fff; }
+.pz-brza .pz-brza-next:hover, .pz-brza .pz-brza-next:focus-visible { background: #0B6E47; }
+.pz-brza .pz-brza-next svg { color: #fff; }
+
+/* Čipovi uz desnu ivicu dok nema izbora; klizanje ulevo posle izbora */
+.pz-brza-actions { width: var(--pzb-act-w); }
+.pz-brza-chips {
+  justify-content: flex-end;
+  transform: translateX(calc(var(--pzb-act-w) + var(--pzb-gap)));
+  transition: transform .2s ease;
+}
+.pz-brza.has-choice .pz-brza-chips { transform: translateX(0); }
+
+/* Uska kolona posta: dugmad su u posebnom redu ispod čipova - bez klizanja, čipovi levo kao do sada */
+@media (min-width: 761px) {
+  .single_blog_content_text .pz-brza .pz-brza-actions { width: auto; }
+  .single_blog_content_text .pz-brza .pz-brza-chips { justify-content: flex-start; transform: none; }
+}
+
+/* Telefon: oko 150 px, fiksno */
+@media (max-width: 760px) {
+  .pz-brza.pz-brza.pz-brza {
+    --pzb-h: 150px;
+    height: var(--pzb-h);
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "top" "q" "chips";
+    grid-template-rows: 30px 42px 38px;
+    row-gap: 8px;
+    padding: 10px 14px;
+    align-items: center;
+  }
+  .pz-brza-text { display: contents; }
+  .pz-brza.pz-brza.pz-brza p.pz-brza-kicker { grid-area: top; font-size: 11px !important; letter-spacing: .1em !important; transition: opacity .2s ease; }
+  .pz-brza.pz-brza.pz-brza p.pz-brza-q {
+    grid-area: q;
+    margin-top: 0 !important;
+    font-size: 16px !important;
+    line-height: 1.3 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pz-brza-chips {
+    grid-area: chips;
+    justify-content: flex-start;
+    transform: none;
+    margin: 0 -14px;
+    padding: 2px 14px;
+  }
+  .pz-brza-actions { grid-area: top; width: auto; min-height: 0; justify-content: flex-end; }
+  .pz-brza.has-choice p.pz-brza-kicker { opacity: 0; }
+  .pz-brza.pz-brza.pz-brza button.pz-brza-chip { font-size: 14px !important; padding: 8px 14px; }
+  .pz-brza.pz-brza.pz-brza a.pz-brza-next { padding: 6px 14px !important; font-size: 13px !important; }
+  .pz-brza-reset { padding: 6px 10px; font-size: 12px; }
+  .pz-brza--a {
+    background-size: calc(100% - 28px) 4px, calc(100% - 28px) 4px, auto, auto;
+    background-position: top 4px left 14px, bottom 4px left 14px, 0 0, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-brza-chips, .pz-brza.pz-brza.pz-brza p.pz-brza-kicker { transition: none; }
 }

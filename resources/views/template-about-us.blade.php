@@ -102,7 +102,7 @@
       
       <div class="about-profile-box">
         <h3>Optimizovani AI Sistem</h3>
-        <p class="about-profile-subtitle">Naš AI sistem se konstantno poboljšava kroz:</p>
+        <p class="about-profile-subtitle">Naš AI sistem se konstantno poboljšava kroz</p>
         <div class="about-profile-grid">
           <div class="about-profile-item">
             <strong>Detaljno Upitivanje</strong>
@@ -143,7 +143,7 @@
                 Dva filma se pojavljuju jedan nasuprot drugom. Birate koji vam se više sviđa. 
                 Sistem broji vašu izbore i generiše preporuku na osnovu vašeg izbora sa vama sličnim korisnicima.
               </p>
-              <strong>Rezultat:</strong>
+              <strong>Rezultat</strong>
               <p>Personalizovan film koji se podudara sa vašim preferencama</p>
               <a href="{{ pzfilm_page_url('ili') }}" class="about-cta-button about-cta-primary">Odigraj Igru</a>
             </div>
@@ -162,7 +162,7 @@
                 Ubacite 6 filmova ili biranjem ili iz svoje liste. Točak se okreće - animacija pokrenuta. 
                 Kada se stane - pobednički film postaje vaša preporuka dana!
               </p>
-              <strong>Rezultat:</strong>
+              <strong>Rezultat</strong>
               <p>Nasumična preporuka iz vašeg izbora - element sreće!</p>
               <a href="{{ pzfilm_page_url('tocak-srece') }}" class="about-cta-button about-cta-primary">Odigraj Igru</a>
             </div>

@@ -23,7 +23,7 @@
 
 <article class="comment_form_holder container_blog" id="blog_post_item" data-blog-id="{{$post_id}}">
   <div class="comment_form">
-    <h2>Vaš komentar:</h2>
+    <h2>Vaš komentar</h2>
     @php comment_form() @endphp
   </div>
 </article>

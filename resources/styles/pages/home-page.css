@@ -20,7 +20,7 @@
       max-width: 70%;
       color: var(--White, #FFF);
       text-align: center;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: clamp(32px, 2.3vw + 16px, 48px);
       font-style: normal;
       font-weight: 400;
@@ -36,7 +36,7 @@
       background: var(--Grey, #22374A);
       color: var(--Green, #18BF7C);
       text-align: center;
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: clamp(14px, 0.5vw + 10px, 16px);
       font-style: normal;
       font-weight: 400;
@@ -202,7 +202,7 @@
       h2 {
         color: var(--White, #FFF);
         text-align: center;
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         font-size: clamp(24px, 2vw + 12px, 34px);
         font-style: normal;
         font-weight: 400;
@@ -259,7 +259,7 @@
         bottom: 16px;
         z-index: 1;
         color: var(--White, #FFF);
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
         font-size: clamp(16px, .8vw + 10px, 18px);
         font-style: normal;
         font-weight: 500;
@@ -349,7 +349,7 @@
       margin: 14px auto 24px;
       color: var(--White, #FFF);
       text-align: center;
-      font-family: 'Unbounded';
+      font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
       font-size: clamp(24px, 3vw + 4px, 32px);
       font-style: normal;
       font-weight: 400;
@@ -392,7 +392,7 @@
           margin: 24px 0px 16px;
           color: var(--White, #FFF);
           text-align: center;
-          font-family: 'Unbounded';
+          font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
           font-size: 24px;
           font-style: normal;
           font-weight: 400;
@@ -470,7 +470,7 @@
         text-align: center;
         .standard-heading {
           color: var(--Red, #FF6161);
-          font-family: 'Unbounded';
+          font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
           font-size: clamp(20px, 3vw + 1px, 24px);
           font-style: normal;
           font-weight: 500;
@@ -522,7 +522,7 @@
         .our-heading {
           color: var(--Green, #18BF7C);
           text-align: center;
-          font-family: 'Unbounded';
+          font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
           font-size: clamp(20px, 3vw + 1px, 24px);
           font-style: normal;
           font-weight: 500;
@@ -624,7 +624,7 @@
         text-align: center;
         .card-heading {
           color: var(--White, #FFF);
-          font-family: 'Unbounded';
+          font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
           font-size: clamp(24px, 3vw + 1px, 36px);
           font-style: normal;
           font-weight: 600;

@@ -23,7 +23,7 @@
     <div class="sm-comment-content-holder">
 
         <div class="comment_form">
-            <h2>Ocenite ovaj film:</h2>
+            <h2>Ocenite ovaj film</h2>
             @php comment_form() @endphp
         </div>
         

@@ -213,6 +213,6 @@
   color: white;
   font-size: 24px;
   font-weight: 600;
-  font-family: 'Unbounded', sans-serif;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }

@@ -149,7 +149,7 @@ async function handleAnswer(answer) {
     }, 1200);
   } else {
     setVsState(false);
-    showFeedback(`Netacno! Rezultat: ${score}`, false);
+    showFeedback(`Netačno. Rezultat ${score}`, false);
     setTimeout(() => endGame(), 1500);
   }
 }

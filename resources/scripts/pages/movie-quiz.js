@@ -492,10 +492,10 @@ function createQuestionPool(movie, allMovies) {
       'To je mini serija od 2 epizode.',
       'To je knjiga bez ekranizacije.',
     ]),
-    buildQuestion(`Ako trazis film "${movie.title}", koji podatak sigurno pomaze?`, `Godina: ${movie.year}`, [
-      `Godina: ${movie.year - 8}`,
-      `Godina: ${movie.year + 9}`,
-      'Godina: 1955',
+    buildQuestion(`Ako trazis film "${movie.title}", koji podatak sigurno pomaze?`, `Godina ${movie.year}`, [
+      `Godina ${movie.year - 8}`,
+      `Godina ${movie.year + 9}`,
+      'Godina 1955',
     ]),
     buildQuestion(`Koja rec najbolje opisuje ton filma "${movie.title}"?`, movie.genre, ['Romansa', 'Vestern', 'Biografski', 'Animacija', 'Horor']),
     buildQuestion(`Ko je povezan sa filmom "${movie.title}"?`, movie.director, directors),

@@ -68,7 +68,7 @@
   line-height: 1.7;
   h2 {
     margin: 26px 0 10px;
-    font-family: "Unbounded", sans-serif;
+    font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
     font-size: 19px;
     font-weight: 600;
     color: #fff;
