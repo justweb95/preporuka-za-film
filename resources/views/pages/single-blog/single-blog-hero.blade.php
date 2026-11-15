@@ -5,8 +5,8 @@
   $base = "background-image: linear-gradient(180deg, #06131E 0%, rgba(6,19,30,0.7) 50%, rgba(6,19,30,0.7) 100%), url('";
   $backgroundImageUrl = $base . get_the_post_thumbnail_url($post->ID) . "')";
   // Categories
-  $categories = get_the_category($post->ID);
-  $category_name = !empty($categories) ? $categories[0]->name : 'Uncategorized';
+  $pz_type_cat = pzfilm_post_type_category($post->ID); // v4.8: prava vrsta teksta (Top liste, Recenzije, Vesti)
+  $category_name = $pz_type_cat ? $pz_type_cat->name : 'Blog';
   // Post Name
   $post_name = $post->post_title;
 @endphp
@@ -28,7 +28,7 @@
         <li id="sb_name">{{ $post_name }}</li>
       </ul>
       {{-- Badge --}}
-      <span class="sb_badge {{ $categories[0]->slug }}">{{ $category_name }}</span>
+      <span class="sb_badge {{ $pz_type_cat ? $pz_type_cat->slug : 'blog' }}">{{ $category_name }}</span>
       {{-- Post name --}}
       <h1>{{ $post_name }}</h1>
     </div>

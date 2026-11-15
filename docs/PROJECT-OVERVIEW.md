@@ -587,3 +587,11 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - Pozadine sekcija iz v4.6 povučene (nema pz-sections.css, section-bg.js ni slika sections/).
 - Futer: `.footer-top` (reklama + CTA, obična pozadina) i `.footer-bottom` (slika footer-background.webp).
 - Traka: samo pozadina `.pz-brza--a`; „Nastavi“ = var(--Green), bela slova.
+
+## Runda v4.8 (2026-11-15) — grana `feature/seo-v4.8`
+
+- Datumi: `get_serbian_post_date($id, 'published'|'modified')` -> „7. aprila 2026.“ (preko `pzfilm_sr_date`).
+  Vreme čitanja: `pzfilm_read_minutes()` / `pzfilm_read_time_label()` (movie_controler.php).
+- Oznaka vrste teksta: `pzfilm_post_type_category()` (functions.php) – kartice, hero posta, related, „Na našim listama“.
+- Završni blok posta: `components/brza-end.blade.php` (klase `.pz-blog-end*`), placement `blog_kraj`.
+- `game-about.blade.php` više nema pravila igre; anketa nema `#pz-progress-label`.

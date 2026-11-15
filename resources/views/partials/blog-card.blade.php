@@ -6,10 +6,8 @@
 @php
   $pz_lazy = $lazy ?? true;
   $pz_tag = in_array($title_tag ?? 'h2', ['h2', 'h3'], true) ? ($title_tag ?? 'h2') : 'h2';
-  $pz_cats = get_the_category($blog_post->ID);
-  $pz_cat = !empty($pz_cats) ? $pz_cats[0] : null;
+  $pz_cat = pzfilm_post_type_category($blog_post->ID); // v4.8: prava vrsta teksta (Top liste, Recenzije, Vesti)
   $pz_thumb_id = get_post_thumbnail_id($blog_post->ID);
-  $pz_read = max(1, (int) ceil(str_word_count(wp_strip_all_tags($blog_post->post_content)) / 200));
   $pz_excerpt = mb_substr(html_entity_decode(strip_tags($blog_post->post_content)), 0, 200) . '...';
   $pz_img_attr = [
     'class' => 'blog_thumbnail',
@@ -33,7 +31,7 @@
     <span class="date_read_time">
       <p class="date">{{ get_serbian_post_date($blog_post->ID) }}</p>
       <svg class="devider" width="12" height="1" viewBox="0 0 12 1" fill="none" aria-hidden="true"><path d="M0 0.5L12 0.500001" stroke="#F57C36"/></svg>
-      <p class="read_time">{{ $pz_read }}/min čitanja</p>
+      <p class="read_time">{{ pzfilm_read_time_label($blog_post) }}</p>
     </span>
     <{{ $pz_tag }} class="blog_post_title">{{ get_the_title($blog_post->ID) }}</{{ $pz_tag }}>
     <p class="blog_post_text">{{ $pz_excerpt }}</p>

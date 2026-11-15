@@ -1,7 +1,5 @@
 <footer class="footer">
-  {{-- v4.7: gornji deo (reklama + "Najbrža besplatna preporuka za film") je na običnoj pozadini stranice;
-       slika futera (footer-background.webp, postoji od ranije) je samo iza donjeg dela (.footer-bottom). --}}
-  <div class="footer-holder footer-top container">
+  <div class="footer-holder container">
 
     {{-- Baner placeholder --}}
     @include('placements/horizontal-980-250', ['ad_slot' => 'footer-horizontal'])
@@ -16,10 +14,7 @@
       <p class="footer-text">Odgovorite na 6 kratkih pitanja, i uživajte u najboljim filmovima za vas.</p>
       <a href="{{ pzfilm_anketa_url('futer') }}" class="footer-btn" data-pz-cta="futer" data-cta-type="dugme" data-cta-click>Brza preporuka</a>
     </section>
-  </div>
-
-  <div class="footer-bottom">
-  <div class="footer-holder container">
+    
     <ul class="footer-content">
       <li class="footer-logo">
         <img class="desktop-logo" src="@asset('images/partials/preporuka-za-film-logo.svg')" alt="Footer Logo" loading="lazy">
@@ -85,5 +80,4 @@
         Pratite nas na Instagramu</a>  
     </div>
   </div>
-</div>
 </footer>

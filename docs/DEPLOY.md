@@ -1,16 +1,16 @@
-# Deploy – jedan paket v4.7
+# Deploy – jedan paket v4.8
 
-**Koristi se SAMO `preporuka-za-film.v4.7-full.zip`.** Svi stariji paketi (`v3-*`, `v3.1-*`, `v4-full`, `v4.2-full`, `v4.3-full`, `v4.4-full`, `v4.5-full`, `v4.6-full`) su zastareli – ne koristiti ih. Paket sadrži sve: bezbednost (tačka 0), B1–B3, v3.1, v4, v4.1–v4.7.
+**Koristi se SAMO `preporuka-za-film.v4.8-full.zip`.** Svi stariji paketi (`v3-*`, `v3.1-*`, `v4-full`, `v4.2-full`, `v4.3-full`, `v4.4-full`, `v4.5-full`, `v4.6-full`, `v4.7-full`) su zastareli – ne koristiti ih. Paket sadrži sve: bezbednost (tačka 0), B1–B3, v3.1, v4, v4.1–v4.8.
 
 | Zip | Grana / tag |
 |---|---|
-| `preporuka-za-film.v4.7-full.zip` (Desktop) | `feature/seo-v4.7` / `release-v4.7` |
+| `preporuka-za-film.v4.8-full.zip` (Desktop) | `feature/seo-v4.8` / `release-v4.8` |
 
 ## Konačan redosled
 
 1. **Backup teme i baze.** Preuzmi ceo folder `wp-content/themes/preporuka-za-film` sa live-a (zip) i izvezi bazu (cPanel → phpMyAdmin → Export, ili backup alat hostinga). Bez ovoga ne kreći.
 2. **`PZ_TMDB_TOKEN` u `wp-config.php`.** Iznad `/* That's all, stop editing! */` dodaj (ako već nije): `define( 'PZ_TMDB_TOKEN', '...' );` – novi TMDb token (stari je bio u JS bundle-u; rotirati ga na themoviedb.org).
-3. **Upload paketa.** cPanel → File Manager → Upload `v4.7-full.zip` → Extract u `wp-content/themes/preporuka-za-film/` (prepiši postojeće). `.env` se ne dira (nije u zip-u).
+3. **Upload paketa.** cPanel → File Manager → Upload `v4.8-full.zip` → Extract u `wp-content/themes/preporuka-za-film/` (prepiši postojeće). `.env` se ne dira (nije u zip-u).
 4. **Uvoz tekstova glumaca.** Alati → PZ SEO alati → „3. Uvoz srpskih tekstova“ → `data/glumci-sr-top100.json` (iz teme) → **Pregled (dry-run)** → mora pisati „ukupno 100, sa greškom 0“ → **Upiši poslednji pregledani fajl**. (WP-CLI: `wp pz import-sr wp-content/themes/preporuka-za-film/data/glumci-sr-top100.json`, pa isto sa `--yes`.) Provera: `/glumac/jason-statham-976/` – „NA SRPSKOM Džejson Stejtam“, srpska biografija.
 5. **Purge keša.** WP Rocket → Očisti keš, pa LiteSpeed Cache → Purge All (ako plugin nije aktivan: cPanel → LiteSpeed Web Cache Manager → Flush).
 6. **Keš top 100 glumaca.** Alati → PZ SEO alati → „4. Keš glumaca“ → **Popuni keš za glumce iz CSV-a**.
@@ -31,16 +31,16 @@ U view-source za svaki: tačno jedan `<title>`, jedan `<h1>`, jedan `rel="canoni
 
 | # | URL | Šta gledati |
 |---|---|---|
-| 1 | `/` | radi kao pre; u zaglavlju NEMA dugmeta „Brza preporuka“ (meni „Preporuke“ → „Brza preporuka“ postoji); fontovi i slike se učitavaju (Network: nema 404 za /fonts/) |
-| 2 | `/blog/` | H1 „Top liste i recenzije filmova“; traka „Ne znaš šta da gledaš?“; filter „Kategorija“ / „Sve kategorije“ |
+| 1 | `/` | radi kao pre; futer: slika iza celog futera (i iza „Najbrža besplatna preporuka za film“), TMDB logo levo i tekst desno; u zaglavlju NEMA dugmeta „Brza preporuka“ (meni „Preporuke“ → „Brza preporuka“ postoji); fontovi i slike se učitavaju (Network: nema 404 za /fonts/) |
+| 2 | `/blog/` | H1 „Top liste i recenzije filmova“; traka „Ne znaš šta da gledaš?“; filter „Kategorija“ / „Sve kategorije“; kartice „7. aprila 2026.“ i „6 min čitanja“ (bez kose crte), oznaka Top liste / Recenzije / Vesti prema stvarnoj kategoriji posta |
 | 3 | `/category/blog/recenzije/` | H1 „Recenzije filmova“; `/page/2/` ima svoj canonical |
 | 4 | `/category/komedija/` | H1 „Najbolje komedije“; traka: čipovi uz desnu ivicu, klik na čip → čipovi se pomere ulevo, pojave se „Poništi“ i „Nastavi“ (bela slova) → „Nastavi“ vodi na `/anketa/?zanr=komedija&izvor=kategorija_vrh&p1=…` (anketa od 2. pitanja); strana 2 i „Sortiraj po“ učitavaju stranicu iznova |
-| 5 | `/category/horor/` | H1 „Najbolji horor filmovi“, breadcrumb „Horor filmovi“, blok „Naši blogovi o horor filmovima“, poredak „Najbolje ocenjeni“; `/category/ljubavni/` piše „Ljubavni“ (ne „LJubavni“) |
-| 6 | jedna top lista (npr. „Najbolji trileri 2026“) | title bez „ – Kompletan Vodic“; potpis sa linkom ka autoru, „Ažurirano“; traka u sredini teksta; na kraju „Ne možeš da se odlučiš?“ + „Igraj Pogodi film dana #N“ |
+| 5 | `/category/horor/` | H1 „Najbolji horor filmovi“, breadcrumb „Horor filmovi“, blok „Naši blogovi o horor filmovima“ (3 kartice u redu, strelice tek od 4 posta, izvod u dva reda), poredak „Najbolje ocenjeni“; `/category/ljubavni/` piše „Ljubavni“ (ne „LJubavni“) |
+| 6 | jedna top lista (npr. „Najbolji trileri 2026“) | potpis u JEDNOM redu na desktopu: krug + ime, jedan datum („Ažurirano 18. maja 2026.“ ili datum objave), „N min čitanja“, deljenje desno; u view-source i dalje `article:modified_time` i oba datuma u JSON-LD; traka u sredini teksta; na kraju blok „Zaigraj filmsku igru“ sa dugmićima „Pogodi film dana #N“ (zeleno) i „Igraj Više ili manje“ (narandžasto), bez „Brze preporuke“ |
 | 7 | `/author/luka_seo/` | H1 = ime, krug sa inicijalima „LL“ (dok nema fotografije); `/author/adminfilm/` vraća 404 |
 | 8 | `/single-movie/<film>/` | traka u hero delu (bez linka „nešto slično“); Trejler / Gde gledati (popup se zatvara) / Da li je za mene?; na dnu „Brza preporuka“ + „Više ili manje“ |
 | 9 | `/glumac/halle-berry-4587/` | novi dizajn, srpski tekst; deljenje linka pokazuje sliku 1200×630; posle filmografije red „Voliš filmove sa Hali Beri?“ |
-| 10 | `/pogodi-film/` i `/pogodi-film/?zanr=horor` | dnevna zagonetka + „Igraj po žanru“; canonical `/pogodi-film/`; posle igre „Podeli rezultat“ |
+| 10 | `/pogodi-film/` i `/pogodi-film/?zanr=horor` | dnevna zagonetka + „Igraj po žanru“; canonical `/pogodi-film/`; posle igre „Podeli rezultat“; ispod igre NEMA „Kako se igra“ (isto na /filmski-kviz/, /vise-manje/, /anketa/); u anketi nema teksta „Pitanje 1 od 6“ |
 
 Dodatno: `/sitemap_index.xml` i `/robots.txt` kao pre deploy-a; nijedan stari URL ne preusmerava; GA4 → DebugView: `cta_view`, `cta_click`, `game_start`, `game_complete`, `game_share`, `anketa_result_click`.
 
@@ -50,4 +50,4 @@ Dodatno: `/sitemap_index.xml` i `/robots.txt` kao pre deploy-a; nijedan stari UR
 
 Otpakuj backup teme iz koraka 1 preko foldera teme, pa očisti WP Rocket i LiteSpeed keš. Podaci upisani u bazu (`pz_*` meta, opcije `pzfilm_*`, transienti `pzfilm_guess_*`) ne smetaju staroj temi. (Opciono: PZ SEO alati → „Gde gledati – nedeljno“ → Isključi pre vraćanja.)
 
-Git: tag `release-v4.7` (grana `feature/seo-v4.7`); prethodni tagovi `release-v4.6`, `release-v4.5`, `release-v4.4`, `release-v4.3`, `release-2026-11-14-v4`, `release-2026-11-14-seo-v3`.
+Git: tag `release-v4.8` (grana `feature/seo-v4.8`); prethodni tagovi `release-v4.7`, `release-v4.6`, `release-v4.5`, `release-v4.4`, `release-v4.3`, `release-2026-11-14-v4`, `release-2026-11-14-seo-v3`.

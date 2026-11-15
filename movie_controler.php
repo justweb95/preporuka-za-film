@@ -2183,44 +2183,28 @@ add_action('save_post_movie', function ($post_id) {
 
 
 
-    function get_serbian_post_date($post_id) {
-        // Try setting the locale to Serbian
-        setlocale(LC_TIME, 'sr_RS.UTF-8'); // Make sure this is available on your server
-    
-        // If the locale is not working, try other variants:
-        if (!setlocale(LC_TIME, 'sr_RS.UTF-8')) {
-            setlocale(LC_TIME, 'sr_RS'); // Fallback
+    /**
+     * v4.8 (5): JEDAN ispis datuma na srpskom za ceo sajt - "7. aprila 2026." (dan, mesec u genitivu,
+     * godina sa tačkom). Ranije "April 07, 2026" preko strftime (zastarelo u PHP 8.1).
+     * $which = 'published' (datum objave) ili 'modified' (datum izmene).
+     */
+    function get_serbian_post_date($post_id, $which = 'published') {
+        $ymd = 'modified' === $which ? get_the_modified_date('Y-m-d', $post_id) : get_the_date('Y-m-d', $post_id);
+        return pzfilm_sr_date((string) $ymd);
+    }
+
+    /** v4.8 (5): minuti čitanja (200 reči u minuti, reči sa č ć š ž đ se broje ispravno), najmanje 1. */
+    function pzfilm_read_minutes($post) {
+        $post = get_post($post);
+        if (!$post) {
+            return 1;
         }
-    
-        // If setlocale still doesn't work, manually map English months to Serbian months
-        $months = [
-            'January' => 'Januar',
-            'February' => 'Februar',
-            'March' => 'Mart',
-            'April' => 'April',
-            'May' => 'Maj',
-            'June' => 'Jun',
-            'July' => 'Jul',
-            'August' => 'Avgust',
-            'September' => 'Septembar',
-            'October' => 'Oktobar',
-            'November' => 'Novembar',
-            'December' => 'Decembar',
-        ];
-    
-        // Get the month name in English
-        $english_month = strftime('%B', strtotime(get_the_date('', $post_id)));  // Get month in English
-    
-        // Check if month is valid and map to Serbian
-        if (isset($months[$english_month])) {
-            $serbian_month = $months[$english_month];  // Map to Serbian
-        } else {
-            $serbian_month = $english_month;  // Fallback to English month name
-        }
-    
-        // Format the full date, replacing the English month name with the Serbian one
-        $post_date = str_replace($english_month, $serbian_month, strftime('%B %d, %Y', strtotime(get_the_date('', $post_id))));
-    
-        return $post_date;
+        $words = preg_split('/\s+/u', trim(wp_strip_all_tags(strip_shortcodes((string) $post->post_content))), -1, PREG_SPLIT_NO_EMPTY);
+        return max(1, (int) ceil(count($words) / 200));
+    }
+
+    /** v4.8 (5): "6 min čitanja" - isti tekst svuda. */
+    function pzfilm_read_time_label($post) {
+        return pzfilm_read_minutes($post) . ' min čitanja';
     }    
 ?>

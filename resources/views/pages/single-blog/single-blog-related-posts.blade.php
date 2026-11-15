@@ -46,12 +46,11 @@
           $related_link = get_permalink($related_id);
           $related_thumbnail = get_the_post_thumbnail_url($related_id, 'large');
 
-          $related_categories = get_the_category($related_id);
-          $related_category_name = !empty($related_categories) ? $related_categories[0]->name : 'Blog';
-          $related_category_slug = !empty($related_categories) ? $related_categories[0]->slug : '';
+          $related_cat = pzfilm_post_type_category($related_id); // v4.8: prava vrsta teksta (Top liste, Recenzije, Vesti)
+          $related_category_name = $related_cat ? $related_cat->name : 'Blog';
+          $related_category_slug = $related_cat ? $related_cat->slug : '';
 
           $related_date = get_serbian_post_date($related_id);
-          $related_read_time = ceil(str_word_count($related_post->post_content) / 200);
           $related_excerpt = mb_substr(html_entity_decode(strip_tags($related_post->post_content)), 0, 200) . '...';
         @endphp
 
@@ -71,7 +70,7 @@
                   <svg class="devider" width="12" height="1" viewBox="0 0 12 1" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M0 0.5L12 0.500001" stroke="#F57C36"/>
                   </svg>
-                  <p class="read_time">{{ $related_read_time }}/min čitanja</p>
+                  <p class="read_time">{{ pzfilm_read_time_label($related_post) }}</p>
                 </span>
                 <h3 class="blog_post_title">{{ $related_title }}</h3>
                 <p class="blog_post_text">{{ $related_excerpt }}</p>

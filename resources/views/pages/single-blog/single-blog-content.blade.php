@@ -6,8 +6,6 @@
   // Get Post Release date
   $post_date = get_serbian_post_date($blog_post->ID);
   
-  //Read time 
-  $read_time = ceil(str_word_count($blog_post->post_content) / 200); // Assuming average reading speed of 200 words per minute
 
   // Get the author name
   $author_name = get_the_author_meta('display_name', $blog_post->post_author);
@@ -35,14 +33,16 @@
   <div class="single-blog-main-content-holder">
     <article class="single_blog_content_header">
       <p class="sb_author"><a href="{{ $author_url }}" rel="author"><span class="sb_author_avatar" aria-hidden="true">{!! pzfilm_author_avatar((int) $blog_post->post_author, 32, 'sb_author_img') !!}</span>{{ $author_name }}</a></p>
-      <span class="line-devider" aria-hidden="true">-</span>
-      <p class="sb_date"><time datetime="{{ get_the_date('c', $blog_post) }}">{{ $post_date }}</time></p>
-      @if($show_updated)
-        <span class="line-devider" aria-hidden="true">-</span>
-        <p class="sb_date sb_updated">Ažurirano <time datetime="{{ get_the_modified_date('c', $blog_post) }}">{{ pzfilm_sr_date(get_the_modified_date('Y-m-d', $blog_post)) }}</time></p>
-      @endif
-      <span class="line-devider" aria-hidden="true">-</span>
-      <p class="sb_read_time">{{ $read_time }}/min čitanja</p>
+      {{-- v4.8: jedan red - krug, ime, JEDAN datum (Ažurirano ako je menjan, inače datum objave), vreme čitanja.
+           Razdvajanje je CSS (razmak i tanka linija), bez znakova. Oba datuma ostaju u schemi i meta tagovima. --}}
+      <p class="sb_meta">
+        @if($show_updated)
+          <span class="sb_date sb_updated">Ažurirano <time datetime="{{ get_the_modified_date('c', $blog_post) }}">{{ get_serbian_post_date($blog_post->ID, 'modified') }}</time></span>
+        @else
+          <span class="sb_date"><time datetime="{{ get_the_date('c', $blog_post) }}">{{ $post_date }}</time></span>
+        @endif
+        <span class="sb_read_time">{{ pzfilm_read_time_label($blog_post) }}</span>
+      </p>
 
       <div class="share-link-header">
         <a class="share_link" href="https://api.whatsapp.com/send?text={{ urlencode($blog_post->post_title . ' ' . get_permalink($blog_post->ID)) }}" target="_blank">

@@ -12,13 +12,13 @@
       <h2 id="sm-lists-title">Ovaj film je na našim listama</h2>
       <ul class="sm-lists-grid">
         @foreach($pz_list_posts as $pid)
-          @php $cat = get_the_category($pid); @endphp
+          @php $cat = pzfilm_post_type_category($pid); @endphp
           <li>
             <a class="sm-lists-card" href="{{ get_permalink($pid) }}">
               @if(has_post_thumbnail($pid))
                 {!! get_the_post_thumbnail($pid, 'medium', ['loading' => 'lazy', 'decoding' => 'async', 'alt' => '']) !!}
               @endif
-              <span class="sm-lists-meta">{{ $cat ? $cat[0]->name : 'Blog' }}</span>
+              <span class="sm-lists-meta">{{ $cat ? $cat->name : 'Blog' }}</span>
               <span class="sm-lists-title">{{ get_the_title($pid) }}</span>
             </a>
           </li>

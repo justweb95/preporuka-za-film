@@ -1,7 +1,7 @@
 {{--
   v4.2 (C2) / v4.5: "Naši blogovi o {žanr}" na kategoriji žanra. Do 8 postova koji su u ovoj kategoriji ili
   pominju njene filmove (pzfilm_category_cluster_posts). Samo prva strana; bez postova se ne prikazuje.
-  Kartice = partials.blog-card (iste kao na /blog/). Više od 2 posta -> karusel (CSS scroll-snap + strelice,
+  Kartice = partials.blog-card (iste kao na /blog/). 4 ili više postova -> strelice (v4.8; 3 u redu na desktopu, 2 tablet, 1 telefon uz prevlačenje) (CSS scroll-snap + strelice,
   par linija JS-a u category-page.js). Svi postovi su u HTML-u kao obični linkovi; slike lazy + srcset.
 --}}
 @php
@@ -19,7 +19,7 @@
     'porodicni' => 'porodičnim filmovima', 'ratni' => 'ratnim filmovima', 'triler' => 'trilerima', 'vestern' => 'vesternima',
   ];
   $pz_title = 'Naši blogovi o ' . ($pz_term instanceof WP_Term ? ($pz_locative[$pz_term->slug] ?? 'filmovima') : 'filmovima');
-  $pz_is_carousel = count($pz_cluster) > 2;
+  $pz_is_carousel = count($pz_cluster) >= 4; // v4.8: strelice tek od 4 posta (desktop prikazuje 3 u redu)
 @endphp
 
 @if(!empty($pz_cluster))
@@ -39,7 +39,7 @@
     </div>
     <div class="blog_list_holder container pz-cat-blogs-track" data-pz-carousel-track>
       @foreach($pz_cluster as $pid)
-        @include('partials.blog-card', ['blog_post' => get_post($pid), 'lazy' => true, 'title_tag' => 'h3', 'sizes' => '(max-width: 760px) 85vw, 600px'])
+        @include('partials.blog-card', ['blog_post' => get_post($pid), 'lazy' => true, 'title_tag' => 'h3', 'sizes' => '(max-width: 760px) 85vw, (max-width: 1100px) 45vw, 400px'])
       @endforeach
     </div>
   </section>

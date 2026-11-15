@@ -661,3 +661,47 @@ add_filter('wpseo_breadcrumb_links', static function ($links) {
     }
     return $links;
 });
+
+/**
+ * v4.8 (7): oznaka vrste teksta na kartici posta (Top liste, Recenzije, Vesti).
+ * Ranije: prva kategorija po abecedi (get_the_category()[0]) - post u "Top listama" i "Vestima" dobijao je "Vesti"
+ * ili naziv žanra. Sada redom:
+ *  1. Yoast primarna kategorija, ako je dodeljena postu;
+ *  2. podkategorija "Blog" po prioritetu top-liste > recenzije > vesti;
+ *  3. bilo koja druga podkategorija "Blog", pa prva kategorija koja nije pomoćna.
+ */
+function pzfilm_post_type_category($post_id)
+{
+    $cats = get_the_category((int) $post_id);
+    if (empty($cats)) {
+        return null;
+    }
+    $by_id = [];
+    foreach ($cats as $c) {
+        $by_id[(int) $c->term_id] = $c;
+    }
+    $primary = (int) get_post_meta((int) $post_id, '_yoast_wpseo_primary_category', true);
+    if ($primary && isset($by_id[$primary])) {
+        return $by_id[$primary];
+    }
+    $blog = get_category_by_slug('blog');
+    $blog_id = $blog ? (int) $blog->term_id : 0;
+    foreach (['top-liste', 'recenzije', 'vesti'] as $slug) {
+        foreach ($cats as $c) {
+            if ($c->slug === $slug) {
+                return $c;
+            }
+        }
+    }
+    foreach ($cats as $c) {
+        if ($blog_id && (int) $c->parent === $blog_id) {
+            return $c;
+        }
+    }
+    foreach ($cats as $c) {
+        if (!in_array($c->slug, ['blog', 'uncategorized', 'nepoznato'], true)) {
+            return $c;
+        }
+    }
+    return $cats[0];
+}

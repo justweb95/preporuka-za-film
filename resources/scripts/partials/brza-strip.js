@@ -123,13 +123,13 @@ function initDailyRow(row) {
     return; // storage nedostupan - ostaje tekst sa servera
   }
   if (!played) return;
-  const link = row.querySelector('.pz-daily-text') || row.querySelector('a');
-  if (!link) return;
+  // v4.8: prazan red ispod dugmadi završnog bloka posta (rezervisana visina) - popunjava se samo posle igre
+  const link = row.querySelector('.pz-daily-text') || row;
   const count = streak && streak.last === siteDate() ? streak.count : (streak && streak.count) || 1;
   const days = 'dana'; // "Niz od 1 dana", "od 5 dana" (genitiv)
   const tick = () => {
     const left = secondsToMidnight();
-    link.textContent = `🎬 Niz od ${count} ${days}. Nova zagonetka za ${hms(left)}`;
+    link.textContent = `Niz od ${count} ${days}. Nova zagonetka za ${hms(left)}`;
   };
   tick();
   setInterval(tick, 1000);

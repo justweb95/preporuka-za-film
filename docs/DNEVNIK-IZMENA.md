@@ -4,6 +4,13 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-15 (v4.8) | Igre – tekst ispod igre | Sekcija „Kako se igra“ (H2 + pravila) na kvizu, Pogodi film, Više ili manje i anketi | Uklonjena; ostaju uvod, „Ostale filmske igre“ i povezane liste (86–106 reči) |
+| 2026-11-15 (v4.8) | Anketa | „Pitanje X od 6“ ispod trake sa krugovima | Uklonjeno, napredak pokazuje samo traka |
+| 2026-11-15 (v4.8) | Futer | v4.7: slika samo iza donjeg dela; footer-background.webp 438 KB | Slika iza celog futera kao pre v4.6; ista slika 1440×833 sada 15 KB (WebP) |
+| 2026-11-15 (v4.8) | Potpis na postu | Dva reda, „ - “ između, dva datuma, „21/min čitanja“ | Jedan red: krug, ime, jedan datum (Ažurirano ili objava), „N min čitanja“, deljenje desno; telefon dva reda |
+| 2026-11-15 (v4.8) | Datumi i vreme čitanja | „April 07, 2026“, „Maj 05, 2026“, „6/min čitanja“ (strftime, str_word_count) | Svuda „7. aprila 2026.“ i „6 min čitanja“ (get_serbian_post_date, pzfilm_read_time_label) |
+| 2026-11-15 (v4.8) | Kraj posta | „Ne možeš da se odlučiš?“ + Brza preporuka, Više ili manje, red sa zagonetkom, Ili-Ili / Točak sreće | „Zaigraj filmsku igru“: zeleno „Pogodi film dana #N“, narandžasto „Igraj Više ili manje“, red sa nizom samo posle igre |
+| 2026-11-15 (v4.8) | Kategorija – „Naši blogovi o …“ | Velike kartice, 2 u redu, strelice od 3 posta; oznaka = prva kategorija po abecedi | 3 u redu (tablet 2, telefon 1), strelice od 4 posta, izvod 2 reda; oznaka = Yoast primarna ili Top liste > Recenzije > Vesti |
 | 2026-11-15 (v4.7) | Pozadine sekcija | v4.6: naizmenične trake, gradijenti i 3 pozadinske slike (početna, kategorija, film, post, /blog/, autor) | Povučeno u celosti – stanje kao pre v4.6; slike izbačene iz teme i paketa |
 | 2026-11-15 (v4.7) | Sekcija pre futera „Najbrža besplatna preporuka za film“ | Iza nje slika futera (footer-background.webp, postoji od ranije) + u v4.6 još bg-grad | Obična pozadina stranice; slika futera samo iza donjeg dela futera (logo, linkovi, TMDB, copyright) |
 | 2026-11-15 (v4.7) | Traka – varijanta i „Nastavi“ | Varijante A i B; „Nastavi“ #0D7F53 | Samo A (filmska traka); „Nastavi“ var(--Green) #18BF7C, bela slova i strelica (kontrast 2,39:1, alternativa sa tamnim slovima u izveštaju) |

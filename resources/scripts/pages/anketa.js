@@ -141,11 +141,6 @@ async function changeQuestionHandler(currentQuestionIndex) {
   }
   handleProgressNumber(currentQuestionIndex);
   handleProgressCheckbox(currentQuestionIndex);
-  const pzLabel = document.getElementById('pz-progress-label');
-  if (pzLabel) {
-    pzLabel.hidden = currentQuestionIndex > 5;
-    pzLabel.textContent = `Pitanje ${Math.min(currentQuestionIndex + 1, 6)} od 6`;
-  }
 
 
 // Filter out those whose parent has 'advance-recommendation-result'

@@ -76,7 +76,6 @@
   a { color: var(--Green, #18BF7C); font-weight: 700; }
 }
 .pz-game-about-intro { font-size: 17px; }
-.pz-game-about-rules { padding-left: 22px; li + li { margin-top: 6px; } }
 .pz-game-about-links { list-style: none; li + li { margin-top: 6px; } li::before { content: "→ "; color: var(--Green, #18BF7C); } }
 @media (max-width: 600px) {
   .pz-game-about { padding: 32px 0 40px; }
@@ -142,20 +141,41 @@
   &:hover { background: rgba(24, 191, 124, 0.12); }
   &:disabled { opacity: .35; cursor: default; }
 }
-.blog_list.pz-cat-blogs.is-carousel .pz-cat-blogs-track {
+/* v4.8: manje kartice - 3 u redu (desktop), 2 (tablet), 1 + prevlačenje (telefon). Uvek jedan red sa
+   scroll-snap; strelice samo kad ima 4 ili više postova (is-carousel). Izvod najviše dva reda. */
+.blog_list.pz-cat-blogs .pz-cat-blogs-track {
+  --pz-cb-gap: 24px;
   flex-wrap: nowrap;
   justify-content: flex-start;
+  gap: var(--pz-cb-gap);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   scrollbar-width: none;
   padding-bottom: 6px;
   &::-webkit-scrollbar { display: none; }
-  .blog_post_item { flex: 0 0 calc(50% - 18px); scroll-snap-align: start; }
+  .blog_post_item { flex: 0 0 calc((100% - 2 * var(--pz-cb-gap)) / 3); min-width: 0; scroll-snap-align: start; }
+  .blog_post_item .blog_post_heading_img { height: 200px; }
+  .blog_post_item .blog_post_content { padding: 18px 20px; }
+  .blog_post_item .blog_post_title { font-size: 20px; line-height: 1.3; }
+  .blog_post_item .blog_post_text {
+    font-size: 15px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .blog_post_item .date_read_time p { font-size: 14px; }
+  .blog_post_item .btn_read_more { padding: 8px 22px; font-size: 15px; }
+}
+@media (max-width: 1100px) {
+  .blog_list.pz-cat-blogs .pz-cat-blogs-track .blog_post_item { flex-basis: calc((100% - var(--pz-cb-gap)) / 2); }
 }
 @media (max-width: 760px) {
   .pz-cat-blogs-head h2 { font-size: 22px; }
-  .blog_list.pz-cat-blogs.is-carousel .pz-cat-blogs-track .blog_post_item { flex-basis: 85%; }
+  .blog_list.pz-cat-blogs .pz-cat-blogs-track { --pz-cb-gap: 16px; }
+  .blog_list.pz-cat-blogs .pz-cat-blogs-track .blog_post_item { flex-basis: 85%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .blog_list.pz-cat-blogs.is-carousel .pz-cat-blogs-track { scroll-behavior: auto; }

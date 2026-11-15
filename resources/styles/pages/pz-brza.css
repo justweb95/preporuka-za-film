@@ -135,43 +135,56 @@
 /* /blog/: traka ispod H1 i podnaslova */
 .blog_hero .pz-brza { margin-top: 26px; }
 
-/* ---------- 2b: završni blok "Ne možeš da se odlučiš?" (po uzoru na blok na dnu filma) ---------- */
-.pz-brza-end {
-  margin: 28px 0 8px;
-  padding: 24px;
-  min-height: 150px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(24, 191, 124, 0.14), rgba(34, 55, 74, 0.6));
-  border: 1px solid rgba(24, 191, 124, 0.3);
+/* ---------- v4.8 (6): završni blok posta "Zaigraj filmsku igru" (po uzoru na blok sa dna filma) ---------- */
+.pz-blog-end {
+  margin: 32px 0 8px;
+  padding: 32px 24px 18px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, rgba(24, 191, 124, .16) 0%, rgba(245, 124, 54, .16) 100%);
+  border: 1px solid rgba(255, 255, 255, .1);
   text-align: center;
   font-family: "Red Hat Display", sans-serif;
-  color: #EDFEEC;
 }
-.pz-brza-end-title { font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif; font-size: 20px; font-weight: 700; color: #fff; }
-.pz-brza-end-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
-.pz-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  padding: 11px 22px;
-  border-radius: 40px;
-  border: 1px solid var(--Green, #18BF7C);
-  color: #EDFEEC;
-  font: 800 15px "Red Hat Display", sans-serif;
-  letter-spacing: .04em;
+.pz-blog-end.pz-blog-end .pz-blog-end-title {
+  margin: 0;
+  color: #fff;
+  font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.pz-blog-end.pz-blog-end .pz-blog-end-text { margin: 10px auto 0; max-width: 520px; color: #C2D2DD; font-size: 15px; line-height: 1.5; }
+.pz-blog-end-btns { margin-top: 22px; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.pz-blog-end.pz-blog-end a.pz-blog-end-btn {
+  display: inline-block;
+  padding: 14px 32px;
+  border-radius: 80px;
+  background: var(--Green, #18BF7C);
+  border: 2px solid var(--Green, #18BF7C);
+  color: #fff;
+  font: 800 15px/1.2 "Red Hat Display", sans-serif;
   text-transform: uppercase;
   text-decoration: none;
-  transition: background-color .2s ease;
-  &:hover, &:focus-visible { background: rgba(24, 191, 124, 0.15); }
+  transition: .25s ease;
+  &:hover, &:focus-visible { background: transparent; box-shadow: 0 0 14px var(--Green, #18BF7C); }
+  &.pz-blog-end-btn--alt { background: var(--Orange, #F57C36); border-color: var(--Orange, #F57C36); }
+  &.pz-blog-end-btn--alt:hover, &.pz-blog-end-btn--alt:focus-visible { background: transparent; box-shadow: 0 0 14px var(--Orange, #F57C36); }
 }
-.pz-brza-end-daily {
-  margin-top: 16px;
-  min-height: 24px;
-  font-size: 16px;
-  font-weight: 700;
+/* Red posle igre: rezervisana visina i kad je prazan (bez pomeranja kad JS upiše tekst) */
+.pz-blog-end.pz-blog-end .pz-blog-end-status {
+  margin: 14px 0 0;
+  min-height: 20px;
+  color: #9FB0BE;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
   font-variant-numeric: tabular-nums;
-  a { color: var(--Green, #18BF7C); text-decoration: none; &:hover { text-decoration: underline; } }
 }
-.pz-brza-end-more { margin-top: 6px; font-size: 13px; color: #8FA3B3; a { color: #B3C2CD; } }
+@media (max-width: 600px) {
+  .pz-blog-end { padding: 24px 16px 14px; }
+  .pz-blog-end.pz-blog-end a.pz-blog-end-btn { flex: 1 0 100%; padding: 14px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .pz-blog-end-btn { transition: none; } }
 
 /* ---------- glumac: jedan red posle filmografije ---------- */
 .pzp-brza-line {
@@ -219,8 +232,6 @@
   .pz-brza-text { grid-column: 1 / -1; }
 }
 
-/* Anketa: tekstualni napredak */
-.pz-progress-label { margin-top: 8px; text-align: center; color: #B3C2CD; font: 700 14px "Red Hat Display", sans-serif; min-height: 20px; }
 
 /* ---------- telefon: pitanje gore, čipovi u jednom redu sa skrolom, dugmad ispod; fiksna visina ---------- */
 @media (max-width: 760px) {
@@ -243,7 +254,6 @@
     &::-webkit-scrollbar { display: none; }
   }
   .pz-brza-actions { justify-content: space-between; min-height: 42px; }
-  .pz-brza-end { padding: 20px 16px; }
   .pzp-brza-line { margin-top: -12px; }
 }
 

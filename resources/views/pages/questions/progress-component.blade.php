@@ -70,4 +70,3 @@
   </svg>
 </div>
 {{-- v4.3: tekstualni napredak (osvežava anketa.js) --}}
-<p class="pz-progress-label container" id="pz-progress-label" aria-live="polite">Pitanje 1 od 6</p>
