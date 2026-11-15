@@ -29,7 +29,9 @@
     </div>
 
     {{-- v4.3 (2b, film_dno): "Brza preporuka" + "Više ili manje" (ranije Ili-Ili + Više ili manje). Glasanje iznad je bez poziva. --}}
+    {{-- v4.10 (4): fotografija publike preko cele kartice, tamnoplavi preliv (tamniji u sredini, gde je tekst) --}}
     <div class="sm-versus-games-teaser" data-pz-cta="film_dno" data-cta-type="blok">
+      <div class="sm-teaser-photo">{!! pzfilm_photo('publika', '(max-width: 760px) calc(100vw - 32px), 1120px', 'sm-teaser-img') !!}</div>
       <p class="sm-versus-games-teaser-title">Ne možeš da se odlučiš?</p>
       <p class="sm-versus-games-teaser-text">Brza preporuka postavi 6 kratkih pitanja i predloži film za večeras. Ili zaigraj Više ili manje.</p>
       <div class="sm-versus-games-teaser-actions">

@@ -131,9 +131,12 @@
 
     {{-- v4.9 (2): isti panel kao posle ostalih igara - "Igraj još" i dugmad ka drugim igrama --}}
     @if(!empty($game_slug))
+      {{-- v4.10 (2): isti panel kao posle ostalih igara (bez rezultata - Ili-Ili i Točak daju film, ne poene) --}}
       <div class="pz-game-panel pz-game-panel--result">
-        <p class="pz-game-panel-title">Igraj još</p>
-        <div class="pz-game-panel-games">@include('partials.game-links', ['exclude' => $game_slug])</div>
+        <div class="pz-gp-more">
+          <p class="pz-game-panel-title">Igraj još</p>
+          <div class="pz-game-panel-games pz-tiles">@include('partials.game-links', ['exclude' => $game_slug])</div>
+        </div>
       </div>
     @endif
 

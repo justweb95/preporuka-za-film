@@ -138,6 +138,22 @@ function fmtTime(s) {
   s = Math.max(0, Math.round(s || 0));
   return s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`;
 }
+// v4.10 (2): "za ukupno 41 sekundu", "iz drugog pokušaja"
+function plural(n, one, few, many) {
+  const m10 = n % 10; const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+function durationWords(s) {
+  s = Math.max(0, Math.round(s || 0));
+  const sec = (n) => `${n} ${plural(n, 'sekundu', 'sekunde', 'sekundi')}`;
+  if (s < 60) return sec(s);
+  const m = Math.floor(s / 60); const r = s % 60;
+  return `${m} ${plural(m, 'minut', 'minuta', 'minuta')}${r ? ` i ${sec(r)}` : ''}`;
+}
+const ORDINAL = ['prvog', 'drugog', 'trećeg', 'četvrtog', 'petog', 'šestog'];
+
 function squares(log, max) {
   return log.map((x) => (x === 'hit' ? '🟩' : '🟥')).join('') + '⬛'.repeat(Math.max(0, max - log.length));
 }
@@ -420,16 +436,18 @@ function dailyShareText(record, s) {
 
 function afterDailyPanel(host, record) {
   const s = readStreak();
-  const lines = [];
-  if (record && record.won && record.score) lines.push({ cls: 'pz-game-panel-result', text: `${record.score} poena za ${fmtTime(record.time)}` });
-  if (s.count) lines.push({ cls: 'pz-game-panel-streak', text: `Niz od ${s.count} dana zaredom${s.best > s.count ? `. Rekord ${s.best}` : ''}` });
-  lines.push({ cls: 'pz-game-panel-countdown', keep: true, text: ' ' });
+  const won = record && record.won;
   const panel = renderGamePanel(host, {
-    title: 'Dok čekaš sledeću zagonetku',
-    lines,
+    heading: record ? (won ? `Tačno. Film je bio „${record.title}“.` : `Film je bio „${record.title}“.`) : '',
+    sub: record ? (won ? `Pogodio si iz ${ORDINAL[record.log.length - 1] || record.log.length + '.'} pokušaja, za ukupno ${durationWords(record.time)}.` : 'Ovaj put nije uspelo, sutra je nova zagonetka.') : '',
+    points: won ? record.score : null,
+    pointsLabel: 'poena danas',
+    streak: s.count ? `Niz od ${s.count} dana zaredom${s.best > s.count ? `. Rekord ${s.best}` : ''}` : '',
+    countdown: true,
     share: record && Array.isArray(record.log) ? () => ({ game: 'pogodi_film', text: dailyShareText(record, s) }) : null,
+    title: 'Dok čekaš sledeću zagonetku',
   });
-  startCountdown(panel?.querySelector('.pz-game-panel-countdown'));
+  startCountdown(panel?.querySelector('.pz-gp-countdown'));
 }
 
 /* ---------- kraj: zagonetka u nizu ---------- */
@@ -443,9 +461,12 @@ function endRunPuzzle(r) {
 
   if (!r.run_over) {
     renderGamePanel(host, {
-      title: 'Igraj još',
-      lines: [{ cls: 'pz-game-panel-result', text: `${r.run.score} poena, preostalo života ${r.run.lives}` }],
+      heading: r.correct ? `Tačno. Film je bio „${title}“.` : `Film je bio „${title}“.`,
+      sub: `Preostalo života ${r.run.lives}, zagonetka ${r.run.puzzle}.`,
+      points: r.run.score,
+      pointsLabel: 'poena u nizu',
       extra: { label: 'Sledeća zagonetka', onClick: nextRunPuzzle },
+      title: 'Igraj još',
     });
     return;
   }
@@ -458,13 +479,13 @@ function endRun(r) {
   trackGame('game_complete', 'pogodi_film', { mode: 'niz', zanr: genreSlug, score: run.score, solved: run.solved });
   const host = gameSection.querySelector('.pf-guess-holder');
   renderGamePanel(host, {
-    title: 'Igraj još',
-    lines: [
-      { cls: 'pz-game-panel-result', text: `Kraj niza. ${run.score} poena, pogođeno ${run.solved} ${run.solved === 1 ? 'film' : 'filmova'}${r.total_seconds ? ` za ${fmtTime(r.total_seconds)}` : ''}.` },
-      r.exhausted ? { text: 'Odigrao si sve filmove ovog žanra.' } : null,
-    ],
+    heading: 'Kraj niza',
+    sub: `${r.exhausted ? 'Odigrao si sve filmove ovog žanra. ' : ''}Pogođeno ${run.solved} ${plural(run.solved, 'film', 'filma', 'filmova')}${r.total_seconds ? `, za ukupno ${durationWords(r.total_seconds)}` : ''}.`,
+    points: run.score,
+    pointsLabel: 'poena u nizu',
     extra: { label: 'Novi niz', onClick: () => { removeGamePanel(host); startRun(); } },
     share: () => ({ game: 'pogodi_film', text: `Pogodi film, niz ${genreName} 🎬\n${run.score} poena, pogođeno ${run.solved}\nMožeš li bolje?` }),
+    title: 'Igraj još',
   });
   if (r.save_token) {
     saveToken = r.save_token;

@@ -173,6 +173,14 @@ function pzfilm_build_person_cache_v3( $details, $credits ) {
         $seen[ $c['id'] ] = true;
         $acting[] = pzfilm_person_credit_row( $c );
     }
+    // v4.10 (8): broj filmova po odeljenju ekipe (scenario, produkcija) za "Zanimanje" u Ukratko.
+    $crew_depts = array();
+    foreach ( (array) ( $credits['crew'] ?? array() ) as $c ) {
+        if ( 'movie' === ( $c['media_type'] ?? '' ) && ! empty( $c['id'] ) && in_array( $c['department'] ?? '', array( 'Writing', 'Production' ), true ) ) {
+            $crew_depts[ $c['department'] ][ (int) $c['id'] ] = true;
+        }
+    }
+    $crew_depts = array_map( 'count', $crew_depts );
     $directed = array();
     $seen = array();
     foreach ( (array) ( $credits['crew'] ?? array() ) as $c ) {
@@ -246,6 +254,7 @@ function pzfilm_build_person_cache_v3( $details, $credits ) {
         'movies'             => array_slice( $acting, 0, 200 ), // i stari AJAX endpoint čita 'movies'
         'directed'           => array_slice( $directed, 0, 100 ),
         'stats'              => $stats,
+        'crew_depts'         => $crew_depts, // v4.10
     );
 }
 
@@ -545,7 +554,12 @@ function pzfilm_person_view( $post_id ) {
     $known_for = array_slice( $pool, 0, 6 );
 
     $stats = is_array( $cache['stats'] ?? null ) ? $cache['stats'] : array();
-    $on_site = count( array_filter( $main, static fn( $m ) => ! empty( $m['post_id'] ) ) );
+    // v4.10 (8): "Karijera u brojkama" i dugme "Prikaži celu filmografiju (N)" broje ISTU listu - objavljeni filmovi sa
+    // datumom, bez pojavljivanja kao sebe (Self/Herself/Himself). Najčešći žanr iz istih filmova; nerešeno -> zbir popularnosti.
+    $filmography = pzfilm_person_film_list( $main );
+    $stats = array_merge( $stats, pzfilm_person_film_stats( $filmography ) );
+    $crew_depts = (array) ( $cache['crew_depts'] ?? array() );
+    $on_site = count( array_filter( $filmography, static fn( $m ) => ! empty( $m['post_id'] ) ) );
     $stats['on_site'] = $on_site;
     if ( ! empty( $stats['best']['tmdb_id'] ) ) {
         $bpid = $ours[ (int) $stats['best']['tmdb_id'] ] ?? 0;
@@ -678,7 +692,7 @@ function pzfilm_person_view( $post_id ) {
 
     return $memo[ $post_id ] = compact(
         'name', 'name_sr', 'bio_sr', 'trivia', 'meta_desc_sr', 'sr_updated', 'd', 'tmdb_id', 'dept', 'gender', 'is_director',
-        'role_word', 'acting', 'directed', 'main', 'known_for', 'stats', 'partners', 'list_posts', 'career', 'intro',
+        'role_word', 'acting', 'directed', 'main', 'filmography', 'crew_depts', 'known_for', 'stats', 'partners', 'list_posts', 'career', 'intro',
         'meta_title', 'meta_description', 'image', 'image_large', 'schema'
     );
 }
@@ -1111,4 +1125,148 @@ function pzfilm_og_wrap( $text, $font, $size, $max_w ) {
         $lines[] = $cur;
     }
     return $lines;
+}
+
+
+/* -------------------------------------------------------------------------
+ * v4.10 (8): filmografija, brojke, zanimanje, mesto rođenja
+ * ---------------------------------------------------------------------- */
+
+/** Uloga u kojoj osoba igra sebe (Self, Herself, Himself, "sebe"). */
+function pzfilm_person_is_self( $m ) {
+    return (bool) preg_match( '/\b(himself|herself|themselves|self)\b|\bsebe\b/iu', (string) ( $m['character'] ?? '' ) );
+}
+
+/** Lista za filmografiju i brojke: objavljeni filmovi sa datumom, bez pojavljivanja kao sebe (najnoviji prvi). */
+function pzfilm_person_film_list( $main ) {
+    $today = gmdate( 'Y-m-d' );
+    return array_values(
+        array_filter(
+            (array) $main,
+            static fn( $m ) => ! empty( $m['release_date'] ) && $m['release_date'] <= $today && ! pzfilm_person_is_self( $m )
+        )
+    );
+}
+
+/** count, first, last, best, top_genre iz liste filmova (ista pravila kao keš, ali bez "Self" zasluga). */
+function pzfilm_person_film_stats( $list ) {
+    $out = array( 'count' => count( $list ), 'first' => null, 'last' => null, 'best' => null, 'top_genre' => '', 'top_genre_id' => 0 );
+    if ( ! $list ) {
+        return $out;
+    }
+    $out['last']  = $list[0];
+    $out['first'] = $list[ count( $list ) - 1 ];
+    foreach ( array( 500, 100, 30 ) as $min ) {
+        $pool = array_filter( $list, static fn( $m ) => ( $m['vote_count'] ?? 0 ) >= $min );
+        if ( $pool ) {
+            usort( $pool, static fn( $a, $b ) => $b['vote_average'] <=> $a['vote_average'] );
+            $out['best'] = reset( $pool );
+            break;
+        }
+    }
+    $count = array();
+    $pop   = array();
+    foreach ( $list as $m ) {
+        foreach ( (array) ( $m['genre_ids'] ?? array() ) as $g ) {
+            if ( 10770 === (int) $g ) {
+                continue; // "TV film" nije žanr
+            }
+            $count[ $g ] = ( $count[ $g ] ?? 0 ) + 1;
+            $pop[ $g ]   = ( $pop[ $g ] ?? 0 ) + (float) ( $m['popularity'] ?? 0 );
+        }
+    }
+    if ( $count && count( $list ) >= 3 ) {
+        uksort( $count, static fn( $a, $b ) => ( $count[ $b ] <=> $count[ $a ] ) ?: ( ( $pop[ $b ] ?? 0 ) <=> ( $pop[ $a ] ?? 0 ) ) );
+        $top = array_key_first( $count );
+        if ( isset( PZFILM_TMDB_GENRES[ $top ] ) ) {
+            $out['top_genre']    = PZFILM_TMDB_GENRES[ $top ];
+            $out['top_genre_id'] = (int) $top;
+        }
+    }
+    return $out;
+}
+
+/** Slug naše kategorije za TMDB žanr (za link "Najčešći žanr"), '' ako ne postoji. */
+function pzfilm_tmdb_genre_category_url( $genre_id ) {
+    $map  = array( 28 => 'akcioni', 12 => 'avanturisticki', 16 => 'crtani', 35 => 'komedija', 80 => 'krimi', 99 => 'dokumentarni', 18 => 'drama', 10751 => 'porodicni', 14 => 'fantastika', 36 => 'istorijski', 27 => 'horor', 10402 => 'muzicki', 9648 => 'misterija', 10749 => 'ljubavni', 878 => 'naucna-fantastika', 53 => 'triler', 10752 => 'ratni', 37 => 'vestern' );
+    $slug = $map[ (int) $genre_id ] ?? '';
+    $term = $slug ? get_category_by_slug( $slug ) : null;
+    return ( $term && $term->count > 0 ) ? get_category_link( $term->term_id ) : '';
+}
+
+/**
+ * "Zanimanje" za Ukratko: imenica po polu (TMDB 1 = žensko, 2 = muško) i odeljenjima sa zaslugama, najviše dva,
+ * spojena sa "i" ("Glumica i rediteljka"). Pol nepoznat -> null (ostaje stari tekst).
+ * Prag za drugo zanimanje: režija 1 film, scenario i produkcija 3 filma (scenario/produkcija se popunjavaju posle
+ * sledećeg osvežavanja keša glumca sa TMDB-a, crew_depts).
+ */
+function pzfilm_person_occupation( $v ) {
+    $g = (int) ( $v['gender'] ?? 0 );
+    if ( 1 !== $g && 2 !== $g ) {
+        return null;
+    }
+    $nouns  = array(
+        'Acting'     => array( 'glumica', 'glumac' ),
+        'Directing'  => array( 'rediteljka', 'reditelj' ),
+        'Writing'    => array( 'scenaristkinja', 'scenarista' ),
+        'Production' => array( 'producentkinja', 'producent' ),
+    );
+    $acting = count( array_filter( (array) ( $v['acting'] ?? array() ), static fn( $m ) => ! pzfilm_person_is_self( $m ) ) );
+    $counts = array(
+        'Acting'     => $acting,
+        'Directing'  => count( (array) ( $v['directed'] ?? array() ) ),
+        'Writing'    => (int) ( $v['crew_depts']['Writing'] ?? 0 ),
+        'Production' => (int) ( $v['crew_depts']['Production'] ?? 0 ),
+    );
+    $min     = array( 'Acting' => 1, 'Directing' => 1, 'Writing' => 3, 'Production' => 3 );
+    $primary = isset( $nouns[ $v['dept'] ?? '' ] ) ? $v['dept'] : ( $acting ? 'Acting' : '' );
+    if ( ! $primary ) {
+        return null;
+    }
+    $second = '';
+    $best   = 0;
+    foreach ( $counts as $dept => $n ) {
+        if ( $dept !== $primary && $n >= $min[ $dept ] && $n > $best ) {
+            $second = $dept;
+            $best   = $n;
+        }
+    }
+    $i   = 1 === $g ? 0 : 1;
+    $out = ucfirst( $nouns[ $primary ][ $i ] );
+    if ( $second ) {
+        $out .= ' i ' . $nouns[ $second ][ $i ];
+    }
+    return $out;
+}
+
+/** Mesto rođenja: grad ostaje kako ga daje TMDB, država (poslednji deo) se prevodi. */
+function pzfilm_place_of_birth_sr( $place ) {
+    $place = trim( (string) $place );
+    if ( '' === $place ) {
+        return '';
+    }
+    $countries = array(
+        'USA' => 'SAD', 'U.S.A.' => 'SAD', 'United States' => 'SAD', 'United States of America' => 'SAD', 'US' => 'SAD',
+        'UK' => 'Velika Britanija', 'United Kingdom' => 'Velika Britanija', 'England' => 'Engleska', 'Scotland' => 'Škotska',
+        'Wales' => 'Vels', 'Northern Ireland' => 'Severna Irska', 'Canada' => 'Kanada', 'Australia' => 'Australija',
+        'France' => 'Francuska', 'Germany' => 'Nemačka', 'West Germany' => 'Zapadna Nemačka', 'Italy' => 'Italija',
+        'Spain' => 'Španija', 'Ireland' => 'Irska', 'Serbia' => 'Srbija', 'Yugoslavia' => 'Jugoslavija',
+        'New Zealand' => 'Novi Zeland', 'Mexico' => 'Meksiko', 'Brazil' => 'Brazil', 'Argentina' => 'Argentina',
+        'Sweden' => 'Švedska', 'Norway' => 'Norveška', 'Denmark' => 'Danska', 'Netherlands' => 'Holandija',
+        'Belgium' => 'Belgija', 'Switzerland' => 'Švajcarska', 'Austria' => 'Austrija', 'Poland' => 'Poljska',
+        'Russia' => 'Rusija', 'Ukraine' => 'Ukrajina', 'Israel' => 'Izrael', 'Japan' => 'Japan', 'China' => 'Kina',
+        'Hong Kong' => 'Hongkong', 'South Korea' => 'Južna Koreja', 'India' => 'Indija', 'South Africa' => 'Južna Afrika',
+        'Puerto Rico' => 'Portoriko', 'Cuba' => 'Kuba', 'Chile' => 'Čile', 'Colombia' => 'Kolumbija', 'Greece' => 'Grčka',
+        'Croatia' => 'Hrvatska', 'Bosnia and Herzegovina' => 'Bosna i Hercegovina', 'Montenegro' => 'Crna Gora',
+        'Hungary' => 'Mađarska', 'Czech Republic' => 'Češka', 'Czechoslovakia' => 'Čehoslovačka', 'Romania' => 'Rumunija',
+        'Turkey' => 'Turska', 'Lebanon' => 'Liban', 'Iran' => 'Iran', 'Taiwan' => 'Tajvan', 'Philippines' => 'Filipini',
+        'Kenya' => 'Kenija', 'Nigeria' => 'Nigerija', 'Jamaica' => 'Jamajka', 'Portugal' => 'Portugalija', 'Finland' => 'Finska',
+        'Iceland' => 'Island', 'Soviet Union' => 'Sovjetski Savez', 'USSR' => 'SSSR',
+    );
+    $parts = array_map( 'trim', explode( ',', $place ) );
+    $last  = array_pop( $parts );
+    $key   = rtrim( $last, '.' );
+    $tr    = $countries[ $last ] ?? ( $countries[ $key ] ?? $last );
+    $parts[] = $tr;
+    return implode( ', ', $parts );
 }

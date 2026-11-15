@@ -166,8 +166,11 @@ function endGame() {
   // v4.9 (2): zajednički panel posle igre (ranije samo dugme u .hl-top-actions):
   // mountShareButton(document.querySelector('.hl-top-actions'), () => ({ game: 'vise_manje', text: ... }));
   renderGamePanel(gameSection, {
+    heading: 'Kraj igre',
+    sub: score === 1 ? 'Jedan tačan odgovor zaredom.' : `${score} tačnih odgovora zaredom.`,
+    points: score,
+    pointsLabel: 'poena',
     title: 'Igraj još',
-    lines: [{ cls: 'pz-game-panel-result', text: `${score} ${score === 1 ? 'tačan odgovor' : 'tačnih'} zaredom` }],
     share: () => ({
       game: 'vise_manje',
       text: `Više ili manje 🎬 ${score} tačnih zaredom na Preporuka za film. Pobedi me!`,

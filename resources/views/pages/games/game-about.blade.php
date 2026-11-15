@@ -83,6 +83,39 @@
 @endphp
 
 @if($pz_a)
+  {{-- v4.10 (3): kartica sa fotografijom sale levo (~36%), desno "Kako se igra", koraci u krugovima, "Ostale filmske
+       igre" kao tri pločice i povezane liste kao zaobljena dugmad sa ivicom. Vidljiva samo na početnom ekranu (v4.9). --}}
+  <section class="pz-game-about container" aria-label="O igri" data-game-about>
+    <div class="pz-game-about-card">
+      <div class="pz-game-about-photo">{!! pzfilm_photo('sala', '(max-width: 760px) calc(100vw - 32px), 400px', 'pz-game-about-img') !!}</div>
+      <div class="pz-game-about-inner">
+        <h2>Kako se igra</h2>
+        <p class="pz-game-about-intro">{{ $pz_a['intro'] }}</p>
+        <ol class="pz-game-about-rules">
+          @foreach($pz_a['rules'] as $i => $rule)
+            <li><span class="pz-step-num" aria-hidden="true">{{ $i + 1 }}</span><span>{{ $rule }}</span></li>
+          @endforeach
+        </ol>
+
+        <p class="pz-game-about-sub">Ostale filmske igre</p>
+        <div class="pz-tiles">@include('partials.game-links', ['exclude' => $game])</div>
+
+        @php $pz_rel = array_values(array_filter($pz_a['related'])); @endphp
+        @if($pz_rel)
+          <div class="pz-game-about-related">
+            <span class="pz-game-about-related-label">{{ $pz_a['related_title'] }}</span>
+            @foreach($pz_rel as $r)
+              <a class="pz-chip-link" href="{{ $r['url'] }}">{{ $r['label'] }}</a>
+            @endforeach
+          </div>
+        @endif
+      </div>
+    </div>
+  </section>
+@endif
+
+{{-- v4.9 izgled okvira (zamenjen u v4.10), za vraćanje skini komentar i obriši gornji blok:
+@if($pz_a)
   <section class="pz-game-about container" aria-label="O igri" data-game-about>
     <div class="pz-game-about-inner">
       <p class="pz-game-about-intro">{{ $pz_a['intro'] }}</p>
@@ -115,3 +148,5 @@
     </div>
   </section>
 @endif
+
+--}}

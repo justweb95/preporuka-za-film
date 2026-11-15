@@ -74,7 +74,9 @@ function initStrip(strip) {
     chip.addEventListener('click', () => {
       const pressed = chip.getAttribute('aria-pressed') === 'true';
       if (!multi) chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
-      chip.setAttribute('aria-pressed', pressed && multi ? 'false' : 'true');
+      // v4.10 (6): ponovni dodir izabranog čipa poništava izbor (na telefonu nema dugmeta Poništi).
+      // Ranije: chip.setAttribute('aria-pressed', pressed && multi ? 'false' : 'true');
+      chip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
       update();
     });
   });

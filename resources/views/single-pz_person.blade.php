@@ -13,7 +13,8 @@
     $d = $v['d'];
     $fem = 1 === (int) $v['gender'];
     $dept_label = PZFILM_DEPARTMENTS[$v['dept']] ?? ($v['dept'] ? $v['dept'] : 'Gluma');
-    $filmography = $v['main'];
+    // v4.10 (8): ista lista kao "Karijera u brojkama" (objavljeni filmovi, bez pojavljivanja kao sebe). Ranije: $v['main']
+    $filmography = $v['filmography'] ?? $v['main'];
     $visible_rows = 20;
     $section_label = $v['is_director'] && !empty($v['directed']) ? 'Režija' : 'Gluma';
     $annot = array_merge($v['acting'], $v['directed']);
@@ -175,6 +176,98 @@
         </div>
 
         <aside class="pzp-aside">
+          {{-- v4.10 (8): Ukratko - naslov Unbounded 16 px, svaki red sa pločicom 34 px, oznakom i vrednošću --}}
+          @php
+            $pz_occ = pzfilm_person_occupation($v);
+            $pz_age_now = null; $pz_age_death = null;
+            try {
+              if (!empty($d['birthday'])) {
+                $pz_b = new DateTime($d['birthday']);
+                if (!empty($d['deathday'])) { $pz_age_death = $pz_b->diff(new DateTime($d['deathday']))->y; }
+                else { $pz_age_now = $pz_b->diff(new DateTime('now', wp_timezone()))->y; }
+              }
+            } catch (Exception $e) {}
+            $pz_place = pzfilm_place_of_birth_sr($d['place_of_birth'] ?? '');
+            $pz_career_years = !empty($s['first']['year']) ? (int) ((!empty($d['deathday']) && !empty($s['last']['year'])) ? $s['last']['year'] : wp_date('Y')) - (int) $s['first']['year'] : 0;
+          @endphp
+          <div class="pzp-card pzp-facts-card pzp-facts-v410">
+            <h2 class="pzp-h3">Ukratko</h2>
+            <dl class="pzp-facts">
+              <div><span class="pzp-fact-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><dt>Zanimanje</dt><dd>{{ $pz_occ ?: $dept_label }}</dd></div>
+              @if(!empty($d['birthday']))
+                <div><span class="pzp-fact-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M5 20v-7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v7"/><path d="M5 15.5c1.2 0 1.8-1 3.5-1s2.3 1 3.5 1 1.8-1 3.5-1 2.3 1 3.5 1"/><path d="M12 12V9M12 6v.01"/></svg></span><dt>Datum rođenja</dt><dd><time datetime="{{ $d['birthday'] }}">{{ pzfilm_sr_date($d['birthday']) }}</time>@if($pz_age_now !== null)<span class="pzp-badge">{{ $pz_age_now }} {{ $age_word($pz_age_now) }}</span>@endif</dd></div>
+              @endif
+              @if(empty($d['birthday']) && !empty($d['birth_year']))
+                <div><span class="pzp-fact-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M5 20v-7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v7"/><path d="M5 15.5c1.2 0 1.8-1 3.5-1s2.3 1 3.5 1 1.8-1 3.5-1 2.3 1 3.5 1"/><path d="M12 12V9M12 6v.01"/></svg></span><dt>Godina rođenja</dt><dd>{{ $d['birth_year'] }}.</dd></div>
+              @endif
+              @if(!empty($d['deathday']))
+                <div><span class="pzp-fact-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><dt>{{ $fem ? 'Preminula' : ((int) $v['gender'] === 2 ? 'Preminuo' : 'Datum smrti') }}</dt><dd><time datetime="{{ $d['deathday'] }}">{{ pzfilm_sr_date($d['deathday']) }}</time>@if($pz_age_death !== null)<span class="pzp-badge">{{ $pz_age_death }} {{ $age_word($pz_age_death) }}</span>@endif</dd></div>
+              @endif
+              @if($pz_place)
+                <div><span class="pzp-fact-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><dt>Mesto rođenja</dt><dd>{{ $pz_place }}</dd></div>
+              @endif
+              @if($v['career'])
+                <div><span class="pzp-fact-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><dt>Karijera</dt><dd>{{ $v['career'] }}@if($pz_career_years >= 1)<span class="pzp-badge">{{ $pz_career_years }} {{ $age_word($pz_career_years) }}</span>@endif</dd></div>
+              @endif
+            </dl>
+          </div>
+
+          @if(!empty($s['count']))
+            {{-- v4.10 (8): Karijera u brojkama - fotografija filmske rolne u zaglavlju, dve pločice sa brojevima, redovi kao pločice --}}
+            @php
+              $pz_ours = array_values(array_filter($filmography, static fn($m) => !empty($m['permalink'])));
+              $pz_on = count($pz_ours);
+              $pz_genre_url = !empty($s['top_genre_id']) ? pzfilm_tmdb_genre_category_url($s['top_genre_id']) : '';
+              $pz_t = static fn($m) => !empty($m['title_sr']) ? $m['title_sr'] : ($m['title'] ?? '');
+            @endphp
+            <section class="pzp-card pzp-numbers-card pzp-numbers-v410" aria-labelledby="pz-numbers">
+              <div class="pzp-numbers-photo">
+                {!! pzfilm_photo('rolna', '340px', 'pzp-numbers-img') !!}
+                <h2 class="pzp-h3" id="pz-numbers">Karijera u brojkama</h2>
+              </div>
+              <div class="pzp-numbers-body">
+                <div class="pzp-num-tiles">
+                  <div class="pzp-num-tile"><span class="pzp-num">{{ $s['count'] }}</span><span class="pzp-num-label">{{ pzfilm_plural($s['count'], 'film', 'filma', 'filmova') }} u karijeri</span></div>
+                  <div class="pzp-num-tile">
+                    <span class="pzp-num">{{ $pz_on }}</span>
+                    <span class="pzp-num-label">{{ pzfilm_plural($pz_on, 'film', 'filma', 'filmova') }} na našem sajtu</span>
+                    @if($pz_on >= 1 && $pz_on <= 3)
+                      <span class="pzp-num-links">@foreach($pz_ours as $pz_m)<a href="{{ $pz_m['permalink'] }}">{{ $pz_t($pz_m) }}</a>@endforeach</span>
+                    @elseif($pz_on > 3)
+                      <a class="pzp-num-links" href="#pz-filmography">Pogledaj u filmografiji</a>
+                    @endif
+                  </div>
+                </div>
+                <div class="pzp-num-rows">
+                  @if(!empty($s['first']))
+                    @php $pz_first_url = $s['first']['permalink'] ?? ''; @endphp
+                    {!! $pz_first_url ? '<a class="pzp-num-row" href="' . esc_url($pz_first_url) . '">' : '<div class="pzp-num-row">' !!}
+                      <span class="pzp-fact-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg></span>
+                      <span class="pzp-num-row-text"><span class="pzp-num-row-label">Prvi film</span><span class="pzp-num-row-value">{{ $pz_t($s['first']) }}<span class="pzp-num-year"> ({{ $s['first']['year'] }})</span></span></span>
+                      @if($pz_first_url)<span class="pzp-num-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>@endif
+                    {!! $pz_first_url ? '</a>' : '</div>' !!}
+                  @endif
+                  @if(!empty($s['best']))
+                    @php $pz_best_url = $s['best']['permalink'] ?? ''; @endphp
+                    {!! $pz_best_url ? '<a class="pzp-num-row" href="' . esc_url($pz_best_url) . '">' : '<div class="pzp-num-row">' !!}
+                      <span class="pzp-fact-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></span>
+                      <span class="pzp-num-row-text"><span class="pzp-num-row-label">Najbolje ocenjen</span><span class="pzp-num-row-value">{{ $pz_t($s['best']) }} <span class="pzp-rating">★ {{ number_format((float) $s['best']['vote_average'], 1, ',', '') }}</span></span></span>
+                      @if($pz_best_url)<span class="pzp-num-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>@endif
+                    {!! $pz_best_url ? '</a>' : '</div>' !!}
+                  @endif
+                  @if(!empty($s['top_genre']))
+                    {!! $pz_genre_url ? '<a class="pzp-num-row" href="' . esc_url($pz_genre_url) . '">' : '<div class="pzp-num-row">' !!}
+                      <span class="pzp-fact-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
+                      <span class="pzp-num-row-text"><span class="pzp-num-row-label">Najčešći žanr</span><span class="pzp-num-row-value">{{ $s['top_genre'] }}</span></span>
+                      @if($pz_genre_url)<span class="pzp-num-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>@endif
+                    {!! $pz_genre_url ? '</a>' : '</div>' !!}
+                  @endif
+                </div>
+              </div>
+            </section>
+          @endif
+
+          {{-- v4.9 Ukratko i Karijera (zamenjeno u v4.10):
           <div class="pzp-card pzp-facts-card">
             <h2 class="pzp-h3">Ukratko</h2>
             <dl class="pzp-facts">
@@ -217,6 +310,7 @@
               </dl>
             </section>
           @endif
+          --}}
         </aside>
       </div>
 
@@ -313,10 +407,12 @@
         @endif
       </section>
 
-      {{-- v4.3 (glumac): jedan red posle filmografije --}}
+      {{-- v4.10 (8): umesto reda "Voliš filmove sa …?" isti završni blok kao na kraju posta (placement glumac, cta_type blok).
       <p class="pzp-brza-line" data-pz-cta="glumac" data-cta-type="dugme">
-        Voliš filmove sa {{ $v['name_sr'] ?: $v['name'] }}? <a href="{{ pzfilm_anketa_url('glumac') }}" data-cta-click>Brza preporuka ti nalazi sledeći →</a>
+        Voliš filmove sa { { $v['name_sr'] ?: $v['name'] } }? <a href="{ { pzfilm_anketa_url('glumac') } }" data-cta-click>Brza preporuka ti nalazi sledeći →</a>
       </p>
+      --}}
+      <div class="pzp-play-end-wrap">@include('components.brza-end', ['izvor' => 'glumac'])</div>
 
       {{-- ============ Partneri ============ --}}
       @if(!empty($v['partners']))

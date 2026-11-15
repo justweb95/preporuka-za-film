@@ -853,3 +853,65 @@ add_action(
         }
     }
 );
+
+/**
+ * v4.10 (7): sažetak ponude za karticu i prozor "Gde gledati".
+ * Opcija = jedan servis u jednoj grupi (npr. Apple TV iznajmljivanje i Apple TV kupovina su 2 opcije).
+ *
+ * @return array{countries: array<string, array{count:int, flatrate:int, distinct: array}>, any: bool}
+ */
+function pzfilm_watch_summary( $watch ) {
+    $out = array( 'countries' => array(), 'any' => false );
+    foreach ( array_keys( PZFILM_WATCH_COUNTRIES ) as $cc ) {
+        $row      = $watch['providers'][ $cc ] ?? array();
+        $count    = 0;
+        $distinct = array();
+        foreach ( array( 'flatrate', 'free', 'ads', 'rent', 'buy' ) as $g ) {
+            foreach ( (array) ( $row[ $g ] ?? array() ) as $p ) {
+                $count++;
+                $key = $p['id'] ? $p['id'] : $p['name'];
+                if ( ! isset( $distinct[ $key ] ) ) {
+                    $distinct[ $key ] = $p + array( 'group' => $g );
+                }
+            }
+        }
+        $out['countries'][ $cc ] = array(
+            'count'    => $count,
+            'flatrate' => count( (array) ( $row['flatrate'] ?? array() ) ),
+            'free'     => count( (array) ( $row['free'] ?? array() ) ) + count( (array) ( $row['ads'] ?? array() ) ),
+            'distinct' => array_values( $distinct ),
+        );
+        if ( $count ) {
+            $out['any'] = true;
+        }
+    }
+    return $out;
+}
+
+/** Srpska množina: 1 opcija, 2-4 opcije, 5+ opcija (11-14 = množina). */
+function pzfilm_plural( $n, $one, $few, $many ) {
+    $n   = abs( (int) $n );
+    $m10 = $n % 10;
+    $m100 = $n % 100;
+    if ( 1 === $m10 && 11 !== $m100 ) {
+        return $one;
+    }
+    if ( $m10 >= 2 && $m10 <= 4 && ( $m100 < 12 || $m100 > 14 ) ) {
+        return $few;
+    }
+    return $many;
+}
+
+/** Zastavica zemlje (WebP 72×54, flag-icons, MIT) kao <img>. */
+function pzfilm_flag( $cc, $w = 24, $h = 18 ) {
+    $cc = strtolower( (string) $cc );
+    if ( ! in_array( $cc, array( 'rs', 'hr', 'ba', 'me', 'mk' ), true ) ) {
+        return '';
+    }
+    return sprintf(
+        '<img class="pz-flag" src="%s" width="%d" height="%d" alt="" aria-hidden="true" loading="lazy" decoding="async">',
+        esc_url( asset( 'images/flags/' . $cc . '.webp' )->uri() ),
+        (int) $w,
+        (int) $h
+    );
+}

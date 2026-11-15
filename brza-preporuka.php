@@ -216,3 +216,37 @@ if ( ! defined( 'PZFILM_OBAVESTENJE_VERZIJA' ) ) {
 function pzfilm_obavestenje_aktivno() {
     return current_time( 'Y-m-d' ) <= PZFILM_OBAVESTENJE_DO;
 }
+
+/**
+ * v4.10 (9): fotografije (Unsplash, autori u docs/IMAGE-CREDITS.md). Samo 4 mesta: kraj posta i glumca (projektor),
+ * okvir igre (sala), dno filma (publika), Karijera u brojkama (rolna). Uvek lazy + srcset/sizes + width/height.
+ */
+function pzfilm_photo( $key, $sizes, $class = '', $alt = null ) {
+    $photos = array(
+        'projektor' => array( 'file' => 'pzf-projektor', 'w' => array( 600 => 400, 1200 => 800 ), 'alt' => 'Stari projektor baca snop svetla kroz mračnu salu', 'credit' => 'Jeremy Yap, Unsplash' ),
+        'sala'      => array( 'file' => 'pzf-sala', 'w' => array( 600 => 400, 1200 => 800 ), 'alt' => 'Prazna bioskopska sala sa redovima sedišta u tirkiznom svetlu', 'credit' => 'Gabriela, Unsplash' ),
+        'publika'   => array( 'file' => 'pzf-publika', 'w' => array( 600 => 399, 1200 => 799 ), 'alt' => 'Publika u mračnoj bioskopskoj sali', 'credit' => 'Brands&People, Unsplash' ),
+        'rolna'     => array( 'file' => 'pzf-rolna', 'w' => array( 400 => 267, 680 => 453 ), 'alt' => '', 'credit' => 'Eric Terrade, Unsplash' ),
+    );
+    if ( ! isset( $photos[ $key ] ) ) {
+        return '';
+    }
+    $p      = $photos[ $key ];
+    $srcset = array();
+    foreach ( $p['w'] as $w => $h ) {
+        $srcset[] = asset( 'images/photos/' . $p['file'] . '-' . $w . '.webp' )->uri() . ' ' . $w . 'w';
+    }
+    $widths = array_keys( $p['w'] );
+    $max_w  = max( $widths );
+    return sprintf(
+        '<!-- Foto: %1$s --><img class="%2$s" src="%3$s" srcset="%4$s" sizes="%5$s" width="%6$d" height="%7$d" alt="%8$s" loading="lazy" decoding="async">',
+        esc_html( $p['credit'] ),
+        esc_attr( $class ),
+        esc_url( asset( 'images/photos/' . $p['file'] . '-' . min( $widths ) . '.webp' )->uri() ),
+        esc_attr( implode( ', ', $srcset ) ),
+        esc_attr( $sizes ),
+        $max_w,
+        $p['w'][ $max_w ],
+        esc_attr( null === $alt ? $p['alt'] : $alt )
+    );
+}

@@ -1,10 +1,10 @@
-# Deploy – jedan paket v4.8
+# Deploy – paket v4.10 (v4.9 + v4.10)
 
-**Koristi se SAMO `preporuka-za-film.v4.8-full.zip`.** Svi stariji paketi (`v3-*`, `v3.1-*`, `v4-full`, `v4.2-full`, `v4.3-full`, `v4.4-full`, `v4.5-full`, `v4.6-full`, `v4.7-full`) su zastareli – ne koristiti ih. Paket sadrži sve: bezbednost (tačka 0), B1–B3, v3.1, v4, v4.1–v4.8.
+**Ovaj deploy ide POSLE v4.8 (v4.8-full je već na live-u). Koristi se SAMO `preporuka-za-film.v4.10-full.zip`** – sadrži i v4.9 i v4.10. Svi stariji paketi (`v3-*`, `v3.1-*`, `v4-full`, `v4.2-full`, `v4.3-full`, `v4.4-full`, `v4.5-full`, `v4.6-full`, `v4.7-full`, `v4.8-full`) su zastareli za ovaj deploy – ne koristiti ih. Paket sadrži sve: bezbednost (tačka 0), B1–B3, v3.1, v4, v4.1–v4.10.
 
 | Zip | Grana / tag |
 |---|---|
-| `preporuka-za-film.v4.8-full.zip` (Desktop) | `feature/seo-v4.8` / `release-v4.8` |
+| `preporuka-za-film.v4.10-full.zip` (Desktop) | `feature/seo-v4.10` / `release-v4.10` (sadrži `release-v4.9`) |
 
 ## Baza (v4.9)
 
@@ -17,7 +17,7 @@ Novi kolačić `pz_pid` (anonimni ID igrača, HttpOnly, 1 godina) služi samo da
 
 1. **Backup teme i baze.** Preuzmi ceo folder `wp-content/themes/preporuka-za-film` sa live-a (zip) i izvezi bazu (cPanel → phpMyAdmin → Export, ili backup alat hostinga). Bez ovoga ne kreći.
 2. **`PZ_TMDB_TOKEN` u `wp-config.php`.** Iznad `/* That's all, stop editing! */` dodaj (ako već nije): `define( 'PZ_TMDB_TOKEN', '...' );` – novi TMDb token (stari je bio u JS bundle-u; rotirati ga na themoviedb.org).
-3. **Upload paketa.** cPanel → File Manager → Upload `v4.8-full.zip` → Extract u `wp-content/themes/preporuka-za-film/` (prepiši postojeće). `.env` se ne dira (nije u zip-u).
+3. **Upload paketa.** cPanel → File Manager → Upload `v4.10-full.zip` → Extract u `wp-content/themes/preporuka-za-film/` (prepiši postojeće). `.env` se ne dira (nije u zip-u).
 4. **Uvoz tekstova glumaca.** Alati → PZ SEO alati → „3. Uvoz srpskih tekstova“ → `data/glumci-sr-top100.json` (iz teme) → **Pregled (dry-run)** → mora pisati „ukupno 100, sa greškom 0“ → **Upiši poslednji pregledani fajl**. (WP-CLI: `wp pz import-sr wp-content/themes/preporuka-za-film/data/glumci-sr-top100.json`, pa isto sa `--yes`.) Provera: `/glumac/jason-statham-976/` – „NA SRPSKOM Džejson Stejtam“, srpska biografija.
 5. **Purge keša.** WP Rocket → Očisti keš, pa LiteSpeed Cache → Purge All (ako plugin nije aktivan: cPanel → LiteSpeed Web Cache Manager → Flush).
 6. **Keš top 100 glumaca.** Alati → PZ SEO alati → „4. Keš glumaca“ → **Popuni keš za glumce iz CSV-a**.
@@ -31,6 +31,9 @@ Novi kolačić `pz_pid` (anonimni ID igrača, HttpOnly, 1 godina) služi samo da
 **Ne stavljati na noindex:** stranicu „Single Movie“ (ID 16 na live-u) – vidi nalaz u DNEVNIK-IZMENA (v4.4); a pogotovo Yoast → Tipovi sadržaja → Filmovi.
 
 **Traka:** pozadina „filmska traka“ (varijanta A, Pavle izabrao u v4.7); „Nastavi“ zelena boja sajta, bela slova.
+
+**Za ovaj deploy (posle v4.8) su dovoljni koraci 1, 3, 5 i 7** – token i uvoz tekstova glumaca su već urađeni sa v4.8.
+Tabela `pzfilm_pf_results` se pravi sama (vidi „Baza (v4.9)“).
 
 ## Provera posle deploy-a (10 URL-ova)
 
@@ -49,6 +52,8 @@ U view-source za svaki: tačno jedan `<title>`, jedan `<h1>`, jedan `rel="canoni
 | 9 | `/glumac/halle-berry-4587/` | novi dizajn, srpski tekst; deljenje linka pokazuje sliku 1200×630; posle filmografije red „Voliš filmove sa Hali Beri?“ |
 | 10 | `/pogodi-film/` i `/pogodi-film/?zanr=horor` | dnevna zagonetka + „Igraj po žanru“; canonical `/pogodi-film/`; posle igre „Podeli rezultat“; ispod igre NEMA „Kako se igra“ (isto na /filmski-kviz/, /vise-manje/, /anketa/); u anketi nema teksta „Pitanje 1 od 6“ |
 
+**v4.9 / v4.10 – dodatno:** obaveštenje iznad zaglavlja (✕ zatvara, posle osvežavanja ne vraća se); traka „Ne znaš šta da gledaš?“ kao filmska traka; na filmu kartica „Gde gledati“ sa zastavicom i prozor sa zastavicama i brojem opcija; na dnu filma fotografija publike; na kraju posta i glumca „Zaigraj filmsku igru“ sa fotografijom projektora; `/pogodi-film/`: tajmer 15 s, liste „Danas“ i „Ove nedelje“, okvir „Kako se igra“ sa fotografijom sale samo na početnom ekranu; `/glumac/halle-berry-4587/`: „Glumica i rediteljka“, isti broj filmova u „Karijera u brojkama“ i na dugmetu filmografije, žanr Drama.
+
 Dodatno: `/sitemap_index.xml` i `/robots.txt` kao pre deploy-a; nijedan stari URL ne preusmerava; GA4 → DebugView: `cta_view`, `cta_click`, `game_start`, `game_complete`, `game_share`, `anketa_result_click`.
 
 **PageSpeed posle deploy-a:** /category/akcioni/ i /single-movie/verity/ (mobilni). Network: font `Unbounded-latin.*.woff2` oko 58 KB (ne 259 KB), nema `global-styles` u `<head>`. CrUX (stvarni korisnici) se osvežava 28 dana.
@@ -57,4 +62,4 @@ Dodatno: `/sitemap_index.xml` i `/robots.txt` kao pre deploy-a; nijedan stari UR
 
 Otpakuj backup teme iz koraka 1 preko foldera teme, pa očisti WP Rocket i LiteSpeed keš. Podaci upisani u bazu (`pz_*` meta, opcije `pzfilm_*`, transienti `pzfilm_guess_*`) ne smetaju staroj temi. (Opciono: PZ SEO alati → „Gde gledati – nedeljno“ → Isključi pre vraćanja.)
 
-Git: tag `release-v4.8` (grana `feature/seo-v4.8`); prethodni tagovi `release-v4.7`, `release-v4.6`, `release-v4.5`, `release-v4.4`, `release-v4.3`, `release-2026-11-14-v4`, `release-2026-11-14-seo-v3`.
+Git: tag `release-v4.10` (grana `feature/seo-v4.10`); prethodni tagovi `release-v4.9`, `release-v4.8`, `release-v4.7`, `release-v4.6`, `release-v4.5`, `release-v4.4`, `release-v4.3`, `release-2026-11-14-v4`, `release-2026-11-14-seo-v3`.

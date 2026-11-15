@@ -135,7 +135,7 @@
     </ul>
 
     {{-- v4.3 (2a): Brza preporuka - prvo pitanje, sa glavnim žanrom filma (v4.5: bez linka "nešto slično") --}}
-    @include('components.brza-strip', ['izvor' => 'film_vrh', 'zanr' => pzfilm_movie_main_genre($movie_id)])
+    @include('components.brza-strip', ['izvor' => 'film_vrh', 'zanr' => pzfilm_movie_main_genre($movie_id), 'slicno' => (int) get_post_meta($movie_id, 'movie_id', true)]) {{-- v4.10: link "ili nađi nešto slično" --}}
 
     {{-- Share On Single Movie --}}
     <article class="share_on">
@@ -354,7 +354,52 @@
           </a>
         </div>
 
-        {{-- Traka "Dostupno u Srbiji" - otvara isti popup kao dugme "Gde gledati" --}}
+        {{-- v4.10 (7): kartica "Gde gledati" (otvara isti prozor). Sa ponudom u Srbiji: pločica sa TV ikonicom, tekst po
+             podacima, do 3 logotipa koji se preklapaju, "i još N opcija" i "Sve zemlje i opcije". Bez ponude: prigušena
+             kartica, red od pet zastavica i "Proveri zemlje". Stara traka je u komentaru ispod. --}}
+        @php
+          $pz_sum = pzfilm_watch_summary($pz_seo['watch']);
+          $pz_rs_sum = $pz_sum['countries']['RS'];
+          $pz_rs_logos = array_slice($pz_rs_sum['distinct'], 0, 3);
+          $pz_rs_more = max(0, $pz_rs_sum['count'] - count($pz_rs_logos));
+          if ($pz_rs_sum['flatrate']) {
+            $pz_rs_text = 'U pretplati na ' . $pz_rs_sum['flatrate'] . ' ' . pzfilm_plural($pz_rs_sum['flatrate'], 'servis', 'servisa', 'servisa') . ' u Srbiji';
+          } elseif ($pz_rs_sum['free']) {
+            $pz_rs_text = 'Besplatno uz reklame u Srbiji';
+          } else {
+            $pz_rs_text = 'Za iznajmljivanje ili kupovinu u Srbiji';
+          }
+        @endphp
+        <a href="#gde-gledati" class="sm-watch-card{{ $pz_rs_sum['count'] ? '' : ' is-empty' }}" data-watch-open aria-haspopup="dialog">
+          <span class="sm-watch-card-top">
+            <span class="sm-watch-card-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+            <span class="sm-watch-card-text">
+              <span class="sm-watch-card-title">Gde gledati</span>
+              @if($pz_rs_sum['count'])
+                <span class="sm-watch-card-sub">{!! pzfilm_flag('rs', 20, 15) !!}{{ $pz_rs_text }}</span>
+              @else
+                <span class="sm-watch-card-sub">U Srbiji trenutno nema ponude. Proveri region.</span>
+              @endif
+            </span>
+            <span class="sm-watch-card-chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+          </span>
+          <span class="sm-watch-card-bottom">
+            @if($pz_rs_sum['count'])
+              <span class="sm-watch-card-logos">
+                @foreach($pz_rs_logos as $pz_p)
+                  @if(!empty($pz_p['logo_path']))<img src="https://image.tmdb.org/t/p/w92{{ $pz_p['logo_path'] }}" alt="{{ $pz_p['name'] }}" width="32" height="32" loading="lazy" decoding="async">@else<span class="sm-watch-card-logo-fb" aria-hidden="true">{{ mb_substr($pz_p['name'], 0, 1) }}</span>@endif
+                @endforeach
+              </span>
+              @if($pz_rs_more)<span class="sm-watch-card-more">i još {{ $pz_rs_more }} {{ pzfilm_plural($pz_rs_more, 'opcija', 'opcije', 'opcija') }}</span>@endif
+              <span class="sm-watch-card-cta">Sve zemlje i opcije</span>
+            @else
+              <span class="sm-watch-card-flags">@foreach(array_keys(PZFILM_WATCH_COUNTRIES) as $pz_cc){!! pzfilm_flag($pz_cc) !!}@endforeach</span>
+              <span class="sm-watch-card-cta">Proveri zemlje</span>
+            @endif
+          </span>
+        </a>
+        {{-- v4.9 traka "Dostupno u Srbiji" (zamenjena u v4.10):
+        { {-- Traka "Dostupno u Srbiji" - otvara isti popup kao dugme "Gde gledati" --} }
         @php
           $pz_rs = $pz_seo['watch']['providers']['RS'] ?? [];
           $pz_rs_list = [];
@@ -383,6 +428,7 @@
           @endif
           <span class="sm-watch-teaser-cta">Sve opcije <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6-1.4-1.4Z"/></svg></span>
         </a>
+        --}}
       </div>
     </article>
 

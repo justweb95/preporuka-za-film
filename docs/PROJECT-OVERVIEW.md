@@ -595,3 +595,16 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - Oznaka vrste teksta: `pzfilm_post_type_category()` (functions.php) – kartice, hero posta, related, „Na našim listama“.
 - Završni blok posta: `components/brza-end.blade.php` (klase `.pz-blog-end*`), placement `blog_kraj`.
 - `game-about.blade.php` više nema pravila igre; anketa nema `#pz-progress-label`.
+
+## Runde v4.9 i v4.10 (2026-11-15) — grane `feature/seo-v4.9`, `feature/seo-v4.10`
+
+- Pogodi film: `pogodi-film-v49.php` (tajmer, bodovi na serveru, tabela `pzfilm_pf_results`, kolačić `pz_pid`, niz po žanru).
+- Igre: `partials/game-links.blade.php` (pločica igre), `partials/game-panel.js` (panel posle igre), `partials/genre-step.js`
+  (korak sa žanrom na Točku/Ili-Ili), `pages/games/game-about.blade.php` (okvir, samo početni ekran: klasa `pz-game-started`).
+- Kviz: `MOVIE_DATA_V49` u `data/movie-quiz.js`, pitanja iz podataka (`factQuestions()`), oznaka NOVO 30 dana.
+- Obaveštenje: `partials/obavestenje.blade.php`, konstante `PZFILM_OBAVESTENJE_DO` / `_VERZIJA` (brza-preporuka.php).
+- v4.10 CSS: `pz-v410.css`; traka u `pz-brza.css` (stari CSS trake u `pz-brza-v47-arhiva.css`, ne učitava se).
+- Fotografije: `pzfilm_photo()` (brza-preporuka.php), `resources/images/photos/`; zastavice `pzfilm_flag()` (movie-page.php).
+- Gde gledati: `pzfilm_watch_summary()`, `pzfilm_plural()` (movie-page.php).
+- Glumac: `pzfilm_person_film_list()`, `pzfilm_person_film_stats()`, `pzfilm_person_occupation()`, `pzfilm_place_of_birth_sr()` (person-page.php).
+- Zamenjeni Blade blokovi su zakomentarisani u istom fajlu (traži „zamenjen u v4.10“).

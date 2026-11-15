@@ -1,11 +1,12 @@
-// v4.9 (2): zajednički panel posle igre - kartica sa glavnim dugmetom "Podeli rezultat", naslovom
-// ("Dok čekaš sledeću zagonetku" na Pogodi film, "Igraj još" na ostalim igrama) i 2-3 dugmeta ka drugim
-// igrama (server ih renderuje u <template id="pz-game-links-tpl"> sa ispravnim linkovima).
+// v4.10 (2): panel posle igre (isti na svim igrama, bez fotografije):
+//  - rezultat: levo naslov ("Tačno. Film je bio „Anora“.") i red sa pokušajem/vremenom, desno veliki broj poena;
+//  - red sa nizom dana i odbrojavanjem, desno zeleno "Podeli rezultat" (i opciono dugme pre njega, npr. "Sledeća zagonetka");
+//  - "Dok čekaš sledeću zagonetku" (Pogodi film) ili "Igraj još" i tri pločice igre (server ih renderuje u
+//    <template id="pz-game-links-tpl">, partials/game-links.blade.php).
+// v4.9 verzija (kartica sa redovima teksta) je u git istoriji: release-v4.9, resources/scripts/partials/game-panel.js.
 //
-// renderGamePanel(host, { game, title, lines: [{ cls, text }], share: () => ({ game, text }), extra })
-//  - host: element u koji se panel dodaje (na kraj); postojeći panel se osvežava
-//  - lines: redovi statusa (rezultat, niz, odbrojavanje); element sa cls se može kasnije menjati
-//  - extra: opciono dugme pre deljenja ({ label, onClick }), npr. "Sledeća zagonetka"
+// renderGamePanel(host, { heading, sub, points, pointsLabel, streak, countdown, share, extra, title })
+//  - countdown: true = element .pz-gp-countdown za odbrojavanje (popunjava pozivalac)
 import { mountShareButton } from '@scripts/partials/game-share.js';
 
 export function renderGamePanel(host, opts = {}) {
@@ -15,24 +16,40 @@ export function renderGamePanel(host, opts = {}) {
     panel = document.createElement('div');
     panel.className = 'pz-game-panel';
     panel.innerHTML = `
-      <div class="pz-game-panel-status"></div>
-      <div class="pz-game-panel-actions"></div>
-      <p class="pz-game-panel-title"></p>
-      <div class="pz-game-panel-games"></div>`;
+      <div class="pz-gp-head">
+        <div class="pz-gp-head-text"><p class="pz-gp-heading"></p><p class="pz-gp-sub"></p></div>
+        <div class="pz-gp-points"><span class="pz-gp-num"></span><span class="pz-gp-unit"></span></div>
+      </div>
+      <div class="pz-gp-row">
+        <div class="pz-gp-row-text"><span class="pz-gp-streak"></span><span class="pz-gp-countdown" aria-live="off"></span></div>
+        <div class="pz-game-panel-actions"></div>
+      </div>
+      <div class="pz-gp-more">
+        <p class="pz-game-panel-title"></p>
+        <div class="pz-game-panel-games pz-tiles"></div>
+      </div>`;
     const tpl = document.getElementById('pz-game-links-tpl');
     if (tpl) panel.querySelector('.pz-game-panel-games').appendChild(tpl.content.cloneNode(true));
     host.appendChild(panel);
   }
-  const status = panel.querySelector('.pz-game-panel-status');
-  status.innerHTML = '';
-  (opts.lines || []).forEach((l) => {
-    if (!l || (!l.text && !l.keep)) return;
-    const p = document.createElement('p');
-    p.className = `pz-game-panel-line ${l.cls || ''}`.trim();
-    p.textContent = l.text || '';
-    status.appendChild(p);
-  });
-  status.hidden = !status.children.length;
+  const set = (sel, text) => {
+    const el = panel.querySelector(sel);
+    el.textContent = text || '';
+    el.hidden = !text;
+  };
+  set('.pz-gp-heading', opts.heading);
+  set('.pz-gp-sub', opts.sub);
+  const hasPoints = opts.points !== undefined && opts.points !== null && opts.points !== '';
+  panel.querySelector('.pz-gp-points').hidden = !hasPoints;
+  if (hasPoints) {
+    panel.querySelector('.pz-gp-num').textContent = String(opts.points);
+    panel.querySelector('.pz-gp-unit').textContent = opts.pointsLabel || 'poena';
+  }
+  panel.querySelector('.pz-gp-head').hidden = !opts.heading && !hasPoints;
+  set('.pz-gp-streak', opts.streak);
+  const cd = panel.querySelector('.pz-gp-countdown');
+  cd.hidden = !opts.countdown;
+  if (!opts.countdown) cd.textContent = '';
 
   const actions = panel.querySelector('.pz-game-panel-actions');
   actions.querySelector('.pz-game-panel-extra')?.remove();
@@ -44,7 +61,18 @@ export function renderGamePanel(host, opts = {}) {
     b.addEventListener('click', opts.extra.onClick);
     actions.prepend(b);
   }
-  if (opts.share) mountShareButton(actions, opts.share);
+  if (opts.share) {
+    const btn = mountShareButton(actions, opts.share);
+    // ikonica deljenja iz predloga (linija 2 px)
+    if (btn && !btn.dataset.v410) {
+      btn.dataset.v410 = '1';
+      const svg = btn.querySelector('svg');
+      if (svg) svg.outerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+    }
+  } else {
+    actions.querySelector('.pz-share-btn')?.setAttribute('hidden', '');
+  }
+  panel.querySelector('.pz-gp-row').hidden = !opts.streak && !opts.countdown && !opts.share && !opts.extra;
 
   panel.querySelector('.pz-game-panel-title').textContent = opts.title || 'Igraj još';
   panel.hidden = false;

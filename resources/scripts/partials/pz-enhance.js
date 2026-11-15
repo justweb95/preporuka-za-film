@@ -17,6 +17,13 @@ function initWatchCountries(root = document) {
         panels.forEach((p) => { p.hidden = p.dataset.watchPanel !== cc; });
       });
     });
+    // v4.10 (7): dugmad sa zastavicama u praznom stanju prebacuju na zemlju koja ima ponudu
+    section.querySelectorAll('[data-watch-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = tabs.find((t) => t.dataset.watchCountry === btn.dataset.watchJump);
+        if (tab) { tab.click(); tab.focus(); }
+      });
+    });
   });
 }
 
@@ -77,6 +84,9 @@ function initWatchModal(root = document) {
   const modal = root.querySelector('[data-watch-modal]');
   if (!modal || typeof modal.showModal !== 'function') return;
   const close = () => { if (modal.open) modal.close(); };
+  // v4.10 (10): fokus ostaje u prozoru (showModal), a posle zatvaranja se vraća na dugme koje ga je otvorilo.
+  let opener = null;
+  modal.addEventListener('close', () => { opener?.focus?.(); opener = null; });
   // Posle zatvaranja (X, klik van prozora, Esc) skloni #gde-gledati iz adrese.
   modal.addEventListener('close', () => {
     if (window.location.hash === '#gde-gledati') {
@@ -84,7 +94,7 @@ function initWatchModal(root = document) {
     }
   });
   root.querySelectorAll('[data-watch-open]').forEach((el) => {
-    el.addEventListener('click', (e) => { e.preventDefault(); modal.showModal(); });
+    el.addEventListener('click', (e) => { e.preventDefault(); opener = el; modal.showModal(); });
   });
   modal.querySelector('[data-watch-close]')?.addEventListener('click', close);
   modal.addEventListener('click', (e) => { if (e.target === modal) close(); });

@@ -1,9 +1,139 @@
 {{--
+  v4.10 (7): "Gde gledati" - prozor (desktop u sredini, telefon odozdo sa ručkom). Otvara ga kartica u hero delu
+  (data-watch-open). Ceo sadržaj je u HTML-u (SEO). Podaci: TMDB watch/providers (izvor JustWatch), RS/HR/BA/ME/MK,
+  osvežavaju se u pozadini (PZ SEO alati / nedeljno), nikad tokom renderovanja.
+  Kartice zemalja: prava zastavica (flag-icons, MIT), naziv i broj opcija; zemlja bez ponude je prigušena ali klikabilna.
+  Grupe: Uključeno u pretplatu, Besplatno uz reklame (free + ads), Iznajmi, Kupi. Pločica servisa ima data-provider-id
+  i data-country (v4.11: zamena linka za affiliate bez promene izgleda). Stara verzija je u komentaru na dnu fajla.
+--}}
+@php
+  $pz_seo = pzfilm_movie_seo(get_the_ID());
+  $pz_watch = $pz_seo['watch'];
+  $pz_sum = pzfilm_watch_summary($pz_watch);
+  $pz_countries = PZFILM_WATCH_COUNTRIES;
+  $pz_short = ['RS' => 'Srbija', 'HR' => 'Hrvatska', 'BA' => 'BiH', 'ME' => 'Crna Gora', 'MK' => 'S. Makedonija'];
+  $pz_v410_groups = [
+    'flatrate' => ['label' => 'Uključeno u pretplatu', 'type' => 'Pretplata', 'keys' => ['flatrate'], 'icon' => '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>'],
+    'free'     => ['label' => 'Besplatno uz reklame', 'type' => 'Besplatno uz reklame', 'keys' => ['free', 'ads'], 'icon' => '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'],
+    'rent'     => ['label' => 'Iznajmi', 'type' => 'Iznajmljivanje', 'keys' => ['rent'], 'icon' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+    'buy'      => ['label' => 'Kupi', 'type' => 'Kupovina', 'keys' => ['buy'], 'icon' => '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
+  ];
+  $pz_movie_title = $pz_seo['title'];
+  $pz_poster = ltrim((string) get_post_meta(get_the_ID(), 'poster_path', true), '/');
+  $pz_tmdb = get_post_meta(get_the_ID(), 'movie_id', true);
+  // Servisi se pretražuju po originalnom naslovu (srpski naslov servisi uglavnom ne znaju).
+  $pz_search_title = trim((string) get_post_meta(get_the_ID(), 'original_title', true)) ?: $pz_movie_title;
+  $pz_with_offer = array_keys(array_filter($pz_sum['countries'], fn($c) => $c['count'] > 0));
+@endphp
+
+<dialog class="pz-watch-modal pz-watch-modal--v410" id="gde-gledati" aria-labelledby="gde-gledati-title" data-watch-section data-watch-modal>
+  <div class="pz-watch-sheet">
+    <span class="pz-watch-handle" aria-hidden="true"></span>
+    <button type="button" class="pz-watch-close" data-watch-close aria-label="Zatvori">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+
+    <header class="pz-watch-head">
+      @if($pz_poster)
+        <img class="pz-watch-poster" src="https://image.tmdb.org/t/p/w154/{{ $pz_poster }}" alt="" width="64" height="96" loading="lazy" decoding="async">
+      @endif
+      <div>
+        <p class="pz-watch-eyebrow">Legalno gledanje u regionu</p>
+        <h2 id="gde-gledati-title">Gde gledati {{ $pz_movie_title }}</h2>
+      </div>
+    </header>
+
+    <div class="pz-watch-countries" role="tablist" aria-label="Izaberi zemlju">
+      @foreach($pz_countries as $cc => $country)
+        @php $pz_n = $pz_sum['countries'][$cc]['count']; @endphp
+        <button type="button" role="tab" class="pz-watch-country{{ $cc === 'RS' ? ' is-active' : '' }}{{ $pz_n ? '' : ' is-none' }}"
+                aria-selected="{{ $cc === 'RS' ? 'true' : 'false' }}" aria-controls="gde-gledati-{{ strtolower($cc) }}"
+                data-watch-country="{{ $cc }}">
+          {!! pzfilm_flag($cc) !!}{{ $country['name'] }}
+          @if($pz_n)<span class="pz-watch-count" aria-label="{{ $pz_n }} {{ pzfilm_plural($pz_n, 'opcija', 'opcije', 'opcija') }}">{{ $pz_n }}</span>@endif
+        </button>
+      @endforeach
+    </div>
+
+    <div class="pz-watch-body">
+      @foreach($pz_countries as $cc => $country)
+        @php
+          $row = $pz_watch['providers'][$cc] ?? [];
+          $link = !empty($row['link']) ? $row['link'] : 'https://www.themoviedb.org/movie/' . $pz_tmdb . '/watch?locale=' . $cc;
+          $pz_has = $pz_sum['countries'][$cc]['count'] > 0;
+        @endphp
+        <div class="pz-watch-panel" id="gde-gledati-{{ strtolower($cc) }}" role="tabpanel" data-watch-panel="{{ $cc }}" @if($cc !== 'RS') hidden @endif>
+          @if($pz_has)
+            @foreach($pz_v410_groups as $g => $grp)
+              @php $pz_list = []; foreach ($grp['keys'] as $k) { foreach (($row[$k] ?? []) as $pp) { $pz_list[] = $pp; } } @endphp
+              @if($pz_list)
+                <section class="pz-watch-group">
+                  <h3 class="pz-watch-group-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $grp['icon'] !!}</svg>
+                    {{ $grp['label'] }}
+                  </h3>
+                  <ul class="pz-watch-list">
+                    @foreach($pz_list as $p)
+                      <li>
+                        @php $pz_href = pzfilm_provider_link($p['name'], $pz_search_title, $link); @endphp
+                        <a class="pz-watch-provider" href="{{ $pz_href }}" target="_blank" rel="noopener nofollow{{ pzfilm_provider_link_is_sponsored($pz_href) ? ' sponsored' : '' }}" data-provider-id="{{ (int) ($p['id'] ?? 0) }}" data-country="{{ $cc }}">
+                          @if(!empty($p['logo_path']))
+                            <img src="https://image.tmdb.org/t/p/w92{{ $p['logo_path'] }}" alt="{{ $p['name'] }}" width="48" height="48" loading="lazy" decoding="async">
+                          @else
+                            <span class="pz-watch-provider-fallback" aria-hidden="true">{{ mb_substr($p['name'], 0, 1) }}</span>
+                          @endif
+                          <span class="pz-watch-provider-text">
+                            <span class="pz-watch-provider-name">{{ $p['name'] }}</span>
+                            <span class="pz-watch-provider-type">{{ $grp['type'] }}</span>
+                          </span>
+                          <svg class="pz-watch-provider-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+                        </a>
+                      </li>
+                    @endforeach
+                  </ul>
+                </section>
+              @endif
+            @endforeach
+          @else
+            <div class="pz-watch-empty">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              @if($pz_with_offer)
+                <p class="pz-watch-empty-title">{{ ucfirst($country['locative']) }} trenutno nema legalne ponude</p>
+                <p class="pz-watch-empty-text">Film je dostupan u ovim zemljama regiona.</p>
+                <div class="pz-watch-jump">
+                  @foreach($pz_with_offer as $pz_cc)
+                    <button type="button" class="pz-watch-jump-btn" data-watch-jump="{{ $pz_cc }}">{!! pzfilm_flag($pz_cc) !!}{{ $pz_short[$pz_cc] }}</button>
+                  @endforeach
+                </div>
+              @else
+                <p class="pz-watch-empty-title">Trenutno nema legalne ponude ni u jednoj zemlji regiona.</p>
+              @endif
+            </div>
+          @endif
+        </div>
+      @endforeach
+    </div>
+
+    <footer class="pz-watch-foot">
+      <p>
+        Podatke daje <a href="https://www.justwatch.com/" target="_blank" rel="noopener nofollow">JustWatch</a>
+        preko <a href="https://www.themoviedb.org/" target="_blank" rel="noopener nofollow">TMDB</a>.
+        @if($pz_watch['fetched_at'])
+          Osveženo <time datetime="{{ wp_date('Y-m-d', $pz_watch['fetched_at']) }}">{{ pzfilm_sr_date(wp_date('Y-m-d', $pz_watch['fetched_at'])) }}</time>
+        @endif
+        Ponuda se menja, proveri kod servisa pre gledanja.
+      </p>
+    </footer>
+  </div>
+</dialog>
+
+{{-- v4.9 verzija prozora (zamenjena u v4.10), za vraćanje skini komentar i obriši gornji blok:
+{ {--
   "Gde gledati" - popup (dizajn v4). Otvara ga dugme "Gde gledati" i traka sa logoima u hero delu
   (data-watch-open). Ceo sadržaj je u HTML-u (SEO).
   Podaci: TMDB watch/providers (izvor JustWatch), podrazumevano Srbija, uz HR/BA/ME/MK.
   Podaci se osvežavaju u pozadini (PZ SEO alati / nedeljno), nikad tokom renderovanja.
---}}
+--} }
 @php
   $pz_seo = pzfilm_movie_seo(get_the_ID());
   $pz_watch = $pz_seo['watch'];
@@ -108,3 +238,5 @@
     </footer>
   </div>
 </dialog>
+
+--}}

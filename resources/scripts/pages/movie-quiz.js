@@ -295,8 +295,11 @@ function finishQuiz(reason) {
   // v4.9 (2): zajednički panel posle igre (ranije samo dugme "Podeli rezultat" u endActions):
   // mountShareButton(endActions, () => ({ game: 'filmski_kviz', text: ... }));
   renderGamePanel(gameSection.querySelector('.movie-quiz-left-panel') || gameSection, {
+    heading: reason === 'completed' ? 'Kviz je završen' : 'Vreme je isteklo',
+    sub: `Tačnih odgovora ${correctAnswers} od ${questions.length}, bonus ${timeBonus} s.`,
+    points: score,
+    pointsLabel: 'poena',
     title: 'Igraj još',
-    lines: [{ cls: 'pz-game-panel-result', text: `${score} poena, ${correctAnswers} od ${questions.length} tačnih` }],
     share: () => ({
       game: 'filmski_kviz',
       text: `Filmski kviz "${selectedMovie?.title || ''}" 🎬 ${score} poena (${correctAnswers}/${questions.length} tačnih) na Preporuka za film. Možeš li bolje?`,
