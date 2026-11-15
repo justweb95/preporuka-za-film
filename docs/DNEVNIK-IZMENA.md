@@ -4,6 +4,12 @@ Jedan red po izmeni: datum, šablon/deo sajta, šta je bilo, šta je sada. Najno
 
 | Datum | Šablon / deo | Šta je bilo | Šta je sada |
 |---|---|---|---|
+| 2026-11-15 (v4.10.1) | Traka Brza preporuka | U koloni posta (~704 px) čipovi su se sekli posle „Opušta…“, „Svejedno“ se nije video | Raspored po širini trake (container query): ≥1270 px jedan red; 560–1269 px pitanje gore + mesto za Poništi/Nastavi (236 px), svih pet čipova dole sa prelamanjem, bez skrola; telefon 166 px |
+| 2026-11-15 (v4.10.1) | Traka na telefonu | Velik razmak ispod nadnaslova, čipovi uz donju ivicu, Nastavi gore desno | Visina 166 px, razmaci 4 / 12 / 12 px, Nastavi na desnom kraju reda čipova u prelivu, izabrani čip ostaje vidljiv levo od dugmeta |
+| 2026-11-15 (v4.10.1) | Pogodi film | Posle ponovnog otvaranja panel sa naslovom filma; panel samo u levoj koloni; lista kraća od leve kolone | Panel samo odmah posle igre (naslov se ne čuva u localStorage), preko cele širine ispod kolona; posle ponovnog otvaranja poruka, niz i odbrojavanje; lista do 10 mesta sa porukom ispod; razmak 12 px uz dugme za nazad |
+| 2026-11-15 (v4.10.1) | Imena na listama | Do 24 znaka, bez provere linkova | Do 20 znakova, linkovi, adrese i domeni se uklanjaju, ispis escapovan; Alati → Liste najboljih (igre) za brisanje upisa |
+| 2026-11-15 (v4.10.1) | Više ili manje – panel | Providan panel ispod reklame, preko njega traka „Netačno“ i krug sa ✕ | Panel #0E2232 sa ✕ u uglu, preko tamne pozadine, iznad fiksne reklame (ne pokriva je), bez stare trake i kruga; bez prazne kutije kad nema niza |
+| 2026-11-15 (v4.10.1) | Glumac – Karijera u brojkama | Druga pločica sa spiskom filmova i „film/filma/filmova“ | Samo broj i „Na našem sajtu“ |
 | 2026-11-15 (v4.10) | Kraj posta i kraj glumca | v4.8 kartica sa gradijentom, naslov H2; kod glumca red „Voliš filmove sa …?“ | Zajednički partial „Zaigraj filmsku igru“: fotografija projektora levo (telefon gore), naslov kao običan tekst, zeleno „Pogodi film dana #N“ sa ikonicom i narandžasto „Igraj Više ili manje“, red sa nizom; kod glumca placement glumac |
 | 2026-11-15 (v4.10) | Panel posle igre | v4.9 kartica sa redovima teksta | Rezultat levo i veliki broj poena desno, red sa nizom i „Podeli rezultat“, „Dok čekaš sledeću zagonetku“ / „Igraj još“ i tri pločice igre |
 | 2026-11-15 (v4.10) | Okvir igre | v4.9 tekst sa listom i podvučenim linkovima | Kartica sa fotografijom sale, koraci u krugovima, pločice igara, povezane liste kao dugmad sa ivicom (Pogodi film, kviz, Više ili manje, Točak, Ili-Ili) |

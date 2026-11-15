@@ -72,7 +72,27 @@ export function renderGamePanel(host, opts = {}) {
   } else {
     actions.querySelector('.pz-share-btn')?.setAttribute('hidden', '');
   }
-  panel.querySelector('.pz-gp-row').hidden = !opts.streak && !opts.countdown && !opts.share && !opts.extra;
+  const row = panel.querySelector('.pz-gp-row');
+  row.hidden = !opts.streak && !opts.countdown && !opts.share && !opts.extra;
+  // v4.10.1 (4): bez niza i odbrojavanja nema prazne kutije - ostaje samo dugme
+  row.classList.toggle('pz-gp-row--plain', !opts.streak && !opts.countdown);
+  panel.querySelector('.pz-gp-row-text').hidden = !opts.streak && !opts.countdown;
+
+  // v4.10.1 (4): dugme za zatvaranje u gornjem desnom uglu (40 px, SVG ✕), npr. preko igre Više ili manje
+  let closeBtn = panel.querySelector('.pz-gp-close');
+  if (opts.onClose && !closeBtn) {
+    closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'pz-gp-close';
+    closeBtn.setAttribute('aria-label', 'Zatvori');
+    closeBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    panel.prepend(closeBtn);
+  }
+  if (closeBtn) {
+    closeBtn.hidden = !opts.onClose;
+    closeBtn.onclick = opts.onClose || null;
+  }
+  panel.classList.toggle('pz-game-panel--closable', Boolean(opts.onClose));
 
   panel.querySelector('.pz-game-panel-title').textContent = opts.title || 'Igraj još';
   panel.hidden = false;

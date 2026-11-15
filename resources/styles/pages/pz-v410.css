@@ -291,3 +291,46 @@ a.pzp-num-row:focus-visible { outline: 2px solid var(--Green, #18BF7C); outline-
 .pzp-num-row .pzp-rating { color: #F5C451 !important; white-space: nowrap; }
 .pzp-num-chev { color: rgba(237, 254, 236, .45); display: inline-flex; }
 .pzp-play-end-wrap { margin-top: -8px; }
+
+/* ---------- v4.10.1 (4): panel posle igre - zatvaranje i red bez niza ---------- */
+.pz-game-panel--closable { position: relative; padding-right: 64px; }
+.pz-gp-close {
+  position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px;
+  border: 0; border-radius: 50%; background: rgba(237, 254, 236, .08); color: #EDFEEC; cursor: pointer;
+  &:hover { background: rgba(237, 254, 236, .14); }
+  &:focus-visible { outline: 2px solid var(--Green, #18BF7C); outline-offset: 2px; }
+}
+.pz-gp-row.pz-gp-row--plain { padding: 0; background: none; }
+.pz-gp-row--plain .pz-game-panel-actions { margin-left: 0; }
+
+/* ---------- v4.10.1 (4): Više ili manje - panel preko tamne pozadine, iznad fiksne reklame ---------- */
+.hl-fullscreen-game { --hl-ad-h: calc(min(92vw, 560px) * 250 / 980); }
+.hl-panel-backdrop { position: absolute; inset: 0; z-index: 8; background: rgba(6, 19, 30, .8); }
+.hl-fullscreen-game > .pz-game-panel {
+  position: absolute; left: 50%; top: 16px; bottom: auto; transform: translateX(-50%); z-index: 9;
+  width: min(760px, calc(100% - 32px)); box-sizing: border-box;
+  max-height: calc(100svh - var(--hl-ad-h) - 12px - 32px); overflow-y: auto;
+  background: #0E2232; border: 1px solid rgba(24, 191, 124, .28); border-radius: 18px;
+}
+.hl-has-panel .hl-feedback-bar, .hl-has-panel .hl-vs-circle { display: none !important; }
+.hl-fixed-ad { z-index: 10; }
+@media (max-width: 768px) {
+  .hl-fullscreen-game { --hl-ad-h: 120px; }
+  .hl-fullscreen-game > .pz-game-panel { top: 12px; width: calc(100% - 24px); max-height: calc(100svh - var(--hl-ad-h) - 32px); }
+  .hl-has-panel .hl-fixed-ad { position: relative; z-index: 10; }
+}
+
+/* ---------- v4.10.1 (2, 3): Pogodi film ---------- */
+.pf-holder.pf-home .pf-home-layout { align-items: stretch; }
+.pf-holder.pf-home .pf-home-right { display: flex; flex-direction: column; }
+.pf-home-right .pf-leaderboard-list { flex: 0 0 auto; }
+.pf-lb-note { margin: 12px 0 0; font: 600 14px/1.4 "Red Hat Display", sans-serif; color: rgba(237, 254, 236, .6); }
+.pf-lb-note:empty { display: none; }
+.pf-played-meta { display: flex; flex-direction: column; gap: 2px; margin: 8px 0 0; font: 600 15px/1.4 "Red Hat Display", sans-serif; color: #EDFEEC; }
+.pf-played-meta span:empty { display: none; }
+.pf-played-countdown { color: rgba(237, 254, 236, .7); font-variant-numeric: tabular-nums; }
+.pf-after-host:empty { display: none; }
+.pf-after-host { margin-top: 8px; margin-bottom: 24px; }
+.pf-after-host > .pz-game-panel { margin: 0; }
+.pf-top-actions { justify-content: flex-start; gap: 12px; }
+@media (max-width: 960px) { .pf-holder.pf-home .pf-home-layout { align-items: start; } }

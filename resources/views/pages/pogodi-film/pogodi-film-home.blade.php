@@ -56,6 +56,7 @@
         </div>
       @endunless
       <ol class="pf-leaderboard-list" id="pf-leaderboard-list"></ol>
+      <p class="pf-lb-note" id="pf-lb-note" aria-live="polite"></p>
     </div>
 
   </div>

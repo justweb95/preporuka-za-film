@@ -499,7 +499,8 @@ function pzfilm_pf_save_handler() {
     global $wpdb;
     check_ajax_referer( 'pzfilm_global_nonce', 'nonce' );
     $token = isset( $_POST['save_token'] ) ? sanitize_key( wp_unslash( $_POST['save_token'] ) ) : '';
-    $name  = isset( $_POST['player_name'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_POST['player_name'] ) ), 0, 24 ) : '';
+    // v4.10.1 (2): ime je javno - najviše 20 znakova, bez linkova i adresa (pzfilm_clean_player_name). Stari limit bio je 24.
+    $name  = pzfilm_clean_player_name( isset( $_POST['player_name'] ) ? wp_unslash( $_POST['player_name'] ) : '' );
     $res   = $token ? get_transient( 'pzfilm_pf_res_' . $token ) : false;
     if ( empty( $res ) || mb_strlen( $name ) < 2 ) {
         wp_send_json_error( array( 'message' => 'Rezultat nije moguće upisati.' ), 400 );
@@ -538,4 +539,63 @@ function pzfilm_pf_save_handler() {
             'weekly' => $is_zanr ? pzfilm_pf_leaderboard( 'zanr', substr( $res['game'], 8 ) ) : pzfilm_pf_leaderboard( 'weekly' ),
         )
     );
+}
+
+
+/* ---------- v4.10.1 (2): imena na listama i brisanje upisa u adminu ---------- */
+
+/**
+ * Ime za javnu listu: bez HTML-a, linkova, e-mail adresa i domena; najviše 20 znakova.
+ * Vraća '' ako posle čišćenja ostane manje od 2 znaka (upis se odbija).
+ */
+function pzfilm_clean_player_name( $raw ) {
+    $name = sanitize_text_field( (string) $raw );
+    $name = preg_replace( '~https?://\S*|www\.\S*|\S+@\S+~iu', '', $name );
+    $name = preg_replace( '~\b[\p{L}\d-]+\.(com|net|org|rs|срб|io|me|co|info|biz|xyz|app|dev|ru|de|uk|ba|hr|eu|online|site|shop|link|ly|gg|tv)\b~iu', '', $name );
+    $name = trim( preg_replace( '~[<>"\\/]+|\s{2,}~u', ' ', $name ) );
+    $name = mb_substr( $name, 0, 20 );
+    return mb_strlen( trim( $name ) ) >= 2 ? trim( $name ) : '';
+}
+
+add_action(
+    'admin_menu',
+    static function () {
+        add_management_page( 'Liste najboljih (igre)', 'Liste najboljih (igre)', 'manage_options', 'pzfilm-game-boards', 'pzfilm_game_boards_admin_page' );
+    }
+);
+
+/** Alati -> Liste najboljih (igre): poslednji upisi sa dugmetom za brisanje pojedinačnog upisa. */
+function pzfilm_game_boards_admin_page() {
+    global $wpdb;
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+    $tables = array(
+        'pf'  => array( pzfilm_pf_results_table(), 'Pogodi film (dnevna, nedeljna, niz po žanru)' ),
+        'gs'  => array( $wpdb->prefix . 'pzfilm_game_scores', 'Filmski kviz i Više ili manje' ),
+    );
+    if ( isset( $_POST['pz_del'], $_POST['pz_tbl'] ) && check_admin_referer( 'pzfilm_game_boards_del' ) ) {
+        $key = sanitize_key( wp_unslash( $_POST['pz_tbl'] ) );
+        if ( isset( $tables[ $key ] ) ) {
+            $wpdb->delete( $tables[ $key ][0], array( 'id' => absint( $_POST['pz_del'] ) ), array( '%d' ) );
+            echo '<div class="notice notice-success"><p>Upis je obrisan.</p></div>';
+        }
+    }
+    echo '<div class="wrap"><h1>Liste najboljih (igre)</h1><p>Imena su javna. Ovde možeš da obrišeš pojedinačan upis (npr. neprikladno ime). Prikazano je poslednjih 200 upisa po tabeli.</p>';
+    foreach ( $tables as $key => $t ) {
+        $is_pf = 'pf' === $key;
+        $rows  = $wpdb->get_results( 'SELECT * FROM ' . $t[0] . ' ORDER BY id DESC LIMIT 200', ARRAY_A ); // phpcs:ignore
+        echo '<h2>' . esc_html( $t[1] ) . '</h2><table class="widefat striped"><thead><tr><th>Igra</th><th>Period</th><th>Ime</th><th>Bodovi</th><th>Vreme</th><th></th></tr></thead><tbody>';
+        if ( ! $rows ) {
+            echo '<tr><td colspan="6">Nema upisa.</td></tr>';
+        }
+        foreach ( (array) $rows as $r ) {
+            echo '<tr><td>' . esc_html( $is_pf ? $r['game'] : $r['game_key'] ) . '</td><td>' . esc_html( $is_pf ? $r['period'] : $r['created_at'] ) . '</td><td>' . esc_html( $r['player_name'] ) . '</td><td>' . (int) $r['score'] . '</td><td>' . ( $is_pf ? (int) $r['time_s'] . ' s' : '' ) . '</td><td>';
+            echo '<form method="post" onsubmit="return confirm(\'Obrisati ovaj upis?\');">';
+            wp_nonce_field( 'pzfilm_game_boards_del' );
+            echo '<input type="hidden" name="pz_tbl" value="' . esc_attr( $key ) . '"><input type="hidden" name="pz_del" value="' . (int) $r['id'] . '"><button class="button button-link-delete">Obriši</button></form></td></tr>';
+        }
+        echo '</tbody></table>';
+    }
+    echo '</div>';
 }

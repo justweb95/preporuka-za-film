@@ -271,3 +271,177 @@
   .pz-brza-chips, .pz-brza.pz-brza.pz-brza p.pz-brza-kicker { transition: none; }
 }
 
+
+
+/* ===== v4.10 CSS trake (zamenjen u v4.10.1, raspored po širini trake - container query). Ne učitava se. ===== */
+/* =========================================================================
+   v4.10 (6): traka "Ne znaš šta da gledaš?" kao filmska traka. Stari CSS (v4.3-v4.7): pz-brza-v47-arhiva.css (ne učitava se).
+   - Perforacije gore i dole: ::before / ::after, ponovljena pozadina (inline SVG u CSS-u) - bez zahteva, bez DOM-a.
+   - Kadrovi: .pz-brza-cut (3 px, boja traka). Pre izbora vidi se samo prva linija, posle izbora i druga.
+   - Fiksna visina; čipovi klize preko transform-a u rezervisano mesto dugmadi (kao v4.6/v4.7).
+   ========================================================================= */
+.pz-brza {
+  --pzb-band: 18px;
+  --pzb-mid: 104px;
+  --pzb-gap: 22px;
+  --pzb-act-w: 250px;
+  --pzb-perf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='18'%3E%3Crect x='6' y='5' width='12' height='8' rx='2' fill='%23EDFEEC' fill-opacity='.16'/%3E%3C/svg%3E");
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--pzb-mid) + 2 * var(--pzb-band) + 4px);
+  margin: 18px 0 22px;
+  padding: calc(var(--pzb-band) + 1px) 0;
+  box-sizing: border-box;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0E2232;
+  border: 1px solid rgba(24, 191, 124, .28);
+  font-family: "Red Hat Display", sans-serif;
+  color: #EDFEEC;
+  text-align: left;
+}
+.pz-brza::before, .pz-brza::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--pzb-band);
+  background: var(--pzb-perf) 10px 0 / 24px var(--pzb-band) repeat-x, #071520;
+  pointer-events: none;
+}
+.pz-brza::before { top: 0; border-bottom: 1px solid rgba(24, 191, 124, .22); }
+.pz-brza::after { bottom: 0; border-top: 1px solid rgba(24, 191, 124, .22); }
+
+.pz-brza-frame {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 3px auto 3px var(--pzb-act-w);
+  align-items: center;
+  column-gap: var(--pzb-gap);
+  height: var(--pzb-mid);
+  padding: 0 26px;
+  box-sizing: border-box;
+}
+.pz-brza-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(24, 191, 124, .16); color: var(--Green, #18BF7C); }
+.pz-brza-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pz-brza-cut { align-self: stretch; width: 3px; background: #071520; }
+.pz-brza-chips { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pz-brza-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  height: 40px; padding: 0 15px; border-radius: 999px;
+  border: 1px solid rgba(237, 254, 236, .2); background: rgba(6, 19, 30, .35); color: #EDFEEC;
+  font: 700 14px/1 "Red Hat Display", sans-serif; white-space: nowrap; cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease;
+  &:hover { border-color: var(--Green, #18BF7C); }
+  &:focus-visible { outline: 2px solid var(--Green, #18BF7C); outline-offset: 2px; }
+  &[aria-pressed="true"] { padding-left: 12px; border-color: var(--Green, #18BF7C); background: rgba(24, 191, 124, .18); }
+}
+.pz-brza .pz-brza-check { display: none; color: var(--Green, #18BF7C); }
+.pz-brza .pz-brza-chip[aria-pressed="true"] .pz-brza-check { display: block; }
+.pz-brza-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.pz-brza-reset {
+  display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: transparent; color: rgba(237, 254, 236, .75); font: 700 14px/1 "Red Hat Display", sans-serif;
+  letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+  &:hover, &:focus-visible { color: #fff; }
+  &:focus-visible { outline: 2px solid var(--Green, #18BF7C); }
+}
+.pz-brza-next, .pz-btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px;
+  background: var(--Green, #18BF7C); color: #fff; border: 0;
+  font: 700 14px/1 "Red Hat Display", sans-serif; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color .2s ease;
+  &:hover, &:focus-visible { background: #22d18d; }
+  &:focus-visible { outline: 2px solid #EDFEEC; outline-offset: 3px; }
+}
+.pz-brza svg { display: block; flex: 0 0 auto; }
+.pz-brza-wrap { padding: 8px 0 24px; }
+.pz-brza-next--static { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); }
+
+/* Pre izbora: čipovi (sa prvom linijom) uz desnu ivicu, druga linija i dugmad sakriveni; posle izbora klize ulevo */
+.pz-brza-cut--1, .pz-brza-chips { transform: translateX(calc(var(--pzb-act-w) + 3px + 2 * var(--pzb-gap))); transition: transform .2s ease; }
+.pz-brza-cut--2, .pz-brza-actions { visibility: hidden; opacity: 0; transition: opacity .2s ease, visibility 0s linear .2s; }
+.pz-brza.has-choice .pz-brza-cut--1, .pz-brza.has-choice .pz-brza-chips { transform: translateX(0); }
+.pz-brza.has-choice .pz-brza-cut--2, .pz-brza.has-choice .pz-brza-actions { visibility: visible; opacity: 1; transition: opacity .2s ease; }
+
+/* Izolacija od stilova teksta posta i stranice (margine i tipografija) */
+.pz-brza.pz-brza.pz-brza :where(p, span, a, button) { margin: 0 !important; letter-spacing: normal; }
+.pz-brza.pz-brza.pz-brza p.pz-brza-kicker { font: 700 13px/1.3 "Red Hat Display", sans-serif !important; color: var(--Green, #18BF7C) !important; text-transform: none !important; }
+.pz-brza.pz-brza.pz-brza p.pz-brza-q {
+  max-width: 260px; font: 700 18px/1.25 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif !important; color: #EDFEEC !important; text-transform: none !important;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pz-brza.pz-brza.pz-brza a.pz-brza-similar { font: 600 13px/1.3 "Red Hat Display", sans-serif !important; color: var(--Green, #18BF7C) !important; text-decoration: underline !important; text-underline-offset: 3px; }
+.pz-brza.pz-brza.pz-brza a.pz-brza-next { color: #fff !important; text-decoration: none !important; font: 700 14px/1 "Red Hat Display", sans-serif !important; letter-spacing: .02em !important; }
+.pz-brza.pz-brza.pz-brza button.pz-brza-chip { font: 700 14px/1 "Red Hat Display", sans-serif !important; }
+.single_blog_content_text .pz-brza.pz-brza.pz-brza { margin: 36px 0 !important; width: 100%; }
+.blog_hero .pz-brza { margin-top: 26px; }
+
+/* Sredina posta (uža kolona) i tablet: pitanje u prvom redu, čipovi u drugom, dugmad desno u istom redu. Bez linija kadrova. */
+@media (min-width: 761px) {
+  .single_blog_content_text .pz-brza { --pzb-mid: 132px; }
+  .single_blog_content_text .pz-brza-frame {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "icon text text" "chips chips actions";
+    grid-template-rows: 44px 40px;
+    row-gap: 16px; column-gap: 16px; padding: 0 24px; align-content: center;
+  }
+  .single_blog_content_text .pz-brza-icon { grid-area: icon; width: 44px; height: 44px; border-radius: 13px; }
+  .single_blog_content_text .pz-brza-text { grid-area: text; }
+  .single_blog_content_text .pz-brza-chips { grid-area: chips; transform: none; overflow-x: auto; scrollbar-width: none; }
+  .single_blog_content_text .pz-brza-actions { grid-area: actions; }
+  .single_blog_content_text .pz-brza-cut { display: none; }
+  .single_blog_content_text .pz-brza.pz-brza.pz-brza p.pz-brza-q { max-width: none; -webkit-line-clamp: 1; }
+  .single_blog_content_text .pz-brza-chip { height: 38px; padding: 0 14px; }
+  .single_blog_content_text .pz-brza-next, .single_blog_content_text .pz-brza-reset { height: 40px; }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .pz-brza { --pzb-mid: 132px; }
+  .pz-brza-frame {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "icon text text" "chips chips actions";
+    grid-template-rows: 44px 40px;
+    row-gap: 16px; column-gap: 16px; padding: 0 24px; align-content: center;
+  }
+  .pz-brza-icon { grid-area: icon; width: 44px; height: 44px; }
+  .pz-brza-text { grid-area: text; }
+  .pz-brza-chips { grid-area: chips; transform: none !important; overflow-x: auto; scrollbar-width: none; }
+  .pz-brza-actions { grid-area: actions; }
+  .pz-brza-cut { display: none; }
+  .pz-brza.pz-brza.pz-brza p.pz-brza-q { max-width: none; -webkit-line-clamp: 1; }
+  .pz-brza.pz-brza.pz-brza a.pz-brza-similar { display: none; }
+}
+
+/* Telefon: fiksno 170 px, trake 14 px (perforacije 9×6). Nastavi gore desno u rezervisanom mestu 112×34, bez Poništi. */
+@media (max-width: 760px) {
+  .pz-brza.pz-brza.pz-brza {
+    --pzb-band: 14px;
+    --pzb-perf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14'%3E%3Crect x='4.5' y='4' width='9' height='6' rx='2' fill='%23EDFEEC' fill-opacity='.16'/%3E%3C/svg%3E");
+    height: 170px;
+    border-radius: 16px;
+  }
+  .pz-brza::before, .pz-brza::after { background-size: 18px var(--pzb-band), auto; }
+  .pz-brza-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    grid-template-areas: "kicker actions" "q q" "chips chips";
+    grid-template-rows: 34px 40px 38px;
+    row-gap: 8px; column-gap: 8px;
+    height: auto; padding: 10px 14px 0 16px; align-items: center;
+  }
+  .pz-brza-icon, .pz-brza-cut, .pz-brza-reset { display: none; }
+  .pz-brza-text { display: contents; }
+  .pz-brza.pz-brza.pz-brza p.pz-brza-kicker { grid-area: kicker; }
+  .pz-brza.pz-brza.pz-brza p.pz-brza-q { grid-area: q; max-width: none; font-size: 16px !important; }
+  .pz-brza.pz-brza.pz-brza a.pz-brza-similar { display: none; }
+  .pz-brza-chips { grid-area: chips; transform: none !important; overflow-x: auto; scrollbar-width: none; margin-right: -14px; padding-right: 14px; &::-webkit-scrollbar { display: none; } }
+  .pz-brza-chip { height: 38px; padding: 0 14px; }
+  .pz-brza-actions { grid-area: actions; width: 112px; height: 34px; justify-content: flex-end; }
+  .pz-brza.pz-brza.pz-brza a.pz-brza-next { height: 34px; padding: 0 14px; font-size: 13px !important; }
+  .single_blog_content_text .pz-brza.pz-brza.pz-brza { margin: 28px 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-brza-cut--1, .pz-brza-chips, .pz-brza-cut--2, .pz-brza-actions, .pz-brza-chip, .pz-brza-next, .pz-btn-primary,
+  .pz-header-brza-btn, .pz-header-brza-mobile { transition: none; }
+}

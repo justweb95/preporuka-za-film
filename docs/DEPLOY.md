@@ -1,10 +1,22 @@
-# Deploy – paket v4.10 (v4.9 + v4.10)
+# Deploy – paket v4.10.1 (v4.9 + v4.10 + v4.10.1)
 
-**Ovaj deploy ide POSLE v4.8 (v4.8-full je već na live-u). Koristi se SAMO `preporuka-za-film.v4.10-full.zip`** – sadrži i v4.9 i v4.10. Svi stariji paketi (`v3-*`, `v3.1-*`, `v4-full`, `v4.2-full`, `v4.3-full`, `v4.4-full`, `v4.5-full`, `v4.6-full`, `v4.7-full`, `v4.8-full`) su zastareli za ovaj deploy – ne koristiti ih. Paket sadrži sve: bezbednost (tačka 0), B1–B3, v3.1, v4, v4.1–v4.10.
+**Ovaj deploy ide POSLE v4.8 (v4.8-full je već na live-u). Koristi se SAMO `preporuka-za-film.v4.10.1-full.zip`** – sadrži sve od bezbednosne zakrpe do v4.10.1 (i v4.9 i v4.10). Svi stariji paketi (`v3-*`, `v3.1-*`, `v4-full`, `v4.2-full`, `v4.3-full`, `v4.4-full`, `v4.5-full`, `v4.6-full`, `v4.7-full`, `v4.8-full`, `v4.10-full`) su zastareli za ovaj deploy – ne koristiti ih. Paket sadrži sve: bezbednost (tačka 0), B1–B3, v3.1, v4, v4.1–v4.10.
 
 | Zip | Grana / tag |
 |---|---|
-| `preporuka-za-film.v4.10-full.zip` (Desktop) | `feature/seo-v4.10` / `release-v4.10` (sadrži `release-v4.9`) |
+| `preporuka-za-film.v4.10.1-full.zip` (Desktop) | `feature/seo-v4.10.1` / `release-v4.10.1` (sadrži `release-v4.10` i `release-v4.9`) |
+
+## Šta ovaj deploy traži (sažetak)
+
+| Stavka | Šta uraditi | Napomena |
+|---|---|---|
+| Tabela `{prefix}pzfilm_pf_results` | ništa ručno | Pravi se sama jednom pri prvom učitavanju posle upload-a (provera preko opcije `pzfilm_pf_results_version` = 1.0.0, ne pravi se ponovo). Provera: phpMyAdmin, tabela postoji. |
+| Kolačić `pz_pid` | ništa ručno | Postavlja ga samo AJAX poziv kad posetilac pokrene Pogodi film (HttpOnly, 1 godina). Stranice ga ne postavljaju, pa keš stranica (WP Rocket, LiteSpeed) radi kao do sada; ne dodavati ga u izuzetke keša. AJAX (admin-ajax.php) se ionako ne kešira. |
+| Uvoz tekstova glumaca | samo ako NIJE urađen sa v4.8 | Korak 4 ispod (dry-run, pa upis). Ako je urađen sa v4.8, preskoči. |
+| `PZ_TMDB_TOKEN` | samo ako nije već u wp-config.php | Korak 2. |
+| Keš | obavezno posle upload-a | WP Rocket → Očisti keš, LiteSpeed → Purge All (korak 5). Novi CSS/JS imaju nove nazive fajlova (hash), pa stari keš ne smeta, ali HTML stranica mora da se osveži. |
+| Keš top 100 glumaca | preporučeno | Korak 6 – posle osvežavanja keša glumaca „Zanimanje“ dobija i scenario/produkciju, a brojke i žanr se računaju po novim pravilima. |
+| Moderacija imena | po potrebi | Alati → Liste najboljih (igre): brisanje pojedinačnog upisa. |
 
 ## Baza (v4.9)
 
@@ -17,7 +29,7 @@ Novi kolačić `pz_pid` (anonimni ID igrača, HttpOnly, 1 godina) služi samo da
 
 1. **Backup teme i baze.** Preuzmi ceo folder `wp-content/themes/preporuka-za-film` sa live-a (zip) i izvezi bazu (cPanel → phpMyAdmin → Export, ili backup alat hostinga). Bez ovoga ne kreći.
 2. **`PZ_TMDB_TOKEN` u `wp-config.php`.** Iznad `/* That's all, stop editing! */` dodaj (ako već nije): `define( 'PZ_TMDB_TOKEN', '...' );` – novi TMDb token (stari je bio u JS bundle-u; rotirati ga na themoviedb.org).
-3. **Upload paketa.** cPanel → File Manager → Upload `v4.10-full.zip` → Extract u `wp-content/themes/preporuka-za-film/` (prepiši postojeće). `.env` se ne dira (nije u zip-u).
+3. **Upload paketa.** cPanel → File Manager → Upload `v4.10.1-full.zip` → Extract u `wp-content/themes/preporuka-za-film/` (prepiši postojeće). `.env` se ne dira (nije u zip-u).
 4. **Uvoz tekstova glumaca.** Alati → PZ SEO alati → „3. Uvoz srpskih tekstova“ → `data/glumci-sr-top100.json` (iz teme) → **Pregled (dry-run)** → mora pisati „ukupno 100, sa greškom 0“ → **Upiši poslednji pregledani fajl**. (WP-CLI: `wp pz import-sr wp-content/themes/preporuka-za-film/data/glumci-sr-top100.json`, pa isto sa `--yes`.) Provera: `/glumac/jason-statham-976/` – „NA SRPSKOM Džejson Stejtam“, srpska biografija.
 5. **Purge keša.** WP Rocket → Očisti keš, pa LiteSpeed Cache → Purge All (ako plugin nije aktivan: cPanel → LiteSpeed Web Cache Manager → Flush).
 6. **Keš top 100 glumaca.** Alati → PZ SEO alati → „4. Keš glumaca“ → **Popuni keš za glumce iz CSV-a**.
@@ -62,4 +74,4 @@ Dodatno: `/sitemap_index.xml` i `/robots.txt` kao pre deploy-a; nijedan stari UR
 
 Otpakuj backup teme iz koraka 1 preko foldera teme, pa očisti WP Rocket i LiteSpeed keš. Podaci upisani u bazu (`pz_*` meta, opcije `pzfilm_*`, transienti `pzfilm_guess_*`) ne smetaju staroj temi. (Opciono: PZ SEO alati → „Gde gledati – nedeljno“ → Isključi pre vraćanja.)
 
-Git: tag `release-v4.10` (grana `feature/seo-v4.10`); prethodni tagovi `release-v4.9`, `release-v4.8`, `release-v4.7`, `release-v4.6`, `release-v4.5`, `release-v4.4`, `release-v4.3`, `release-2026-11-14-v4`, `release-2026-11-14-seo-v3`.
+Git: tag `release-v4.10.1` (grana `feature/seo-v4.10.1`); prethodni tagovi `release-v4.10`, `release-v4.9`, `release-v4.8`, `release-v4.7`, `release-v4.6`, `release-v4.5`, `release-v4.4`, `release-v4.3`, `release-2026-11-14-v4`, `release-2026-11-14-seo-v3`.

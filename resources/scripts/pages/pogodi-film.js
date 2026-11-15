@@ -158,6 +158,11 @@ function squares(log, max) {
   return log.map((x) => (x === 'hit' ? '🟩' : '🟥')).join('') + '⬛'.repeat(Math.max(0, max - log.length));
 }
 
+/** v4.10.1 (2): panel posle igre ide u #pf-after-host (puna širina sadržaja, ispod kolona igre i reklama). */
+function panelHost() {
+  return document.getElementById('pf-after-host') || gameSection.querySelector('.pf-guess-holder');
+}
+
 /* ---------- AJAX ---------- */
 
 async function post(action, data = {}) {
@@ -176,10 +181,15 @@ function escapeHtml(s) {
 }
 function renderLeaderboard(rows) {
   if (!leaderboardList) return;
+  // v4.10.1 (2): do 10 mesta; ispod liste poruka kad igrača ima manje ili nema nijednog
+  const when = lbType === 'daily' ? 'danas' : 'ove nedelje';
+  const note = document.getElementById('pf-lb-note');
   if (!rows || !rows.length) {
-    leaderboardList.innerHTML = `<li class="leaderboard-empty">${lbType === 'daily' ? 'Danas još nema rezultata.' : 'Ove nedelje još nema rezultata.'}</li>`;
+    leaderboardList.innerHTML = '';
+    if (note) note.textContent = `Još nema igrača ${when}. Budi prvi.`;
     return;
   }
+  if (note) note.textContent = rows.length < 10 ? `Još nema više igrača ${when}. Budi sledeći.` : '';
   leaderboardList.innerHTML = rows.slice(0, 10).map((r, i) => `
     <li>
       <span class="lb-rank">#${i + 1}</span>
@@ -248,10 +258,23 @@ function initGame() {
   cancelScoreBtn?.addEventListener('click', () => { if (popup) popup.hidden = true; });
 }
 
-function showPlayedToday(played) {
+// v4.10.1 (2): posle ponovnog otvaranja nema panela ni naslova filma - samo poruka, niz dana i odbrojavanje.
+// Ranije: afterDailyPanel(alreadyPlayedNotice?.parentNode, played);
+function showPlayedToday() {
   startButton.hidden = true;
-  if (alreadyPlayedNotice) alreadyPlayedNotice.hidden = false;
-  afterDailyPanel(alreadyPlayedNotice?.parentNode, played);
+  if (!alreadyPlayedNotice) return;
+  alreadyPlayedNotice.hidden = false;
+  let meta = document.getElementById('pf-played-meta');
+  if (!meta) {
+    meta = document.createElement('p');
+    meta.id = 'pf-played-meta';
+    meta.className = 'pf-played-meta';
+    meta.innerHTML = '<span class="pf-played-streak"></span><span class="pf-played-countdown" aria-live="off"></span>';
+    alreadyPlayedNotice.insertAdjacentElement('afterend', meta);
+  }
+  const s = readStreak();
+  meta.querySelector('.pf-played-streak').textContent = s.count ? `Niz od ${s.count} dana zaredom${s.best > s.count ? `. Rekord ${s.best}` : ''}` : '';
+  startCountdown(meta.querySelector('.pf-played-countdown'));
 }
 
 function setLoading(on) {
@@ -277,7 +300,7 @@ function setupPuzzle(d) {
   hintsList.hidden = false;
   feedbackEl.textContent = '';
   feedbackEl.className = 'pf-feedback';
-  removeGamePanel(gameSection.querySelector('.pf-guess-holder'));
+  removeGamePanel(panelHost());
   renderOptions(d.options || []);
   homeSection.hidden = true;
   gameSection.hidden = false;
@@ -414,11 +437,13 @@ function endDaily(r) {
     ? `Tačno. Film je bio „${title}“. Osvojio si ${r.score} poena za ${fmtTime(r.total_seconds)}.`
     : `Pokušaji su potrošeni. Film je bio „${title}“.`, won);
   const record = { won, score: r.score || 0, time: r.total_seconds || 0, title, log: attemptLog.slice(), max: maxAttempts, day: puzzleNumber() };
-  markPlayedToday(record);
+  // v4.10.1 (2): naslov filma se NE čuva u localStorage (posle ponovnog otvaranja nigde se ne prikazuje)
+  const { title: _omit, ...stored } = record;
+  markPlayedToday(stored);
   updateStreak();
   lastResult = record;
   trackGame('game_complete', 'pogodi_film', { score: record.score, won, attempts: attemptLog.length, seconds: record.time, puzzle_day: record.day, ranked: r.ranked ? 1 : 0 });
-  afterDailyPanel(gameSection.querySelector('.pf-guess-holder'), record);
+  afterDailyPanel(panelHost(), record); // v4.10.1 (2): preko cele širine, ispod obe kolone
   if (r.save_token) {
     saveToken = r.save_token;
     setTimeout(() => openPopup(`Osvojio si ${record.score} poena. Upiši ime za dnevnu i nedeljnu listu.`), 700);
@@ -457,7 +482,7 @@ function endRunPuzzle(r) {
   paintRun(r.run);
   if (r.correct) showFeedback(`Tačno, „${title}“. Plus ${r.points} poena.`, true);
   else showFeedback(`${r.timed_out ? 'Vreme je isteklo' : 'Promašaj'}. Film je bio „${title}“. Izgubio si život.`, false);
-  const host = gameSection.querySelector('.pf-guess-holder');
+  const host = panelHost();
 
   if (!r.run_over) {
     renderGamePanel(host, {
@@ -477,7 +502,7 @@ function endRun(r) {
   const run = r.run;
   lastResult = run;
   trackGame('game_complete', 'pogodi_film', { mode: 'niz', zanr: genreSlug, score: run.score, solved: run.solved });
-  const host = gameSection.querySelector('.pf-guess-holder');
+  const host = panelHost();
   renderGamePanel(host, {
     heading: 'Kraj niza',
     sub: `${r.exhausted ? 'Odigrao si sve filmove ovog žanra. ' : ''}Pogođeno ${run.solved} ${plural(run.solved, 'film', 'filma', 'filmova')}${r.total_seconds ? `, za ukupno ${durationWords(r.total_seconds)}` : ''}.`,

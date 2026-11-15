@@ -47,4 +47,6 @@
     @include('placements.vertical-600-300', ['ad_slot' => 'pogodi-film-sidebar'])
 
   </div>
+  {{-- v4.10.1 (2): panel posle igre - preko cele širine sadržaja, ispod kolona igre (popunjava pogodi-film.js) --}}
+  <div class="pf-after-host container" id="pf-after-host"></div>
 </section>

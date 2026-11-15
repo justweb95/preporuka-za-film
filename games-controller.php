@@ -93,7 +93,11 @@ function pzfilm_save_game_score_handler() {
         wp_send_json_error(['message' => 'Nedostaju podaci.'], 400);
     }
 
-    $player_name = mb_substr($player_name, 0, 24);
+    // v4.10.1 (2): javno ime - najviše 20 znakova, bez linkova i adresa. Ranije: mb_substr($player_name, 0, 24);
+    $player_name = function_exists('pzfilm_clean_player_name') ? pzfilm_clean_player_name($player_name) : mb_substr($player_name, 0, 20);
+    if ('' === $player_name) {
+        wp_send_json_error(['message' => 'Ime ne sme da sadrži link ili adresu.'], 400);
+    }
     $movie_title = mb_substr($movie_title, 0, 120);
 
     if ($score <= 0) {

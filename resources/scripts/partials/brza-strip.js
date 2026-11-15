@@ -70,6 +70,20 @@ function initStrip(strip) {
     [next, reset].forEach((el) => { el.tabIndex = on ? 0 : -1; });
   };
 
+  // v4.10.1 (5): na telefonu (traka uža od 560 px) Nastavi stoji na desnom kraju reda čipova (132 px) -
+  // izabrani čip se pomera tako da ostane vidljiv levo od dugmeta.
+  const chipsBox = strip.querySelector('.pz-brza-chips');
+  const keepChipVisible = (chip) => {
+    if (!chipsBox || strip.clientWidth >= 560 || chip.getAttribute('aria-pressed') !== 'true') return;
+    const reserved = 132 + 8;
+    const box = chipsBox.getBoundingClientRect();
+    const r = chip.getBoundingClientRect();
+    const overRight = (r.right - box.left) - (chipsBox.clientWidth - reserved);
+    const overLeft = r.left - box.left - 8;
+    if (overRight > 0) chipsBox.scrollBy({ left: overRight, behavior: 'smooth' });
+    else if (overLeft < 0) chipsBox.scrollBy({ left: overLeft, behavior: 'smooth' });
+  };
+
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
       const pressed = chip.getAttribute('aria-pressed') === 'true';
@@ -78,6 +92,7 @@ function initStrip(strip) {
       // Ranije: chip.setAttribute('aria-pressed', pressed && multi ? 'false' : 'true');
       chip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
       update();
+      keepChipVisible(chip);
     });
   });
   reset.addEventListener('click', () => {

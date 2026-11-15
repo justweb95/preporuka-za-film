@@ -228,6 +228,12 @@
               <div class="pzp-numbers-body">
                 <div class="pzp-num-tiles">
                   <div class="pzp-num-tile"><span class="pzp-num">{{ $s['count'] }}</span><span class="pzp-num-label">{{ pzfilm_plural($s['count'], 'film', 'filma', 'filmova') }} u karijeri</span></div>
+                  {{-- v4.10.1 (6): samo broj i "Na našem sajtu" (bez spiska filmova i bez reči film/filma/filmova) --}}
+                  <div class="pzp-num-tile">
+                    <span class="pzp-num">{{ $pz_on }}</span>
+                    <span class="pzp-num-label">Na našem sajtu</span>
+                  </div>
+                  {{-- v4.10 verzija pločice:
                   <div class="pzp-num-tile">
                     <span class="pzp-num">{{ $pz_on }}</span>
                     <span class="pzp-num-label">{{ pzfilm_plural($pz_on, 'film', 'filma', 'filmova') }} na našem sajtu</span>
@@ -237,6 +243,7 @@
                       <a class="pzp-num-links" href="#pz-filmography">Pogledaj u filmografiji</a>
                     @endif
                   </div>
+                  --}}
                 </div>
                 <div class="pzp-num-rows">
                   @if(!empty($s['first']))

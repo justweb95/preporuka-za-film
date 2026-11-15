@@ -113,7 +113,7 @@ function startGame() {
   resetVsState();
 
   document.body.classList.add('pz-game-started'); // v4.9 (1)
-  removeGamePanel(gameSection);
+  closeEndPanel();
   homeSection.hidden = true;
   gameSection.hidden = false;
   enableImmersiveMode();
@@ -165,7 +165,16 @@ function endGame() {
   // Gore, uz "Igraj ponovo" - traku sa porukom na dnu pokriva fiksna reklama.
   // v4.9 (2): zajednički panel posle igre (ranije samo dugme u .hl-top-actions):
   // mountShareButton(document.querySelector('.hl-top-actions'), () => ({ game: 'vise_manje', text: ... }));
+  // v4.10.1 (4): panel preko tamne pozadine (ne pokriva fiksnu reklamu), bez stare trake i kruga sa ✕
+  gameSection.classList.add('hl-has-panel');
+  if (!gameSection.querySelector('.hl-panel-backdrop')) {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'hl-panel-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    gameSection.appendChild(backdrop);
+  }
   renderGamePanel(gameSection, {
+    onClose: closeEndPanel,
     heading: 'Kraj igre',
     sub: score === 1 ? 'Jedan tačan odgovor zaredom.' : `${score} tačnih odgovora zaredom.`,
     points: score,
@@ -280,6 +289,7 @@ function goHome() {
   popup && (popup.hidden = true);
   gameSection.hidden = true;
   document.body.classList.remove('pz-game-started'); // v4.9 (1)
+  closeEndPanel();
   homeSection.hidden = false;
   disableImmersiveMode();
   clearFeedback();
@@ -301,4 +311,11 @@ async function handleSaveScore() {
     renderSimpleLeaderboard(leaderboardList, leaderboard);
   }
   goHome();
+}
+
+// v4.10.1 (4): zatvaranje panela posle igre (✕ u panelu, nova igra)
+function closeEndPanel() {
+  removeGamePanel(gameSection);
+  gameSection.querySelector('.hl-panel-backdrop')?.remove();
+  gameSection.classList.remove('hl-has-panel');
 }
