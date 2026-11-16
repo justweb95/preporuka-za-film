@@ -1,4 +1,27 @@
-# Deploy – paket v4.12
+# Deploy – paket v4.12.1
+
+**Koristi se SAMO `preporuka-za-film.v4.12.1-full.zip`** (Desktop) – grana `feature/seo-v4.12.1`, tag `release-v4.12.1`.
+Paket sadrži sve iz v4.12 (i sve ranije), pa ide i ako v4.12 još nije postavljen. Ako v4.12 nije postavljen, važe i sve
+napomene iz odeljka v4.12 ispod (paket zamenjuje Pavlove ručne CSS izmene).
+
+## Šta je novo u v4.12.1
+
+- Sekcija „Koji glumac ti je draži?“ na stranici glumca usklađena sa referencom `KojiGlumacDrazi.html` (klase `.pz-duel`, `.pz-actor`).
+- Pozadina je fotografija sedišta: `resources/images/photos/pzf-sedista-1200.webp` i `pzf-sedista-800.webp` (lazy, srcset, prazan alt).
+- Fotografija reflektora iz v4.12 (`pzf-reflektori-*.webp`) i CSS snopovi/šum su izbačeni. Ako je na serveru ostao folder
+  `public/images/photos/` sa starim fajlovima, `pzf-reflektori-*` se mogu obrisati (ništa ih ne koristi).
+- Glasanje, čuvanje glasova, URL-ovi, schema i `og:image` (slika 1200×630) se ne menjaju. Stranica filma je ista.
+
+## Posle postavljanja
+
+1. Obriši keš (plugin za keš i CDN/Cloudflare ako postoji), da se učita nov `app.*.css` i `app.*.js`.
+2. Otvori jednog glumca sa sekcijom glasanja: vidi se fotografija sedišta, dve kartice, zeleni krug „ILI“.
+3. Klikni „Izaberi“: oznaka „Tvoj izbor“, procenti, red „Glasalo je N posetilaca.“.
+4. Otvori jedan film: „Koji film bi radije gledao?“ izgleda kao pre.
+
+---
+
+# Deploy – paket v4.12 (prethodna runda)
 
 **Ide POSLE v4.10.1 (na live-u od 16.11.2026. oko 01:00). Koristi se SAMO `preporuka-za-film.v4.12-full.zip`** (Desktop) – grana `feature/seo-v4.12`, tag `release-v4.12`. Paket sadrži sve od bezbednosne zakrpe do v4.12.
 

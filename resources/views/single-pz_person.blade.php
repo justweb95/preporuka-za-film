@@ -446,9 +446,63 @@
       @endif
 
       {{-- ============ Glasanje: "Koji glumac ti je draži?" ============
-           v4.12 (4): nov izgled samo na stranici glumca (klasa .pzv), sa pozadinskom fotografijom reflektora. Stranica
-           filma ("Koji film bi radije gledao?", sm-versus-widget) ostaje kao pre. Glasanje i čuvanje glasova se ne menjaju
-           (isti AJAX pzfilm_person_versus_vote, iste data-* oznake za single-person.js). Stari markup je u komentaru ispod. --}}
+           v4.12.1: usklađeno sa referencom KojiGlumacDrazi.html (Pavle). Samo stranica glumca (klasa .pz-duel); stranica
+           filma ("Koji film bi radije gledao?", sm-versus-widget) ostaje ista. Glasanje i čuvanje glasova se ne menjaju
+           (isti AJAX pzfilm_person_versus_vote, iste data-* oznake i .sm-versus-card-inner za single-person.js).
+           Verzija iz v4.12 (.pzv, reflektori) i verzija iz v4.11 su u komentarima ispod. --}}
+      @if(count($v['partners']) >= 2)
+        @php
+          $pa = $v['partners'][0]; $pb = $v['partners'][1];
+          $pzd_plural = static fn($n, $one, $few, $many) => ($n % 10 === 1 && $n % 100 !== 11) ? $one : (($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) ? $few : $many);
+          $pzd_bg = [800 => asset('images/photos/pzf-sedista-800.webp')->uri(), 1200 => asset('images/photos/pzf-sedista-1200.webp')->uri()];
+          $pzd_reel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>';
+        @endphp
+        <section class="pz-duel pz-reveal" data-person-versus data-a="{{ $pa['post_id'] }}" data-b="{{ $pb['post_id'] }}" aria-labelledby="pz-versus">
+          <!-- Foto: "A large empty auditorium", Jacob Mejicanos, Unsplash (IM6t12LL7KM) -->
+          <img class="pz-duel__bg" src="{{ $pzd_bg[800] }}" srcset="{{ $pzd_bg[800] }} 800w, {{ $pzd_bg[1200] }} 1200w" sizes="100vw" width="1200" height="800" alt="" loading="lazy" decoding="async">
+          <h2 class="pz-duel__title" id="pz-versus">Koji glumac ti je draži?</h2>
+          <p class="pz-duel__lead">Dva glumca s kojima <strong>{{ $v['name'] }}</strong> najčešće deli ekran. Glasaj jednim klikom, bez registracije.</p>
+          <div class="pz-duel__stage">
+            @foreach([$pa, $pb] as $idx => $p)
+              @php
+                $pzd_src = pzfilm_person_photo_url($p['post_id'], 'w300');
+                $pzd_srcset = $pzd_src ? pzfilm_person_photo_srcset($p['post_id']) : '';
+                if (!$pzd_src) { $pzd_src = $p['image']; }
+                $pzd_alt = $p['name'] . ($p['name_sr'] && mb_strtolower($p['name_sr']) !== mb_strtolower($p['name']) ? ' (' . $p['name_sr'] . ')' : '');
+                $pzd_n = (int) ($p['count'] ?? 0);
+              @endphp
+              @if($idx === 1)<div class="pz-duel__or" aria-hidden="true">ILI</div>@endif
+              <article class="pz-actor">
+                <a class="pz-actor__link sm-versus-card-inner" href="{{ $p['url'] }}" data-vote-id="{{ $p['post_id'] }}">
+                  <span class="pz-badge" data-pzv-mine hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l5 5L20 7"/></svg>Tvoj izbor</span>
+                  <span class="pz-actor__photo">
+                    @if($pzd_src)
+                      <img class="pz-actor__fill" src="{{ $pzd_src }}" @if($pzd_srcset) srcset="{{ $pzd_srcset }}" sizes="(max-width: 520px) 46vw, 230px" @endif width="300" height="450" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                      <img class="pz-actor__img" src="{{ $pzd_src }}" @if($pzd_srcset) srcset="{{ $pzd_srcset }}" sizes="(max-width: 520px) 46vw, 230px" @endif width="300" height="450" alt="{{ $pzd_alt }}" loading="lazy" decoding="async">
+                    @else
+                      <span class="pz-actor__initial" aria-hidden="true">{{ mb_substr(trim($p['name'] ?: '?'), 0, 1) }}</span>
+                    @endif
+                  </span>
+                  <div class="pz-actor__info">
+                  <h3 class="pz-actor__name">{{ $p['name'] }}</h3>
+                  @if($p['name_sr'] && mb_strtolower($p['name_sr']) !== mb_strtolower($p['name']))<p class="pz-actor__sr" lang="sr">{{ $p['name_sr'] }}</p>@endif
+                  @if($pzd_n > 0)
+                    <span class="pz-actor__shared">{!! $pzd_reel !!}<span class="pz-actor__shared-long">{{ $pzd_n }} {{ $pzd_plural($pzd_n, 'zajednički film', 'zajednička filma', 'zajedničkih filmova') }}</span><span class="pz-actor__shared-short">{{ $pzd_n }} {{ $pzd_plural($pzd_n, 'film', 'filma', 'filmova') }}</span></span>
+                  @endif
+                  </div>
+                  <span class="pz-result" data-versus-percent hidden>
+                    <span class="pz-result__top"><span class="pz-result__pct" data-versus-percent-text></span><span class="pz-result__lbl">glasova</span></span>
+                    <span class="pz-result__bar"><span data-versus-percent-bar></span></span>
+                  </span>
+                  <span class="pz-duel__btn" data-versus-choose-btn>Izaberi</span>
+                </a>
+              </article>
+            @endforeach
+          </div>
+          <p class="pz-duel__foot" data-pzv-foot hidden><span data-pzv-total></span> <a href="#pz-filmography"><span class="pz-duel__foot-long">Pogledaj zajedničke filmove</span><span class="pz-duel__foot-short">Zajednički filmovi</span></a></p>
+        </section>
+      @endif
+      {{-- v4.12 (zamenjeno u v4.12.1, pozadina reflektora i CSS snopovi izbačeni):
       @if(count($v['partners']) >= 2)
         @php
           $pa = $v['partners'][0]; $pb = $v['partners'][1];
@@ -504,6 +558,7 @@
           </div>
         </section>
       @endif
+      --}}
       {{-- v4.11 i ranije (zamenjeno u v4.12):
       { {-- ============ Glasanje (isti vizuelni jezik i tabela glasova kao za filmove) ============ --} }
       @if(count($v['partners']) >= 2)

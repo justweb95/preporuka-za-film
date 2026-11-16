@@ -185,6 +185,8 @@ function initPersonVersus() {
       const mine = inner.querySelector('[data-pzv-mine]');
       if (mine) mine.hidden = id !== stats.winner_id;
       inner.closest('.pzv-card')?.classList.toggle('is-other', id !== stats.winner_id);
+      // v4.12.1: izabrana kartica (zelena ivica i sjaj), druga prigušena (.pz-duel--voted .pz-actor).
+      inner.closest('.pz-actor')?.classList.toggle('is-chosen', id === stats.winner_id);
     });
     // v4.12 (4): "Glasalo je N posetilaca" - samo broj koji vraća server (total).
     const totalEl = section.querySelector('[data-pzv-total]');
@@ -195,10 +197,13 @@ function initPersonVersus() {
       let text = `Glasalo je ${n} posetilaca`;
       if (m10 === 1 && m100 !== 11) text = `Glasao je ${n} posetilac`;
       else if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) text = `Glasala su ${n} posetioca`;
-      totalEl.textContent = text;
-      totalEl.hidden = false;
+      // v4.12.1: red ispod kartica je "Glasalo je N posetilaca." + link ka filmografiji (data-pzv-foot).
+      const foot = section.querySelector('[data-pzv-foot]');
+      totalEl.textContent = foot ? `${text}.` : text;
+      if (foot) foot.hidden = false;
+      else totalEl.hidden = false;
     }
-    section.classList.add('is-voted');
+    section.classList.add('is-voted', 'pz-duel--voted');
   };
 
   cards.forEach((inner) => {

@@ -11,13 +11,14 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 | Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.12-full.zip` – zamenjuje i Pavlove ručne CSS izmene sa live-a |
 | Na live-u (po Pavlovoj poruci) | **v4.10.1-full** (16.11.2026. oko 01:00) + Pavlove ručne CSS izmene |
 | Push na GitHub | **nije rađen** ni za jednu rundu (sve je lokalno, grane i tagovi postoje lokalno) |
-| Sledeći korak | Pavle pregleda v4.12 lokalno → deploy po `DEPLOY.md` (odeljak v4.12) |
+| Sledeći korak | Deploy `preporuka-za-film.v4.12.1-full.zip` po `DEPLOY.md` (odeljak v4.12.1; sadrži i v4.12) |
 
 ## Runde (najnovija na vrhu)
 
 | Runda | Tag | Ukratko |
 |---|---|---|
 | v4.12 | `release-v4.12` | Pavlove ručne CSS izmene u izvornom kodu; fotografija glumca kao featured image (spoljni TMDb URL, Yoast `#primaryimage`); `&#8211;` u naslovima ispravljen; slike sa potpisom u postu ne izlaze iz kolone; „Koji glumac ti je draži?“ nov izgled sa reflektorima; „Gde gledati“ samo kao prozor + GA4 `watch_open` |
+| v4.12.1 | `release-v4.12.1` | „Koji glumac ti je draži?“ usklađen sa referencom KojiGlumacDrazi.html: fotografija sedišta (Jacob Mejicanos) umesto reflektora, jedan preliv, kartice 3:4 contain, zeleni „ILI“, stanje posle glasanja po referenci |
 | v4.10.1 | `release-v4.10.1` | Traka se raspoređuje po širini trake (container query), čipovi se ne seku od 600 px naviše; traka na telefonu 166 px, Nastavi na kraju reda čipova; Pogodi film: panel samo odmah posle igre, naslov filma se ne čuva, panel preko cele širine, lista do 10 mesta, imena max 20 znakova bez linkova, brisanje upisa u adminu (Alati → Liste najboljih (igre)); Više ili manje: panel preko tamne pozadine iznad reklame; glumac: pločica „Na našem sajtu“ |
 | v4.10 | `release-v4.10` | Vizuelni redizajn po Design predlozima (`C:\Users\Pavle\Downloads\pzf-dizajn-v410\`): blok „Zaigraj filmsku igru“ (projektor) na kraju posta i glumca, panel posle igre sa pločicama, okvir igre (sala), dno filma (publika), obaveštenje, traka kao filmska traka, Gde gledati sa zastavicama i brojem opcija, glumac Ukratko i Karijera u brojkama (rolna), ispravka broja filmova i najčešćeg žanra |
 | v4.9 | `release-v4.9` | Igre: okvir „Kako se igra“ samo na početnom ekranu, panel posle igre, Pogodi film tajmer 15 s + bodovi na serveru + dnevna/nedeljna lista (tabela `pzfilm_pf_results`, kolačić `pz_pid`), niz po žanru (3 života), korak sa žanrom na Točku i Ili-Ili, 12 novih filmova u kvizu (NOVO), obaveštenje iznad zaglavlja (do 15.12.2026) |

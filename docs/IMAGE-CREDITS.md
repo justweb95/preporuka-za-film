@@ -8,7 +8,8 @@
 | `resources/images/photos/pzf-sala-1200.webp`, `-600.webp` | okvir igre „Kako se igra“ | Gabriela |
 | `resources/images/photos/pzf-publika-1200.webp`, `-600.webp` | dno stranice filma „Ne možeš da se odlučiš?“ | Brands&People |
 | `resources/images/photos/pzf-rolna-680.webp`, `-400.webp` | zaglavlje kartice „Karijera u brojkama“ (glumac) | Eric Terrade |
-| `resources/images/photos/pzf-reflektori-1200.webp`, `-600.webp` (v4.12, zamućeno u fajlu ~4 px / ~2 px) | pozadina sekcije „Koji glumac ti je draži?“ (stranica glumca) | Liana S – „Stage lights shining through smoke on a dark background“, https://unsplash.com/photos/Z4dBIqRR9j0 |
+| `resources/images/photos/pzf-sedista-1200.webp`, `-800.webp` (v4.12.1, blago posvetljeno) | pozadina sekcije „Koji glumac ti je draži?“ (stranica glumca) | Jacob Mejicanos – „A large empty auditorium“, https://unsplash.com/photos/IM6t12LL7KM |
+<!-- v4.12, izbačeno u v4.12.1 (fajlovi obrisani iz teme): | `resources/images/photos/pzf-reflektori-1200.webp`, `-600.webp` (v4.12, zamućeno u fajlu ~4 px / ~2 px) | pozadina sekcije „Koji glumac ti je draži?“ (stranica glumca) | Liana S – „Stage lights shining through smoke on a dark background“, https://unsplash.com/photos/Z4dBIqRR9j0 | -->
 
 Originali (1600 px, JPG) su kod Pavla: `C:\Users\Pavle\Downloads\pzf-*.jpg`. Autor je naveden i u HTML komentaru uz svaku sliku (`pzfilm_photo()` u `brza-preporuka.php`).
 

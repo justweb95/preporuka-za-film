@@ -45,10 +45,11 @@
   }
 }
 
-/* ---------- (4) "Koji glumac ti je draži?" – stranica glumca (.pzv) ----------
+/* v4.12 (4) .pzv – zamenjeno u v4.12.1 (.pz-duel ispod), ostavljeno kao komentar:
+/ * ---------- (4) "Koji glumac ti je draži?" – stranica glumca (.pzv) ----------
    Slojevi (odozdo): osnova sa dimom (SVG šum) i sjajem dva reflektora -> fotografija reflektora (lazy, WebP,
    zamućena u fajlu) -> tamnoplavi preliv (tamniji nadole) -> dva snopa svetla na kartice. Osnova sama izgleda
-   dovršeno i dok se fotografija ne učita. Stranica filma (.sm-versus-section) se ovde ne dira. */
+   dovršeno i dok se fotografija ne učita. Stranica filma (.sm-versus-section) se ovde ne dira. * /
 .pzv {
   --pzv-navy: #06131E;
   --pzv-navy-2: #0B2032;
@@ -148,8 +149,8 @@
   &:focus-visible { outline: 2px solid var(--pzv-green); }
 }
 
-/* Okvir fotografije: fiksna razmera 3:4 (CLS 0), slika "contain" bez ivice, prazan prostor popunjava ista slika
-   zamućena (isti URL i isti srcset/sizes = isti fajl, bez novog zahteva). */
+/ * Okvir fotografije: fiksna razmera 3:4 (CLS 0), slika "contain" bez ivice, prazan prostor popunjava ista slika
+   zamućena (isti URL i isti srcset/sizes = isti fajl, bez novog zahteva). * /
 .pzv-frame {
   position: relative;
   display: block;
@@ -244,7 +245,7 @@
   .pzv:not(.is-voted) .pzv-card-inner:hover .pzv-btn { box-shadow: 0 0 18px rgba(24, 191, 124, 0.55); }
 }
 
-/* "ILI" u krugu: preko sredine, u visini fotografija (sredina okvira 3:4 = 2/3 širine kartice). */
+/ * "ILI" u krugu: preko sredine, u visini fotografija (sredina okvira 3:4 = 2/3 širine kartice). * /
 .pzv-or {
   position: absolute;
   top: calc((100cqw - var(--pzv-gap)) / 3);
@@ -268,7 +269,7 @@
   }
 }
 
-/* Posle glasanja: procenti, "Tvoj izbor", druga kartica prigušena, red sa brojem glasova. */
+/ * Posle glasanja: procenti, "Tvoj izbor", druga kartica prigušena, red sa brojem glasova. * /
 .pzv-percent {
   position: relative;
   display: block;
@@ -329,4 +330,293 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .pzv-frame, .pzv-card, .pzv-btn, .pzv-percent-bar { transition: none; }
+}
+   kraj v4.12 .pzv */
+
+/* ---------- v4.12.1 "Koji glumac ti je draži?" – stranica glumca (.pz-duel), po referenci KojiGlumacDrazi.html ----------
+   Slojevi: fotografija sedišta (Jacob Mejicanos, Unsplash IM6t12LL7KM; lazy WebP 800/1200, bez filtera, blend modova i
+   providnosti) -> jedan tamnoplavi preliv (tamniji samo dole) -> sadržaj. Bez CSS snopova, šuma i reflektora.
+   Stranica filma (.sm-versus-section) se ovde ne dira. */
+.pz-duel {
+  --pzd-bg: #06131E;
+  --pzd-tile: #12293B;
+  --pzd-green: var(--Green, #18BF7C);
+  --pzd-light: #EDFEEC;
+  --pzd-muted: rgba(237, 254, 236, 0.78);
+  --pzd-muted2: rgba(237, 254, 236, 0.6);
+  --pzd-unb: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(24, 191, 124, 0.28);
+  background: #0B1E2C;
+  padding: 36px 32px 30px;
+  text-align: center;
+  color: var(--pzd-light);
+}
+.pz-duel__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.pz-duel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, rgba(6, 19, 30, 0.30) 0%, rgba(6, 19, 30, 0.12) 28%, rgba(6, 19, 30, 0.30) 58%, rgba(14, 34, 50, 0.88) 100%);
+}
+.pz-duel__title {
+  margin: 0 0 10px;
+  font: 700 24px/1.25 var(--pzd-unb);
+  color: var(--pzd-light);
+}
+.pz-duel__lead {
+  max-width: 520px;
+  margin: 0 auto 26px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--pzd-muted);
+  strong { color: var(--pzd-light); font-weight: 700; }
+}
+
+.pz-duel__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  align-items: center;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.pz-duel__or {
+  justify-self: center;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font: 700 14px/1 var(--pzd-unb);
+  color: var(--pzd-light);
+  background: var(--pzd-bg);
+  border: 2px solid var(--pzd-green);
+  box-shadow: 0 0 0 6px rgba(24, 191, 124, 0.12), 0 0 28px rgba(24, 191, 124, 0.35);
+}
+
+/* kartica glumca (article); unutra je link .sm-versus-card-inner koji koristi single-person.js */
+.pz-actor {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  min-width: 0;
+  background: rgba(14, 34, 50, 0.86);
+  border: 1px solid rgba(237, 254, 236, 0.14);
+  border-radius: 16px;
+  padding: 10px 10px 14px;
+  text-align: center;
+  transition: border-color .2s, box-shadow .2s, opacity .3s;
+  &:hover { border-color: rgba(24, 191, 124, 0.6); }
+  &:has(.pz-actor__link:focus-visible) { outline: 2px solid var(--pzd-light); outline-offset: 3px; }
+}
+.pz-actor__link {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  &:focus-visible { outline: none; }
+}
+/* okvir 3:4 (CLS 0), radijus 12; slika uvek contain, bez ivice; prazan prostor popunjava zamućena kopija iste slike
+   (isti URL, srcset i sizes = isti fajl, bez novog zahteva) */
+.pz-actor__photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--pzd-tile);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(90% 50% at 50% 0%, rgba(237, 254, 236, 0.14), transparent 70%),
+      linear-gradient(180deg, transparent 70%, rgba(6, 19, 30, 0.45) 100%);
+  }
+}
+.pz-actor__fill {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(18px) saturate(1.15) brightness(.55);
+}
+.pz-actor__img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 50%;
+  border: none;
+}
+.pz-actor__initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font: 700 64px/1 var(--pzd-unb);
+  color: var(--pzd-green);
+}
+.pz-actor__info {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+.pz-actor__name {
+  margin: 12px 0 2px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--pzd-light);
+  overflow-wrap: anywhere;
+}
+.pz-actor__sr {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pzd-muted2);
+}
+.pz-actor__shared {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pzd-light);
+  background: rgba(24, 191, 124, 0.12);
+  border: 1px solid rgba(24, 191, 124, 0.3);
+  svg { flex: none; width: 14px; height: 14px; color: var(--pzd-green); }
+}
+.pz-actor__shared-short { display: none; }
+.pz-duel__btn {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: var(--pzd-green);
+  color: #FFF;
+}
+
+/* posle glasanja (JS dodaje .pz-duel--voted, .is-chosen; procenat i broj glasova samo iz odgovora servera) */
+.pz-duel--voted .pz-actor { opacity: .6; }
+.pz-duel--voted .pz-actor.is-chosen {
+  opacity: 1;
+  border-color: var(--pzd-green);
+  box-shadow: 0 0 0 1px var(--pzd-green), 0 10px 40px rgba(24, 191, 124, 0.18);
+}
+.pz-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--pzd-green);
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 800;
+  svg { width: 14px; height: 14px; }
+  &[hidden] { display: none; }
+}
+.pz-result {
+  margin-top: auto;
+  display: block;
+  text-align: left;
+  &[hidden] { display: none; }
+}
+.pz-result__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.pz-result__pct { font: 700 24px/1 var(--pzd-unb); color: var(--pzd-light); }
+.is-chosen .pz-result__pct { color: var(--pzd-green); }
+.pz-result__lbl { font-size: 12px; color: var(--pzd-muted2); }
+.pz-result__bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(237, 254, 236, 0.12);
+  overflow: hidden;
+  span { display: block; width: 0; height: 100%; border-radius: inherit; background: rgba(237, 254, 236, 0.45); transition: width .5s ease; }
+}
+.is-chosen .pz-result__bar span { background: var(--pzd-green); }
+.pz-duel__foot {
+  margin: 22px 0 0;
+  font-size: 13px;
+  color: var(--pzd-muted2);
+  a { color: var(--pzd-green); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  &[hidden] { display: none; }
+}
+.pz-duel__foot-short { display: none; }
+
+/* telefon: dve kolone sa razmakom 12 px do 360 px, "ILI" 44 px preko sredine u visini fotografija */
+@media (max-width: 520px) {
+  .pz-duel { padding: 26px 14px 20px; }
+  .pz-duel__title { font-size: 19px; }
+  .pz-duel__lead { font-size: 14px; margin-bottom: 20px; }
+  .pz-duel__stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; position: relative; }
+  .pz-duel__or {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    font-size: 12px;
+    z-index: 3;
+    box-shadow: 0 0 0 5px rgba(6, 19, 30, 0.9), 0 0 22px rgba(24, 191, 124, 0.35);
+  }
+  .pz-actor { padding: 8px 8px 12px; }
+  .pz-actor__name { font-size: 14px; margin-top: 10px; }
+  .pz-actor__sr { font-size: 12px; }
+  .pz-actor__shared { font-size: 11px; padding: 4px 8px; margin-top: 8px; }
+  .pz-actor__info { padding-bottom: 10px; }
+  .pz-actor__shared-long, .pz-result__lbl, .pz-duel__foot-long { display: none; }
+  .pz-actor__shared-short, .pz-duel__foot-short { display: inline; }
+  .pz-duel__btn { height: 42px; font-size: 13px; }
+  .pz-result__pct { font-size: 20px; }
+  .pz-badge { top: 8px; left: 8px; height: 24px; font-size: 11px; padding: 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-actor, .pz-result__bar span { transition: none; }
 }
