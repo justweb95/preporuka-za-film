@@ -608,3 +608,14 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - Gde gledati: `pzfilm_watch_summary()`, `pzfilm_plural()` (movie-page.php).
 - Glumac: `pzfilm_person_film_list()`, `pzfilm_person_film_stats()`, `pzfilm_person_occupation()`, `pzfilm_place_of_birth_sr()` (person-page.php).
 - Zamenjeni Blade blokovi su zakomentarisani u istom fajlu (traži „zamenjen u v4.10“).
+
+## v4.12 (16.11.2026)
+
+- Fotografija glumca = featured image preko filtera (person-page.php): `pzfilm_person_photo_url($id, 'w185'|'w300'|'h632'|'original')`,
+  `pzfilm_person_photo_srcset()`, `pzfilm_person_photo_alt()`; `has_post_thumbnail` i `post_thumbnail_html` filteri. Nema `_thumbnail_id`;
+  `get_the_post_thumbnail_url()` za glumca vraća false (WP jezgro) – koristiti `pzfilm_person_photo_url()`.
+- Yoast graf glumca: ImageObject `{url}#primaryimage` (filter `wpseo_schema_graph`, prioritet 25).
+- `pzfilm_plain_title($post)` (functions.php) – naslov bez HTML entiteta za Blade `{{ }}`.
+- `img_caption_shortcode_width` → 0; CSS za slike u postu i „Koji glumac ti je draži?“ (`.pzv`) u `resources/styles/pages/pz-v412.css`.
+- GA4 `watch_open` (pz-enhance.js, `data-watch-placement`).
+

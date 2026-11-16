@@ -1,4 +1,56 @@
-# Deploy – paket v4.10.1 (v4.9 + v4.10 + v4.10.1)
+# Deploy – paket v4.12
+
+**Ide POSLE v4.10.1 (na live-u od 16.11.2026. oko 01:00). Koristi se SAMO `preporuka-za-film.v4.12-full.zip`** (Desktop) – grana `feature/seo-v4.12`, tag `release-v4.12`. Paket sadrži sve od bezbednosne zakrpe do v4.12.
+
+## Važno: paket zamenjuje Pavlove ručne CSS izmene
+
+Posle deploy-a v4.10.1 Pavle je direktno u CSS fajl teme na serveru dodao pravila za `.sm-versus-holder`, `.sm-versus-card-poster`,
+`figure` / `figcaption` / `figure img` u postu i `.sm-watch-card { display: none !important }`. Zip prepisuje taj fajl (novi CSS ima nov naziv
+sa hash-om), a ista pravila su sada u izvornom kodu:
+
+| Ručna izmena na live-u | Gde je sada |
+|---|---|
+| `.sm-versus-section .sm-versus-holder { margin: 0 auto }` | `resources/styles/pages/single-movie.css` (izvorno pravilo) |
+| `.sm-versus-card-poster { object-fit: contain; border: none }` | `single-movie.css` (izvorno pravilo) |
+| `figure { width: 100% !important }`, `figure img { max-width: 100%; height: auto }` | filter `img_caption_shortcode_width` (functions.php) + `pz-v412.css`, bez `!important` |
+| `figcaption { display: none }` | `pz-v412.css`, samo u tekstu posta |
+| `.sm-watch-card { display: none !important }` | kartica se više ne ispisuje u HTML-u (`sm-hero-section.blade.php`) |
+
+**Provera da se ništa nije vratilo na staro** (posle purge-a keša):
+1. Stranica filma, sekcija „Koji film bi radije gledao?“: centrirana, posteri nisu razvučeni, bez ivice.
+2. Stranica filma, hero: NEMA kartice „Gde gledati“ ispod dugmadi; dugme „Gde gledati“ otvara prozor sa zastavicama i JustWatch atribucijom (desktop i telefon).
+3. Post sa potpisom slike (npr. `/2026/11/03/igre-gladi-redosled-filmova/`, `/2026/10/20/najbolji-ljubavni-filmovi-2026-top-10/`): slika ne izlazi iz kolone ni na telefonu, potpis se ne vidi. View-source: `<figure … class="wp-caption alignnone">` bez `style="width: …"`.
+4. Verity post (`/2026/09/29/verity-film-sve-sto-znamo-pre-premijere/`): 5 slika u koloni, bez razvlačenja.
+5. U CSS fajlu na serveru više nema Pavlovih ručnih pravila (fajl je novi; stari se ne koristi).
+
+## Šta ovaj deploy traži
+
+| Stavka | Šta uraditi |
+|---|---|
+| Baza | ništa – nema novih tabela ni opcija |
+| Fotografije glumaca | ništa – slika je spoljni TMDb URL (kao poster filma), nema preuzimanja ni WP-CLI posla; važi odmah za sve glumce sa fotografijom |
+| Keš | obavezno: WP Rocket → Očisti keš, pa LiteSpeed Cache → Purge All (ako plugin nije aktivan: cPanel → LiteSpeed Web Cache Manager → Flush) |
+| Search Console | po želji: zatraži indeksiranje za 3–5 glumaca (nova slika u schemi) |
+
+## Redosled
+
+1. Backup teme (zip foldera sa live-a). Baza se ne menja, ali backup ne škodi.
+2. cPanel → File Manager → Upload `preporuka-za-film.v4.12-full.zip` → Extract u `wp-content/themes/preporuka-za-film/` (prepiši). `.env` se ne dira.
+3. Purge keša (WP Rocket, pa LiteSpeed).
+4. Provera „da se ništa nije vratilo“ (gore) i tabela ispod.
+
+| URL | Šta gledati |
+|---|---|
+| `/glumac/jason-statham-976/` | view-source: jedan `og:image` (slika za deljenje 1200×630), `twitter:card` = `summary_large_image`, jedan JSON-LD blok sa `"primaryImageOfPage"` i `ImageObject` `#primaryimage`; portret u vrhu ima `srcset` i `fetchpriority="high"` |
+| glumac bez fotografije | nema `#primaryimage`, `og:image` = podrazumevana slika sajta |
+| `/glumac/tom-hardy-2524/` | „Na našim listama i recenzijama“ bez `&#8211;`; „Koji glumac ti je draži?“ nov izgled sa reflektorima, „ILI“ između, „N zajedničkih filmova“; posle glasanja „Tvoj izbor“ i „Glasalo je N posetilaca“ |
+| `/single-movie/<film>/` | „Koji film bi radije gledao?“ isto kao pre; GA4 DebugView: klik na „Gde gledati“ → `watch_open` sa `placement` = `film_hero` |
+
+**Vraćanje:** otpakuj backup teme preko foldera, purge keša. (Tada se vraćaju i problemi koje su Pavlove ručne izmene krile – ručne izmene bi trebalo ponovo dodati.)
+
+---
+
+# (arhiva) Deploy – paket v4.10.1 (v4.9 + v4.10 + v4.10.1)
 
 **Ovaj deploy ide POSLE v4.8 (v4.8-full je već na live-u). Koristi se SAMO `preporuka-za-film.v4.10.1-full.zip`** – sadrži sve od bezbednosne zakrpe do v4.10.1 (i v4.9 i v4.10). Svi stariji paketi (`v3-*`, `v3.1-*`, `v4-full`, `v4.2-full`, `v4.3-full`, `v4.4-full`, `v4.5-full`, `v4.6-full`, `v4.7-full`, `v4.8-full`, `v4.10-full`) su zastareli za ovaj deploy – ne koristiti ih. Paket sadrži sve: bezbednost (tačka 0), B1–B3, v3.1, v4, v4.1–v4.10.
 

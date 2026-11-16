@@ -1,22 +1,23 @@
 # Status rada – dokle smo stigli
 
-Poslednje ažuriranje: 15. novembar 2026. Detalji po izmenama su u `DNEVNIK-IZMENA.md`, deploy u `DEPLOY.md`,
+Poslednje ažuriranje: 16. novembar 2026. Detalji po izmenama su u `DNEVNIK-IZMENA.md`, deploy u `DEPLOY.md`,
 tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 ## Gde smo sada
 
 | | |
 |---|---|
-| Poslednja završena runda | **v4.10.1** (grana `feature/seo-v4.10.1`, tag `release-v4.10.1`) |
-| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.10.1-full.zip` – sadrži sve od bezbednosne zakrpe do v4.10.1 |
-| Na live-u (po Pavlovoj poruci) | **v4.8-full** (ide na live 15.11.2026). v4.9 + v4.10 + v4.10.1 su sledeći, poseban deploy |
+| Poslednja završena runda | **v4.12** (grana `feature/seo-v4.12`, tag `release-v4.12`) |
+| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.12-full.zip` – zamenjuje i Pavlove ručne CSS izmene sa live-a |
+| Na live-u (po Pavlovoj poruci) | **v4.10.1-full** (16.11.2026. oko 01:00) + Pavlove ručne CSS izmene |
 | Push na GitHub | **nije rađen** ni za jednu rundu (sve je lokalno, grane i tagovi postoje lokalno) |
-| Sledeći korak | Pavle pregleda v4.10.1 lokalno → deploy `v4.10.1-full` po `DEPLOY.md` (tabela „Šta ovaj deploy traži“) |
+| Sledeći korak | Pavle pregleda v4.12 lokalno → deploy po `DEPLOY.md` (odeljak v4.12) |
 
 ## Runde (najnovija na vrhu)
 
 | Runda | Tag | Ukratko |
 |---|---|---|
+| v4.12 | `release-v4.12` | Pavlove ručne CSS izmene u izvornom kodu; fotografija glumca kao featured image (spoljni TMDb URL, Yoast `#primaryimage`); `&#8211;` u naslovima ispravljen; slike sa potpisom u postu ne izlaze iz kolone; „Koji glumac ti je draži?“ nov izgled sa reflektorima; „Gde gledati“ samo kao prozor + GA4 `watch_open` |
 | v4.10.1 | `release-v4.10.1` | Traka se raspoređuje po širini trake (container query), čipovi se ne seku od 600 px naviše; traka na telefonu 166 px, Nastavi na kraju reda čipova; Pogodi film: panel samo odmah posle igre, naslov filma se ne čuva, panel preko cele širine, lista do 10 mesta, imena max 20 znakova bez linkova, brisanje upisa u adminu (Alati → Liste najboljih (igre)); Više ili manje: panel preko tamne pozadine iznad reklame; glumac: pločica „Na našem sajtu“ |
 | v4.10 | `release-v4.10` | Vizuelni redizajn po Design predlozima (`C:\Users\Pavle\Downloads\pzf-dizajn-v410\`): blok „Zaigraj filmsku igru“ (projektor) na kraju posta i glumca, panel posle igre sa pločicama, okvir igre (sala), dno filma (publika), obaveštenje, traka kao filmska traka, Gde gledati sa zastavicama i brojem opcija, glumac Ukratko i Karijera u brojkama (rolna), ispravka broja filmova i najčešćeg žanra |
 | v4.9 | `release-v4.9` | Igre: okvir „Kako se igra“ samo na početnom ekranu, panel posle igre, Pogodi film tajmer 15 s + bodovi na serveru + dnevna/nedeljna lista (tabela `pzfilm_pf_results`, kolačić `pz_pid`), niz po žanru (3 života), korak sa žanrom na Točku i Ili-Ili, 12 novih filmova u kvizu (NOVO), obaveštenje iznad zaglavlja (do 15.12.2026) |
@@ -28,12 +29,20 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 | v4.3 | `release-v4.3` | Brza preporuka (trake, završni blok, GA4), v4.2 ostatak |
 | v4.2 / v4 / v3.1 | `release-2026-11-14-v4`, `release-2026-11-14-seo-v3` | Kategorije, igre, blog arhive, autori, glumci, bezbednost (tačka 0, TMDB token) |
 
-## Brzina (poslednje merenje, v4.8, mobilni Lighthouse, sa reklamama, medijana 3)
+## Brzina
+
+v4.12 (lokalno, produkcioni build, mobilni, medijana 3, pre → posle): glumac 91 → 91, film 80 → 89 (veliki šum), post 96 → 95. CLS ≤ 0,029.
+
+### Poslednje puno merenje (v4.8, mobilni Lighthouse, sa reklamama, medijana 3)
 
 Početna 92, kategorija 96, film 89, post 96, glumac 92, anketa 92, blog 94. CLS svuda ≤ 0,032.
 v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 
 ## Čeka odluku / otvoreno
+
+- v4.12: referentni dizajn `pzf-dizajn-v412/KojiGlumacDrazi.html` nije bio na disku – „Koji glumac ti je draži?“ je urađen po tekstu zadatka; uskladiti kad Pavle pošalje fajl.
+- v4.12: og:image glumca ostaje slika za deljenje 1200×630 (sadrži fotografiju); ako Pavle hoće čist TMDb portret – jedna izmena u app.blade.php.
+- Stranica filma: prazna traka procenata se vidi pre glasanja u „Koji film bi radije gledao?“ (postojeće stanje i na live-u; nije dirano jer stranica filma ostaje ista).
 
 - Dva title-a u ručnoj SEO listi (app.blade.php) su gramatički loša: „Najbolji Triler Filmovi…“, „Najbolji Naucna Fantastika Filmovi…“ – Pavle šalje tekst u formatu Trenutno/Novo.
 - „Nastavi“ i zeleno dugme su `--Green` sa belim slovima (kontrast 2,39:1) – Pavlova odluka, ostaje.
