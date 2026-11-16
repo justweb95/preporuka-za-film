@@ -181,7 +181,24 @@ function initPersonVersus() {
       inner.querySelector('[data-versus-percent-bar]').style.width = `${pct}%`;
       inner.querySelector('[data-versus-percent-text]').textContent = `${pct}%`;
       inner.querySelector('[data-versus-choose-btn]')?.remove();
+      // v4.12 (4): oznaka "Tvoj izbor" (winner_id je glas ovog posetioca), druga kartica prigušena.
+      const mine = inner.querySelector('[data-pzv-mine]');
+      if (mine) mine.hidden = id !== stats.winner_id;
+      inner.closest('.pzv-card')?.classList.toggle('is-other', id !== stats.winner_id);
     });
+    // v4.12 (4): "Glasalo je N posetilaca" - samo broj koji vraća server (total).
+    const totalEl = section.querySelector('[data-pzv-total]');
+    const n = Number(stats.total) || 0;
+    if (totalEl && n > 0) {
+      const m10 = n % 10;
+      const m100 = n % 100;
+      let text = `Glasalo je ${n} posetilaca`;
+      if (m10 === 1 && m100 !== 11) text = `Glasao je ${n} posetilac`;
+      else if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) text = `Glasala su ${n} posetioca`;
+      totalEl.textContent = text;
+      totalEl.hidden = false;
+    }
+    section.classList.add('is-voted');
   };
 
   cards.forEach((inner) => {

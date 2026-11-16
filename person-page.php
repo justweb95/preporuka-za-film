@@ -663,7 +663,9 @@ function pzfilm_person_view( $post_id ) {
         $schema['alternateName'] = array_values( array_unique( $alt ) );
     }
     if ( $image_large ) {
-        $schema['image'] = $image_large;
+        // v4.12 (1): najveća dostupna veličina; sa Yoast-om se zamenjuje vezom na #primaryimage (wpseo_schema_graph).
+        // $schema['image'] = $image_large;
+        $schema['image'] = 'https://image.tmdb.org/t/p/original/' . ltrim( $profile_path, '/' );
     }
     if ( ! empty( $d['birthday'] ) ) {
         $schema['birthDate'] = $d['birthday'];
@@ -1270,3 +1272,157 @@ function pzfilm_place_of_birth_sr( $place ) {
     $parts[] = $tr;
     return implode( ', ', $parts );
 }
+
+/* -------------------------------------------------------------------------
+ * v4.12 (1): fotografija glumca kao featured image.
+ * Filmovi ne koriste priloge iz Media Library: slika je spoljni TMDb URL iz meta polja (poster_path).
+ * Glumci rade isto: profile_path -> image.tmdb.org, bez preuzimanja fajlova i bez _thumbnail_id.
+ * has_post_thumbnail() i get_the_post_thumbnail() rade preko filtera, pa šabloni i kartice ne trebaju poseban kod.
+ * Napomena: get_the_post_thumbnail_url() u WP jezgru vraća false pre filtera kad nema priloga - za URL koristiti
+ * pzfilm_person_photo_url(). Važi za sve glumce sa fotografijom odjednom (i grupe 1-100 i kontrolnu grupu).
+ * ---------------------------------------------------------------------- */
+
+/** TMDb veličine fotografije glumca: oznaka => [putanja, širina, visina] (2:3; h632 je visina, širina ~421). */
+function pzfilm_person_photo_sizes() {
+    return array(
+        'w185'     => array( 'w185', 185, 278 ),
+        'w300'     => array( 'w300_and_h450_bestv2', 300, 450 ),
+        'h632'     => array( 'h632', 421, 632 ),
+        'original' => array( 'original', 0, 0 ),
+    );
+}
+
+function pzfilm_person_photo_path( $post_id ) {
+    $post_id = (int) $post_id;
+    if ( ! $post_id || 'pz_person' !== get_post_type( $post_id ) ) {
+        return '';
+    }
+    $p = trim( (string) get_post_meta( $post_id, 'profile_path', true ) );
+    return '' === $p ? '' : '/' . ltrim( $p, '/' );
+}
+
+function pzfilm_person_photo_url( $post_id, $size = 'h632' ) {
+    $path = pzfilm_person_photo_path( $post_id );
+    if ( '' === $path ) {
+        return '';
+    }
+    $sizes = pzfilm_person_photo_sizes();
+    $seg = $sizes[ $size ][0] ?? 'h632';
+    return 'https://image.tmdb.org/t/p/' . $seg . $path;
+}
+
+/** srcset sa TMDb veličinama (w185, w300, h632). */
+function pzfilm_person_photo_srcset( $post_id ) {
+    $out = array();
+    foreach ( array( 'w185', 'w300', 'h632' ) as $k ) {
+        $url = pzfilm_person_photo_url( $post_id, $k );
+        if ( '' !== $url ) {
+            $out[] = $url . ' ' . pzfilm_person_photo_sizes()[ $k ][1] . 'w';
+        }
+    }
+    return implode( ', ', $out );
+}
+
+/** Alt tekst: "Ime (Ime na srpskom)", a bez srpskog imena samo ime. */
+function pzfilm_person_photo_alt( $post_id ) {
+    $name = trim( html_entity_decode( get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+    $sr = trim( (string) get_post_meta( $post_id, 'pz_name_sr', true ) );
+    return ( '' !== $sr && mb_strtolower( $sr ) !== mb_strtolower( $name ) ) ? $name . ' (' . $sr . ')' : $name;
+}
+
+add_filter(
+    'has_post_thumbnail',
+    static function ( $has, $post, $thumbnail_id ) {
+        if ( $has ) {
+            return $has;
+        }
+        $post = get_post( $post );
+        return ( $post && 'pz_person' === $post->post_type && '' !== pzfilm_person_photo_path( $post->ID ) ) ? true : $has;
+    },
+    10,
+    3
+);
+
+add_filter(
+    'post_thumbnail_html',
+    static function ( $html, $post_id, $thumbnail_id, $size, $attr ) {
+        if ( '' !== (string) $html || 'pz_person' !== get_post_type( $post_id ) || '' === pzfilm_person_photo_path( $post_id ) ) {
+            return $html;
+        }
+        // thumbnail/medium -> w185, sve ostalo -> h632; srcset pokriva ekrane veće gustine.
+        $key = in_array( $size, array( 'thumbnail', 'medium', 'w185' ), true ) ? 'w185' : 'h632';
+        $dims = pzfilm_person_photo_sizes()[ $key ];
+        $attr = wp_parse_args(
+            (array) $attr,
+            array(
+                'src'      => pzfilm_person_photo_url( $post_id, $key ),
+                'srcset'   => pzfilm_person_photo_srcset( $post_id ),
+                'sizes'    => $dims[1] . 'px',
+                'width'    => $dims[1],
+                'height'   => $dims[2],
+                'alt'      => pzfilm_person_photo_alt( $post_id ),
+                'loading'  => 'lazy',
+                'decoding' => 'async',
+                'class'    => 'pz-person-photo',
+            )
+        );
+        if ( false === $attr['loading'] || '' === $attr['loading'] ) {
+            unset( $attr['loading'] );
+        }
+        $out = '<img';
+        foreach ( $attr as $k => $v ) {
+            $out .= ' ' . esc_attr( $k ) . '="' . ( 'src' === $k ? esc_url( $v ) : esc_attr( (string) $v ) ) . '"';
+        }
+        return $out . '>';
+    },
+    10,
+    5
+);
+
+/**
+ * Yoast graf na stranici glumca sa fotografijom: jedan ImageObject (#primaryimage), WebPage.primaryImageOfPage i
+ * WebPage.image pokazuju na njega, Person.image takođe ({"@id"}). Sve u istom (jedinom) Yoast JSON-LD bloku.
+ * Glumac bez fotografije: bez slike u schemi i bez generičke zamene.
+ */
+add_filter(
+    'wpseo_schema_graph',
+    static function ( $graph ) {
+        if ( ! is_array( $graph ) || ! is_singular( 'pz_person' ) ) {
+            return $graph;
+        }
+        $post_id = (int) get_queried_object_id();
+        $url = pzfilm_person_photo_url( $post_id, 'original' );
+        if ( '' === $url ) {
+            return $graph;
+        }
+        $img_id = get_permalink( $post_id ) . '#primaryimage';
+        $has_img = false;
+        foreach ( $graph as $i => $piece ) {
+            $t = $piece['@type'] ?? '';
+            $types = is_array( $t ) ? $t : array( $t );
+            if ( array_intersect( $types, array( 'WebPage', 'ProfilePage', 'ItemPage' ) ) ) {
+                $graph[ $i ]['primaryImageOfPage'] = array( '@id' => $img_id );
+                $graph[ $i ]['image'] = array( '@id' => $img_id );
+                $graph[ $i ]['thumbnailUrl'] = pzfilm_person_photo_url( $post_id, 'h632' );
+            }
+            if ( in_array( 'Person', $types, true ) && isset( $piece['url'] ) && false !== strpos( (string) ( $piece['@id'] ?? '' ), '#person' ) ) {
+                $graph[ $i ]['image'] = array( '@id' => $img_id );
+            }
+            if ( ( $piece['@id'] ?? '' ) === $img_id ) {
+                $has_img = true;
+            }
+        }
+        if ( ! $has_img ) {
+            $graph[] = array(
+                '@type'      => 'ImageObject',
+                '@id'        => $img_id,
+                'url'        => $url,
+                'contentUrl' => $url,
+                'caption'    => pzfilm_person_photo_alt( $post_id ),
+                'inLanguage' => 'sr-RS',
+            );
+        }
+        return $graph;
+    },
+    25
+);

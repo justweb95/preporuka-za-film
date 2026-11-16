@@ -71,7 +71,11 @@
       @endif
       <div class="container pzp-hero-inner">
         <div class="pzp-portrait">
-          @if($v['image'])
+          @if(pzfilm_person_photo_path($person->ID))
+            {{-- v4.12 (1): ista slika kao featured image (filter), alt "Ime (srpsko ime)", srcset w185/w300/h632; LCP kandidat: bez lazy.
+            <img src="{{ $v['image'] }}" alt="{{ $v['name'] }}" width="300" height="450" fetchpriority="high" decoding="async"> --}}
+            {!! get_the_post_thumbnail($person->ID, 'large', ['class' => 'pzp-portrait-img', 'width' => 300, 'height' => 450, 'src' => pzfilm_person_photo_url($person->ID, 'w300'), 'sizes' => '(max-width: 720px) 180px, 280px', 'loading' => false, 'fetchpriority' => 'high', 'decoding' => 'async']) !!}
+          @elseif($v['image'])
             <img src="{{ $v['image'] }}" alt="{{ $v['name'] }}" width="300" height="450" fetchpriority="high" decoding="async">
           @else
             <span class="pzp-portrait-fallback" aria-hidden="true">{{ mb_substr(trim($v['name'] ?: '?'), 0, 1) }}</span>
@@ -441,7 +445,67 @@
         </section>
       @endif
 
-      {{-- ============ Glasanje (isti vizuelni jezik i tabela glasova kao za filmove) ============ --}}
+      {{-- ============ Glasanje: "Koji glumac ti je draži?" ============
+           v4.12 (4): nov izgled samo na stranici glumca (klasa .pzv), sa pozadinskom fotografijom reflektora. Stranica
+           filma ("Koji film bi radije gledao?", sm-versus-widget) ostaje kao pre. Glasanje i čuvanje glasova se ne menjaju
+           (isti AJAX pzfilm_person_versus_vote, iste data-* oznake za single-person.js). Stari markup je u komentaru ispod. --}}
+      @if(count($v['partners']) >= 2)
+        @php
+          $pa = $v['partners'][0]; $pb = $v['partners'][1];
+          $pzv_shared = static fn($n) => $n . ' ' . (($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) ? 'zajednička filma' : (($n % 10 === 1 && $n % 100 !== 11) ? 'zajednički film' : 'zajedničkih filmova'));
+          $pzv_bg = [600 => asset('images/photos/pzf-reflektori-600.webp')->uri(), 1200 => asset('images/photos/pzf-reflektori-1200.webp')->uri()];
+        @endphp
+        <section class="pzv pz-reveal" data-person-versus data-a="{{ $pa['post_id'] }}" data-b="{{ $pb['post_id'] }}" aria-labelledby="pz-versus">
+          <div class="pzv-bg" aria-hidden="true">
+            <!-- Foto: Liana S, Unsplash (Z4dBIqRR9j0) -->
+            <img class="pzv-bg-photo" src="{{ $pzv_bg[600] }}" srcset="{{ $pzv_bg[600] }} 600w, {{ $pzv_bg[1200] }} 1200w" sizes="(max-width: 600px) 100vw, 900px" width="1200" height="801" alt="" loading="lazy" decoding="async">
+            <span class="pzv-bg-shade"></span>
+            <span class="pzv-beam pzv-beam--a"></span>
+            <span class="pzv-beam pzv-beam--b"></span>
+          </div>
+          <div class="pzv-inner">
+            <h2 class="pzv-title" id="pz-versus">Koji glumac ti je draži?</h2>
+            <p class="pzv-lead">Dva glumca s kojima {{ $v['name'] }} najčešće deli ekran. Glasaj jednim klikom, bez registracije.</p>
+            <div class="pzv-duel">
+              @foreach([$pa, $pb] as $idx => $p)
+                @php
+                  $pzv_src = pzfilm_person_photo_url($p['post_id'], 'w300');
+                  $pzv_srcset = $pzv_src ? pzfilm_person_photo_srcset($p['post_id']) : '';
+                  if (!$pzv_src) { $pzv_src = $p['image']; }
+                  $pzv_alt = $p['name'] . ($p['name_sr'] && mb_strtolower($p['name_sr']) !== mb_strtolower($p['name']) ? ' (' . $p['name_sr'] . ')' : '');
+                @endphp
+                <article class="pzv-card">
+                  <a class="pzv-card-inner sm-versus-card-inner" href="{{ $p['url'] }}" data-vote-id="{{ $p['post_id'] }}">
+                    <span class="pzv-frame">
+                      @if($pzv_src)
+                        <img class="pzv-frame-blur" src="{{ $pzv_src }}" @if($pzv_srcset) srcset="{{ $pzv_srcset }}" sizes="(max-width: 600px) 46vw, 230px" @endif width="300" height="450" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                        <img class="pzv-frame-img" src="{{ $pzv_src }}" @if($pzv_srcset) srcset="{{ $pzv_srcset }}" sizes="(max-width: 600px) 46vw, 230px" @endif width="300" height="450" alt="{{ $pzv_alt }}" loading="lazy" decoding="async">
+                      @else
+                        <span class="pzv-frame-fallback" aria-hidden="true">{{ mb_substr(trim($p['name'] ?: '?'), 0, 1) }}</span>
+                      @endif
+                      @if(!empty($p['count']))<span class="pzv-shared">{{ $pzv_shared((int) $p['count']) }}</span>@endif
+                      <span class="pzv-mine" data-pzv-mine hidden>Tvoj izbor</span>
+                    </span>
+                    <span class="pzv-names">
+                      <h3 class="pzv-name">{{ $p['name'] }}</h3>
+                      @if($p['name_sr'])<span class="pzv-name-sr" lang="sr">{{ $p['name_sr'] }}</span>@endif
+                    </span>
+                    <span class="pzv-percent" data-versus-percent hidden>
+                      <span class="pzv-percent-bar" data-versus-percent-bar></span>
+                      <span class="pzv-percent-text" data-versus-percent-text></span>
+                    </span>
+                    <span class="pzv-btn" data-versus-choose-btn>Izaberi</span>
+                  </a>
+                </article>
+              @endforeach
+              <div class="pzv-or" aria-hidden="true"><span>ILI</span></div>
+            </div>
+            <p class="pzv-total" data-pzv-total hidden></p>
+          </div>
+        </section>
+      @endif
+      {{-- v4.11 i ranije (zamenjeno u v4.12):
+      { {-- ============ Glasanje (isti vizuelni jezik i tabela glasova kao za filmove) ============ --} }
       @if(count($v['partners']) >= 2)
         @php $pa = $v['partners'][0]; $pb = $v['partners'][1]; @endphp
         <section class="sm-versus-section pzp-versus pz-reveal" data-person-versus data-a="{{ $pa['post_id'] }}" data-b="{{ $pb['post_id'] }}" aria-labelledby="pz-versus">
@@ -470,6 +534,7 @@
           </div>
         </section>
       @endif
+      --}}
 
       {{-- ============ Naše liste ============ --}}
       @if(!empty($v['list_posts']))
@@ -482,7 +547,7 @@
                 <a class="sm-lists-card" href="{{ get_permalink($pid) }}">
                   @if(has_post_thumbnail($pid)){!! get_the_post_thumbnail($pid, 'medium', ['loading' => 'lazy', 'decoding' => 'async', 'alt' => '']) !!}@endif
                   <span class="sm-lists-meta">{{ $cat ? $cat[0]->name : 'Blog' }}</span>
-                  <span class="sm-lists-title">{{ get_the_title($pid) }}</span>
+                  <span class="sm-lists-title">{{ pzfilm_plain_title($pid) }}</span>
                 </a>
               </li>
             @endforeach

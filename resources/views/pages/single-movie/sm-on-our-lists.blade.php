@@ -19,7 +19,7 @@
                 {!! get_the_post_thumbnail($pid, 'medium', ['loading' => 'lazy', 'decoding' => 'async', 'alt' => '']) !!}
               @endif
               <span class="sm-lists-meta">{{ $cat ? $cat->name : 'Blog' }}</span>
-              <span class="sm-lists-title">{{ get_the_title($pid) }}</span>
+              <span class="sm-lists-title">{{ pzfilm_plain_title($pid) }}</span>
             </a>
           </li>
         @endforeach

@@ -333,7 +333,7 @@
           @endif
 
 
-          <a href="#gde-gledati" class="sm-info-cta-where" data-watch-open aria-haspopup="dialog">
+          <a href="#gde-gledati" class="sm-info-cta-where" data-watch-open data-watch-placement="film_hero" aria-haspopup="dialog">
             <svg class="preporuka-svg" width="28" height="24" viewBox="0 0 42 48" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path fill-rule="evenodd" clip-rule="evenodd" d="M21 42C32.598 42 42 32.598 42 21C42 9.40202 32.598 0 21 0C9.40202 0 0 9.40202 0 21V42L5.37209 47.3721V35.0277V21C5.37209 12.3689 12.3689 5.37209 21 5.37209C29.6311 5.37209 36.6279 12.3689 36.6279 21C36.6279 29.6311 29.6311 36.6279 21 36.6279C16.0595 36.6279 11.6545 34.3354 8.7907 30.7562V38.088C12.2312 40.5506 16.4463 42 21 42Z" fill="url(#paint0_linear_555_20)"/>
               <path fill-rule="evenodd" clip-rule="evenodd" d="M20.9993 33.2086C27.7424 33.2086 33.2086 27.7424 33.2086 20.9993C33.2086 14.2563 27.7424 8.79004 20.9993 8.79004C14.2563 8.79004 8.79004 14.2563 8.79004 20.9993C8.79004 27.7424 14.2563 33.2086 20.9993 33.2086ZM19.5471 13.07C20.2888 14.3548 19.8487 15.9975 18.5639 16.7392C17.2792 17.481 15.6365 17.0408 14.8947 15.7561C14.153 14.4714 14.5932 12.8286 15.8779 12.0869C17.1626 11.3451 18.8054 11.7853 19.5471 13.07ZM27.1169 26.1812C27.8586 27.4659 27.4184 29.1087 26.1337 29.8504C24.849 30.5922 23.2062 30.152 22.4645 28.8673C21.7228 27.5825 22.1629 25.9398 23.4477 25.198C24.7324 24.4563 26.3751 24.8965 27.1169 26.1812ZM23.4477 16.7392C22.163 15.9975 21.7228 14.3548 22.4645 13.07C23.2063 11.7853 24.849 11.3451 26.1338 12.0869C27.4185 12.8286 27.8586 14.4714 27.1169 15.7561C26.3752 17.0408 24.7324 17.481 23.4477 16.7392ZM14.8948 26.1812C14.153 27.4659 14.5932 29.1087 15.8779 29.8504C17.1627 30.5922 18.8054 30.152 19.5471 28.8673C20.2889 27.5825 19.8487 25.9398 18.564 25.198C17.2793 24.4563 15.6365 24.8965 14.8948 26.1812ZM25.8831 20.9997C25.8831 22.4831 27.0857 23.6857 28.5692 23.6857C30.0526 23.6857 31.2552 22.4831 31.2552 20.9997C31.2552 19.5162 30.0526 18.3136 28.5692 18.3136C27.0857 18.3136 25.8831 19.5162 25.8831 20.9997ZM13.4296 23.6857C11.9462 23.6857 10.7436 22.4831 10.7436 20.9997C10.7436 19.5162 11.9462 18.3136 13.4296 18.3136C14.9131 18.3136 16.1157 19.5162 16.1157 20.9997C16.1157 22.4831 14.9131 23.6857 13.4296 23.6857Z" fill="white"/>
@@ -354,9 +354,12 @@
           </a>
         </div>
 
-        {{-- v4.10 (7): kartica "Gde gledati" (otvara isti prozor). Sa ponudom u Srbiji: pločica sa TV ikonicom, tekst po
+        {{-- v4.12 (5): kartica "Gde gledati" (sm-watch-card) se više ne ispisuje - "Gde gledati" se otvara samo kao prozor
+             (dugme .sm-info-cta-where iznad, data-watch-open). Sadržaj prozora (sm-where-to-watch, <dialog>) ostaje u HTML-u.
+             Ranije je Pavle karticu sakrio na live-u CSS-om (.sm-watch-card { display: none !important }). Stara kartica:
+        { {-- v4.10 (7): kartica "Gde gledati" (otvara isti prozor). Sa ponudom u Srbiji: pločica sa TV ikonicom, tekst po
              podacima, do 3 logotipa koji se preklapaju, "i još N opcija" i "Sve zemlje i opcije". Bez ponude: prigušena
-             kartica, red od pet zastavica i "Proveri zemlje". Stara traka je u komentaru ispod. --}}
+             kartica, red od pet zastavica i "Proveri zemlje". Stara traka je u komentaru ispod. --} }
         @php
           $pz_sum = pzfilm_watch_summary($pz_seo['watch']);
           $pz_rs_sum = $pz_sum['countries']['RS'];
@@ -398,6 +401,7 @@
             @endif
           </span>
         </a>
+        --}}
         {{-- v4.9 traka "Dostupno u Srbiji" (zamenjena u v4.10):
         { {-- Traka "Dostupno u Srbiji" - otvara isti popup kao dugme "Gde gledati" --} }
         @php

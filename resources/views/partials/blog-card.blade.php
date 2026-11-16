@@ -33,7 +33,7 @@
       <svg class="devider" width="12" height="1" viewBox="0 0 12 1" fill="none" aria-hidden="true"><path d="M0 0.5L12 0.500001" stroke="#F57C36"/></svg>
       <p class="read_time">{{ pzfilm_read_time_label($blog_post) }}</p>
     </span>
-    <{{ $pz_tag }} class="blog_post_title">{{ get_the_title($blog_post->ID) }}</{{ $pz_tag }}>
+    <{{ $pz_tag }} class="blog_post_title">{{ pzfilm_plain_title($blog_post->ID) }}</{{ $pz_tag }}>
     <p class="blog_post_text">{{ $pz_excerpt }}</p>
     <a class="btn_read_more" href="{{ get_permalink($blog_post->ID) }}">
       Pročitaj više

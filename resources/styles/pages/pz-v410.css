@@ -164,6 +164,7 @@
 
 /* ---------- (7) Gde gledati: kartica u hero delu ---------- */
 .pz-flag { display: inline-block; flex: 0 0 auto; width: 24px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(237, 254, 236, .22); object-fit: cover; }
+/* v4.12 (5): kartica .sm-watch-card se više ne ispisuje (sm-hero-section.blade.php); pravila ispod ostaju i ne smetaju. */
 .sm-watch-card {
   display: flex; flex-direction: column; gap: 14px; width: min(400px, 100%); box-sizing: border-box; margin-top: 16px; padding: 16px;
   border-radius: 18px; background: var(--pz-card); border: 1px solid var(--pz-card-border); color: #EDFEEC; text-decoration: none;

@@ -19,12 +19,12 @@
       src="https://image.tmdb.org/t/p/w342/{{ $pz_pp }}"
       srcset="https://image.tmdb.org/t/p/w185/{{ $pz_pp }} 185w, https://image.tmdb.org/t/p/w342/{{ $pz_pp }} 342w"
       sizes="(max-width: 760px) 46vw, 226px"
-      alt="{{ get_the_title(($movie_ID)) }} Poster"
+      alt="{{ pzfilm_plain_title($movie_ID) }} Poster"
       class="movie-card-poster"
       width="300" height="450"
       @if($pz_eager) fetchpriority="{{ $pz_idx === 1 ? 'high' : 'auto' }}" @else loading="lazy" @endif decoding="async"
       onerror="this.onerror=null; this.src='{{ asset('images/blog/default-blog.webp') }}'; this.classList.add('image-error');">
-    <h2>{{ get_the_title($movie_ID) }}</h2>
+    {{-- v4.12 (2): <h2>{{ get_the_title($movie_ID) }}</h2> --}}<h2>{{ pzfilm_plain_title($movie_ID) }}</h2>
   </a>
   <p>Godina {{ $release_year }}</p>
 

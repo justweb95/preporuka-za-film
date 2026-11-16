@@ -93,12 +93,23 @@ function initWatchModal(root = document) {
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   });
+  // v4.12 (5): GA4 watch_open pri otvaranju prozora, po obrascu cta_click (parametar placement).
+  const track = (placement) => {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', 'watch_open', { placement });
+    } catch (e) { /* merenje ne sme da pokvari stranicu */ }
+  };
   root.querySelectorAll('[data-watch-open]').forEach((el) => {
-    el.addEventListener('click', (e) => { e.preventDefault(); opener = el; modal.showModal(); });
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      opener = el;
+      modal.showModal();
+      track(el.dataset.watchPlacement || 'film');
+    });
   });
   modal.querySelector('[data-watch-close]')?.addEventListener('click', close);
   modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
-  if (window.location.hash === '#gde-gledati') modal.showModal();
+  if (window.location.hash === '#gde-gledati') { modal.showModal(); track('url_hash'); }
 }
 
 export function initPzEnhance(root = document) {

@@ -214,7 +214,13 @@
 					$pz_og_card = function_exists('pzfilm_person_og_image_url') ? pzfilm_person_og_image_url(get_the_ID()) : '';
 					$og_image = $pz_og_card ?: $pz_person_view['image_large'];
 					if ($pz_og_card) { $og_image_w = 1200; $og_image_h = 630; $og_image_alt = $pz_person_view['name'] . ($pz_person_view['name_sr'] ? ' (' . $pz_person_view['name_sr'] . ')' : ''); }
-					$preload_image = $pz_person_view['image'];
+					// v4.12 (1): portret ima srcset (w185/w300/h632) - preload sa istim srcset/sizes, da se ne preuzme dvaput.
+					// $preload_image = $pz_person_view['image'];
+					if (function_exists('pzfilm_person_photo_srcset') && pzfilm_person_photo_path(get_the_ID())) {
+						$preload_person_srcset = pzfilm_person_photo_srcset(get_the_ID());
+					} else {
+						$preload_image = $pz_person_view['image'];
+					}
 					// v4.5: LCP na stranici glumca je zamućena pozadina (poster najpoznatijeg filma) - preload.
 					foreach ($pz_person_view['known_for'] as $pz_kf) {
 						if (!empty($pz_kf['poster_path'])) { $preload_image_2 = 'https://image.tmdb.org/t/p/w154' . $pz_kf['poster_path']; break; }
@@ -437,6 +443,9 @@
 		<?php endif; ?>
 		<?php if (!empty($preload_image_2)) : ?>
 			<link rel="preload" as="image" href="<?php echo esc_url($preload_image_2); ?>" fetchpriority="high">
+		<?php endif; ?>
+		<?php if (!empty($preload_person_srcset)) : ?>
+			<link rel="preload" as="image" imagesrcset="<?php echo esc_attr($preload_person_srcset); ?>" imagesizes="(max-width: 720px) 180px, 280px" fetchpriority="high">
 		<?php endif; ?>
 		<?php if (!empty($preload_image)) : ?>
 			<link rel="preload" as="image" href="<?php echo esc_url($preload_image); ?>" fetchpriority="high">

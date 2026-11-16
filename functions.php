@@ -648,6 +648,16 @@ function pzfilm_genre_plural($slug, $name = '')
     return mb_strtoupper(mb_substr($name, 0, 1)) . mb_strtolower(mb_substr($name, 1)) . ' filmovi';
 }
 
+/**
+ * v4.12 (2): naslov posta kao običan tekst (bez HTML entiteta). get_the_title() vraća wptexturize entitete
+ * (" - " -> "&#8211;", apostrof -> "&#8217;"), a Blade {{ }} ih escapuje još jednom pa se na stranici vidi "&#8211;".
+ * U Blade-u: {{ pzfilm_plain_title($id) }} (escapuje se tačno jednom). Sadržaj postova se ne menja.
+ */
+function pzfilm_plain_title($post = 0)
+{
+    return html_entity_decode((string) get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+}
+
 // v4.6 (3): breadcrumbs u Yoast schemi (BreadcrumbList) - isti naziv kao vidljivi breadcrumb ("Ljubavni filmovi").
 add_filter('wpseo_breadcrumb_links', static function ($links) {
     foreach ((array) $links as $i => $link) {
@@ -657,7 +667,9 @@ add_filter('wpseo_breadcrumb_links', static function ($links) {
                 $links[$i]['text'] = pzfilm_genre_plural($t->slug, $t->name);
             }
         } elseif (isset($link['text'])) {
-            $links[$i]['text'] = pzfilm_fix_digraphs($link['text']);
+            // v4.12 (2): bez entiteta ("Top Gan &#8211; Maverik" u BreadcrumbList); Yoast HTML breadcrumb ga sam escapuje.
+            // $links[$i]['text'] = pzfilm_fix_digraphs($link['text']);
+            $links[$i]['text'] = pzfilm_fix_digraphs(html_entity_decode((string) $link['text'], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
     }
     return $links;
@@ -706,3 +718,10 @@ function pzfilm_post_type_category($post_id)
     }
     return $cats[0];
 }
+
+/**
+ * v4.12 (3): [caption] iz klasičnog editora ispisuje <figure class="wp-caption" style="width: 1024px">, pa slika sa
+ * potpisom izlazi iz kolone teksta. Bez inline širine figure prati kolonu (CSS u pz-v412.css), a <img> zadržava
+ * width/height atribute (CLS 0). Zamenjuje Pavlovu ručnu izmenu na live-u (figure { width: 100% !important }).
+ */
+add_filter('img_caption_shortcode_width', '__return_zero');

@@ -42,7 +42,8 @@
         @foreach ($related_posts as $related_post)
         @php
           $related_id = $related_post->ID;
-          $related_title = get_the_title($related_id);
+          // v4.12 (2): $related_title = get_the_title($related_id);
+          $related_title = pzfilm_plain_title($related_id);
           $related_link = get_permalink($related_id);
           $related_thumbnail = get_the_post_thumbnail_url($related_id, 'large');
 

@@ -1875,6 +1875,8 @@
     position: relative;
     z-index: 1;
     max-width: 900px;
+    /* v4.12 (0): centriranje (ranije Pavlova ručna izmena na live-u "margin: 0px auto"). */
+    margin: 0 auto;
   }
 
   .sm-versus-header {
@@ -1929,7 +1931,11 @@
     .sm-versus-card-poster {
       width: 100%;
       border-radius: 8px;
-      border: 1px solid var(--Grey, #22374A);
+      /* v4.12 (0): slika se ne razvlači (width/height atributi nisu u razmeri slike) i bez ivice -
+         ranije Pavlova ručna izmena na live-u. Stara ivica:
+      border: 1px solid var(--Grey, #22374A); */
+      object-fit: contain;
+      border: none;
       filter: drop-shadow(3px 4px 6px #18bf7c);
     }
 
