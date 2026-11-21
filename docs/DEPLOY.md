@@ -9,6 +9,7 @@ Plugin „PZ Dodaj film“ se ne menja.
 
 - Istaknuta kartica „Filmske premijere“ (kad je na naslovnoj samo 1 film) je „premijerna ulaznica“: pozadina filma, nakrivljen poster,
   odsečak sa datumom, odbrojavanjem i distributerom. Red sa 2–5 filmova je isti.
+- Na toj kartici dugme „O filmu“ vodi na „Link ka tekstu“ (blog post), a poster i naslov na stranicu filma.
 - Meta box „Bioskopska premijera“ ima dva nova polja: **Link distributera** i **Logo distributera** (dugme „Izaberi logo“ → biblioteka medija).
   Logo: vodoravni PNG/SVG sa providnom pozadinom, stoji na krem podlozi, visina 40 px (telefon 34 px). Ako logo nije izabran, a distributer je
   isti kao partner iz Customizer-a, koristi se logo partnera; inače se piše naziv. REST: `meta.pz_cinema_distributor_url`, `meta.pz_cinema_distributor_logo` (ID slike).
@@ -20,7 +21,7 @@ Plugin „PZ Dodaj film“ se ne menja.
    (isti kao u lokalnom `public/manifest.json` iz paketa).
 3. Filmovi → Fokerovi → „Bioskopska premijera“: Link distributera + Logo distributera → Ažuriraj (keš naslovne se čisti sam).
 4. Naslovna u privatnom prozoru: ulaznica desno (telefon: ispod), „Premijera 25 NOV · Sreda · još N dana“, logo vodi na sajt distributera
-   (novi prozor). GA4 DebugView: `cta_click` `placement: home_premijere`, `cta_type: distributer`.
+   (novi prozor); „O filmu“ otvara blog post, klik na poster/naslov stranicu filma. GA4 DebugView: `cta_click` `placement: home_premijere`, `cta_type: distributer`.
 
 **Vraćanje:** v4.13 paket (ili backup teme) preko cPanel-a, purge keša. Nova meta polja ne smetaju v4.13.
 

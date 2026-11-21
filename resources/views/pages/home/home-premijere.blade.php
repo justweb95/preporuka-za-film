@@ -51,20 +51,21 @@
           @endif
 
           <div class="pzprem-ticket-main">
-            <a class="pzprem-feature-poster" href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="kartica" tabindex="-1" aria-hidden="true">
+            <a class="pzprem-feature-poster" href="{{ esc_url($f['movie_url']) }}" data-cta-click data-cta-type="kartica" tabindex="-1" aria-hidden="true">
               <img src="{{ esc_url($f_poster['src']) }}"
                 @if ($f_poster['srcset']) srcset="{{ esc_attr($f_poster['srcset']) }}" sizes="{{ esc_attr($f_poster['sizes']) }}" @endif
                 alt="{{ $f['title'] }} poster" width="342" height="513" loading="lazy" decoding="async">
             </a>
             <div class="pzprem-feature-body">
               <span class="pzprem-ticket-eyebrow">{{ $f['upcoming'] ? 'Uskoro u bioskopima' : 'Sada u bioskopima' }}</span>
-              <h3 class="pzprem-feature-title"><a href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="kartica">{{ $f['title'] }}</a></h3>
+              <h3 class="pzprem-feature-title"><a href="{{ esc_url($f['movie_url']) }}" data-cta-click data-cta-type="kartica">{{ $f['title'] }}</a></h3>
               <p class="pzprem-feature-cast">{{ pzfilm_premiere_cast_line($f) }}</p>
               @if ($f_blurb !== '')
                 <p class="pzprem-feature-blurb">{{ $f_blurb }}</p>
               @endif
               <div class="pzprem-feature-actions">
-                <a class="pzprem-btn pzprem-btn--primary" href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="procitaj">{{ $f['label'] }}</a>
+                {{-- v4.14 (Pavle): dugme "O filmu" vodi na "Link ka tekstu" (blog post), ako je upisan; poster i naslov vode na stranicu filma. --}}
+                <a class="pzprem-btn pzprem-btn--primary" href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="procitaj">O filmu</a>
                 @if ($f_trailer)
                   <a class="pzprem-btn pzprem-btn--ghost" href="{{ esc_url($f_trailer) }}" data-cta-click data-cta-type="trejler">
                     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>

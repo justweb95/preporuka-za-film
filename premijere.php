@@ -569,6 +569,7 @@ function pzfilm_premiere_item( $post_id, $today ) {
         'today'       => $today,
         'days_left'   => $upcoming ? (int) ( new DateTimeImmutable( $today ) )->diff( new DateTimeImmutable( $from ) )->days : 0,
         'url'         => $link['url'],
+        'movie_url'   => get_permalink( $post_id ), // v4.14: poster i naslov istaknute kartice uvek vode na stranicu filma
         'label'       => $link['label'],
         'poster'      => ltrim( (string) get_post_meta( $post_id, 'poster_path', true ), '/' ),
         'featured'    => false,
