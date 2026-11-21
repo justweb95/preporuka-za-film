@@ -17,7 +17,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 | Runda | Tag | Ukratko |
 |---|---|---|
-| v4.13 | `release-v4.13` | „Filmske premijere“ na naslovnoj (0 filmova bez sekcije, 1 istaknuta kartica, 2–5 red); meta box „Bioskopska premijera“ + REST (`pz_cinema_*`); partner u Customizer-u; WP-Cron 00:05 čisti keš naslovne (WP Rocket, LiteSpeed); GA4 `cta_click` `home_premijere`; „Pogledaj trejler“ → `#trejler` otvara trejler na filmu |
+| v4.13 | `release-v4.13` | Hover efekat za sve kartice filma (sjaj u boji postera, traka „O filmu →“, prsten, senka ostalih); „Filmske premijere“ na naslovnoj (0 filmova bez sekcije, 1 istaknuta kartica, 2–5 red); meta box „Bioskopska premijera“ + REST (`pz_cinema_*`); partner u Customizer-u; WP-Cron 00:05 čisti keš naslovne (WP Rocket, LiteSpeed); GA4 `cta_click` `home_premijere`; „Pogledaj trejler“ → `#trejler` otvara trejler na filmu |
 | v4.12 | `release-v4.12` | Pavlove ručne CSS izmene u izvornom kodu; fotografija glumca kao featured image (spoljni TMDb URL, Yoast `#primaryimage`); `&#8211;` u naslovima ispravljen; slike sa potpisom u postu ne izlaze iz kolone; „Koji glumac ti je draži?“ nov izgled sa reflektorima; „Gde gledati“ samo kao prozor + GA4 `watch_open` |
 | v4.12.1 | `release-v4.12.1` | „Koji glumac ti je draži?“ usklađen sa referencom KojiGlumacDrazi.html: fotografija sedišta (Jacob Mejicanos) umesto reflektora, jedan preliv, kartice 3:4 contain, zeleni „ILI“, stanje posle glasanja po referenci |
 | v4.10.1 | `release-v4.10.1` | Traka se raspoređuje po širini trake (container query), čipovi se ne seku od 600 px naviše; traka na telefonu 166 px, Nastavi na kraju reda čipova; Pogodi film: panel samo odmah posle igre, naslov filma se ne čuva, panel preko cele širine, lista do 10 mesta, imena max 20 znakova bez linkova, brisanje upisa u adminu (Alati → Liste najboljih (igre)); Više ili manje: panel preko tamne pozadine iznad reklame; glumac: pločica „Na našem sajtu“ |
@@ -33,7 +33,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 ## Brzina
 
-v4.13 (lokalno, naslovna, mobilni, medijana 3, pre → posle sa 4 filma): 92 → 92. CLS 0,004 i pre i posle (hero traka, ne nova sekcija).
+v4.13 (lokalno, mobilni, medijana 3, pre → posle): naslovna 92 → 92 (sa 4 filma), kategorija 96 → 96 (posle hover efekta kartica). CLS 0,004 i pre i posle (hero traka, ne nova sekcija).
 
 v4.12 (lokalno, produkcioni build, mobilni, medijana 3, pre → posle): glumac 91 → 91, film 80 → 89 (veliki šum), post 96 → 95. CLS ≤ 0,029.
 

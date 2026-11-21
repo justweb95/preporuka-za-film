@@ -630,4 +630,9 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - Partial `pages/home/home-premijere.blade.php`, CSS `pages/pz-v413.css`. GA4: link sa sopstvenim `data-cta-type` u `[data-pz-cta]` bloku (brza-strip.js).
 - `single-movie.js`: `#trejler` u URL-u otvara prozor sa trejlerom.
 - Filmovi se prave samo kroz AJAX `save_movie` (tmdb_id + javni nonce); admin nema dugme za to.
+- Hover svih kartica filma: `resources/styles/pages/pz-card-fx.css` (klase `.pzfx`, `.pzfx-link`, `.pzfx-poster`, `.pzfx-cta`, `.pzfx-title`,
+  `.pzfx--soon`). Kartice: `partials/single-movie-card.blade.php`, `app/Template/single-card-template.php` (Slični filmovi), Filmske premijere.
+  JS kartice iz igara (`hon-custom-add.js`, `wof-custom-add.js`, `advance-reommendation-helper.js`) nemaju omotač i efekat.
+- `poster-color.php`: `pzfilm_poster_color()` / `pzfilm_poster_glow_style()` (style="--pzfx-glow"), meta `pz_poster_color` = "#rrggbb|poster_path",
+  red `pzfilm_poster_color_queue`, WP-Cron `pzfilm_poster_color_batch`, opcija `pzfilm_poster_color_seeded`. Prva verzija hover-a: `pz-v413-hover-arhiva.css` (ne učitava se).
 

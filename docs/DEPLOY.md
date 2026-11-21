@@ -15,6 +15,10 @@
 - WP-Cron `pzfilm_premieres_daily` svakog dana u 00:05 (Beograd) čisti keš naslovne (WP Rocket `rocket_clean_home()`,
   LiteSpeed `litespeed_purge_url`). Keš naslovne se čisti i kad se promeni neko od ovih polja ili sačuva film sa datumom „od“.
 
+- Hover efekat za sve kartice filma (`pz-card-fx.css`) sa sjajem u boji postera. Boje se računaju u pozadini (WP-Cron
+  `pzfilm_poster_color_batch`, 30 filmova po prolazu, TMDb slika w92): posle deploy-a se svi filmovi sami stave u red, a dok
+  film nema boju kartica ima zeleni sjaj. Za stranice iz keša boja se vidi posle sledećeg čišćenja keša.
+
 ## Posle postavljanja
 
 1. **Keš naslovne.** WP Rocket → Očisti keš, pa LiteSpeed Cache → Purge All (ako plugin nije aktivan: cPanel → LiteSpeed Web
@@ -34,7 +38,11 @@
 4. **Popunjavanje polja preko REST-a (Claude u pregledaču, prijavljen kao admin).** Na bilo kojoj stranici sajta, u Console:
    `fetch('/wp-admin/admin-ajax.php?action=rest-nonce').then(r=>r.text()).then(n=>fetch('/wp-json/wp/v2/movies/<ID>',{method:'POST',headers:{'Content-Type':'application/json','X-WP-Nonce':n},body:JSON.stringify({meta:{pz_cinema_from:'2026-11-25',pz_cinema_distributor:'…',pz_cinema_blurb:'…'}})})).then(r=>r.json()).then(d=>console.log(d.meta))`
    Datum je `GGGG-MM-DD`; neispravan datum se upisuje kao prazan, opis se seče na 220 znakova. Posle upisa keš naslovne se čisti sam.
-5. Naslovna: tačno jedan `<h1>`, canonical `https://preporukazafilm.com/`; sekcija „Filmske premijere“ sa filmom; klik na
+5. **Boje postera (posle 30–60 min, posle prvih poseta).** SSH: `wp option get pzfilm_poster_color_queue --format=count` treba da
+   pada ka 0; `wp cron event list --hook=pzfilm_poster_color_batch` postoji dok red nije prazan. Kad red bude prazan, još jednom
+   WP Rocket → Očisti keš (kategorije iz keša dobijaju boje). Bez SSH-a: pređi mišem preko kartica u `/category/akcioni/` –
+   sjaj treba da bude u boji postera (npr. Matriks zeleno, Dina narandžasto).
+6. Naslovna: tačno jedan `<h1>`, canonical `https://preporukazafilm.com/`; sekcija „Filmske premijere“ sa filmom; klik na
    „Pogledaj trejler“ otvara stranicu filma sa otvorenim trejlerom (`#trejler`). GA4 → DebugView: `cta_click` sa
    `placement: home_premijere` i `cta_type` kartica / procitaj / trejler.
 

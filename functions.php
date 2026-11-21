@@ -118,6 +118,7 @@ require_once get_template_directory() . '/brza-preporuka.php'; // v4.3: Brza pre
 require_once get_template_directory() . '/ads-controller.php';
 require_once get_template_directory() . '/authors.php'; // v4.6: avatar sa inicijalima, fotografija autora, 404 bez postova
 require_once get_template_directory() . '/premijere.php'; // v4.13: sekcija "Filmske premijere" na naslovnoj (polja filma, REST, keš, cron)
+require_once get_template_directory() . '/poster-color.php'; // v4.13: boja postera za sjaj kartice filma (WP-Cron, GD)
 
 
 
