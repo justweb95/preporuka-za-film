@@ -279,8 +279,10 @@
 
   .pzprem-stub-dist-name {
     display: inline-flex;
+    flex-direction: column; /* logo iznad naziva */
     align-items: center;
     justify-content: center;
+    gap: 6px;
     min-height: 40px;
     color: var(--pzprem-paper-ink);
     font-family: "Red Hat Display", sans-serif;

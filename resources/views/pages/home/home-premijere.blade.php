@@ -92,9 +92,11 @@
                 @else
                   <span class="pzprem-stub-dist-name">
                 @endif
+                  {{-- v4.14 (Pavle): logo i naziv zajedno (ranije logo ILI naziv) --}}
                   @if ($f_dist['logo'])
                     <span class="pzprem-stub-logo">{!! $f_dist['logo'] !!}</span>
-                  @else
+                  @endif
+                  @if ($f_dist['name'] !== '')
                     <strong>{{ $f_dist['name'] }}</strong>
                   @endif
                 @if ($f_dist['url'])

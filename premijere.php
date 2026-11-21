@@ -821,14 +821,12 @@ function pzfilm_premiere_distributor( $item, $partner, $h = 40 ) {
     }
     $same = $partner && pzfilm_premiere_same_name( $item['distributor'], $partner['name'] );
     $url  = '' !== $item['distributor_url'] ? $item['distributor_url'] : ( $same ? $partner['url'] : '' );
-    $logo = '';
-    if ( $item['distributor_logo'] ) {
-        $logo = pzfilm_premiere_partner_logo(
-            array( 'name' => '' !== $item['distributor'] ? $item['distributor'] : 'Distributer', 'logo_id' => $item['distributor_logo'] ),
-            $h
-        );
-    } elseif ( $same ) {
-        $logo = pzfilm_premiere_partner_logo( $partner, $h );
+    // Logo i naziv se prikazuju zajedno; kad naziv postoji, alt loga je prazan (da se ime ne čita dva puta).
+    $alt     = '' !== $item['distributor'] ? '' : 'Distributer';
+    $logo_id = $item['distributor_logo'] ? $item['distributor_logo'] : ( $same ? $partner['logo_id'] : 0 );
+    $logo    = $logo_id ? pzfilm_premiere_partner_logo( array( 'name' => $alt, 'logo_id' => $logo_id ), $h ) : '';
+    if ( '' === $alt && '' !== $logo ) {
+        $logo = preg_replace( '/\salt="[^"]*"/', ' alt=""', $logo, 1 ); // filter na sajtu prazan alt menja naslovom stranice
     }
     return array( 'name' => $item['distributor'], 'url' => $url, 'logo' => $logo );
 }

@@ -12,7 +12,7 @@ Plugin „PZ Dodaj film“ se ne menja.
 - Na toj kartici dugme „O filmu“ vodi na „Link ka tekstu“ (blog post), a poster i naslov na stranicu filma.
 - Meta box „Bioskopska premijera“ ima dva nova polja: **Link distributera** i **Logo distributera** (dugme „Izaberi logo“ → biblioteka medija).
   Logo: vodoravni PNG/SVG sa providnom pozadinom, stoji na krem podlozi, visina 40 px (telefon 34 px). Ako logo nije izabran, a distributer je
-  isti kao partner iz Customizer-a, koristi se logo partnera; inače se piše naziv. REST: `meta.pz_cinema_distributor_url`, `meta.pz_cinema_distributor_logo` (ID slike).
+  isti kao partner iz Customizer-a, koristi se logo partnera. Naziv distributera se piše ispod loga (oba vode na link distributera). REST: `meta.pz_cinema_distributor_url`, `meta.pz_cinema_distributor_logo` (ID slike).
 
 ## Posle postavljanja
 

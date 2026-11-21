@@ -650,5 +650,5 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - Istaknuta kartica: poster i naslov → `movie_url` (stranica filma), dugme „O filmu“ (uvek taj natpis) → `url` (`pz_cinema_link` ili film).
 - `pzfilm_premiere_item()` sada vraća i `movie_url`, `today`, `days_left`, `distributor_url`, `distributor_logo`.
 - `pzfilm_premiere_ticket($item)` (kicker, dan, mesec, dan u nedelji, odbrojavanje), `pzfilm_sr_days_word($n)` (dan/dana),
-  `pzfilm_premiere_distributor($item, $partner, $h)` (polja filma, pa partner ako je isti naziv), `pzfilm_premiere_backdrop_attrs($id)`.
+  `pzfilm_premiere_distributor($item, $partner, $h)` (polja filma, pa partner ako je isti naziv; logo i naziv zajedno, alt loga prazan kad postoji naziv – regex, jer filter na sajtu prazan alt menja naslovom stranice), `pzfilm_premiere_backdrop_attrs($id)`.
 - Odbrojavanje zavisi od dana: keš naslovne čisti WP-Cron `pzfilm_premieres_daily` u 00:05 (v4.13), pa natpis ne zastareva.

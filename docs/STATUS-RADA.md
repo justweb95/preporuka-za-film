@@ -45,7 +45,7 @@ v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 
 ## Čeka odluku / otvoreno
 
-- v4.14: logo distributera na live-u još nije izabran; bez loga se piše naziv distributera.
+- v4.14: logo distributera na live-u još nije izabran; logo i naziv se prikazuju zajedno (logo iznad naziva).
 - v4.14 (Pavle): dugme na istaknutoj kartici je uvek „O filmu“ → blog post (Link ka tekstu); poster i naslov → stranica filma. U redu 2–5 filmova cela kartica i dalje vodi na Link ka tekstu (ako je upisan).
 - v4.13: imena glumaca u redu „Komedija sa …“ su u instrumentalu iz srpskog imena (`pz_name_sr`) ako ga glumac ima, inače iz TMDb imena („Benom Stillerom“). Za Fokerove na live-u proveriti tekst posle upisa.
 - v4.13: TMDb plakati su samo JPG (nema WebP na image.tmdb.org); srcset w185/w342/w500.
