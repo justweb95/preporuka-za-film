@@ -6,6 +6,8 @@
 
 @section('content')
   @include('pages.home.home-hero')
+  {{-- v4.13: Filmske premijere (sekcija se ne ispisuje kad nema filmova) --}}
+  @include('pages.home.home-premijere')
   @include('pages.home.home-sub-hero-categories')
   @include('pages.home.home-why-us')
   @include('pages.home.home-pros')

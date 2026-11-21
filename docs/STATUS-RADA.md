@@ -1,22 +1,23 @@
 # Status rada – dokle smo stigli
 
-Poslednje ažuriranje: 16. novembar 2026. Detalji po izmenama su u `DNEVNIK-IZMENA.md`, deploy u `DEPLOY.md`,
+Poslednje ažuriranje: 21. novembar 2026. Detalji po izmenama su u `DNEVNIK-IZMENA.md`, deploy u `DEPLOY.md`,
 tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 ## Gde smo sada
 
 | | |
 |---|---|
-| Poslednja završena runda | **v4.12** (grana `feature/seo-v4.12`, tag `release-v4.12`) |
-| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.12-full.zip` – zamenjuje i Pavlove ručne CSS izmene sa live-a |
+| Poslednja završena runda | **v4.13** (grana `feature/seo-v4.13` iz `release-v4.12.1`, tag `release-v4.13`) – čeka Pavlovo odobrenje izgleda |
+| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.13-full.zip` (sadrži v4.12.1 i v4.12; zamenjuje i Pavlove ručne CSS izmene sa live-a) |
 | Na live-u (po Pavlovoj poruci) | **v4.10.1-full** (16.11.2026. oko 01:00) + Pavlove ručne CSS izmene |
 | Push na GitHub | **nije rađen** ni za jednu rundu (sve je lokalno, grane i tagovi postoje lokalno) |
-| Sledeći korak | Deploy `preporuka-za-film.v4.12.1-full.zip` po `DEPLOY.md` (odeljak v4.12.1; sadrži i v4.12) |
+| Sledeći korak | Pavle pregleda snimke `C:\Users\Pavle\Downloads\pzf-v413-snimci\`; posle odobrenja deploy `v4.13-full.zip` po `DEPLOY.md` (odeljak v4.13), pa film Fokerovi (TMDb 1400336) i polja preko REST-a |
 
 ## Runde (najnovija na vrhu)
 
 | Runda | Tag | Ukratko |
 |---|---|---|
+| v4.13 | `release-v4.13` | „Filmske premijere“ na naslovnoj (0 filmova bez sekcije, 1 istaknuta kartica, 2–5 red); meta box „Bioskopska premijera“ + REST (`pz_cinema_*`); partner u Customizer-u; WP-Cron 00:05 čisti keš naslovne (WP Rocket, LiteSpeed); GA4 `cta_click` `home_premijere`; „Pogledaj trejler“ → `#trejler` otvara trejler na filmu |
 | v4.12 | `release-v4.12` | Pavlove ručne CSS izmene u izvornom kodu; fotografija glumca kao featured image (spoljni TMDb URL, Yoast `#primaryimage`); `&#8211;` u naslovima ispravljen; slike sa potpisom u postu ne izlaze iz kolone; „Koji glumac ti je draži?“ nov izgled sa reflektorima; „Gde gledati“ samo kao prozor + GA4 `watch_open` |
 | v4.12.1 | `release-v4.12.1` | „Koji glumac ti je draži?“ usklađen sa referencom KojiGlumacDrazi.html: fotografija sedišta (Jacob Mejicanos) umesto reflektora, jedan preliv, kartice 3:4 contain, zeleni „ILI“, stanje posle glasanja po referenci |
 | v4.10.1 | `release-v4.10.1` | Traka se raspoređuje po širini trake (container query), čipovi se ne seku od 600 px naviše; traka na telefonu 166 px, Nastavi na kraju reda čipova; Pogodi film: panel samo odmah posle igre, naslov filma se ne čuva, panel preko cele širine, lista do 10 mesta, imena max 20 znakova bez linkova, brisanje upisa u adminu (Alati → Liste najboljih (igre)); Više ili manje: panel preko tamne pozadine iznad reklame; glumac: pločica „Na našem sajtu“ |
@@ -32,6 +33,8 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 ## Brzina
 
+v4.13 (lokalno, naslovna, mobilni, medijana 3, pre → posle sa 4 filma): 92 → 92. CLS 0,004 i pre i posle (hero traka, ne nova sekcija).
+
 v4.12 (lokalno, produkcioni build, mobilni, medijana 3, pre → posle): glumac 91 → 91, film 80 → 89 (veliki šum), post 96 → 95. CLS ≤ 0,029.
 
 ### Poslednje puno merenje (v4.8, mobilni Lighthouse, sa reklamama, medijana 3)
@@ -40,6 +43,10 @@ Početna 92, kategorija 96, film 89, post 96, glumac 92, anketa 92, blog 94. CLS
 v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 
 ## Čeka odluku / otvoreno
+
+- v4.13: dugme na istaknutoj kartici prati isto pravilo kao kartice (O filmu / Pročitaj više / Pročitaj recenziju); referenca 02 ima „Pročitaj više“ jer tamo link vodi na tekst. Ako Pavle hoće uvek „Pročitaj više“, jedna izmena u `home-premijere.blade.php`.
+- v4.13: imena glumaca u redu „Komedija sa …“ su u instrumentalu iz srpskog imena (`pz_name_sr`) ako ga glumac ima, inače iz TMDb imena („Benom Stillerom“). Za Fokerove na live-u proveriti tekst posle upisa.
+- v4.13: TMDb plakati su samo JPG (nema WebP na image.tmdb.org); srcset w185/w342/w500.
 
 - v4.12: referentni dizajn `pzf-dizajn-v412/KojiGlumacDrazi.html` nije bio na disku – „Koji glumac ti je draži?“ je urađen po tekstu zadatka; uskladiti kad Pavle pošalje fajl.
 - v4.12: og:image glumca ostaje slika za deljenje 1200×630 (sadrži fotografiju); ako Pavle hoće čist TMDb portret – jedna izmena u app.blade.php.

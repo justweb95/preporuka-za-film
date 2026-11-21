@@ -619,3 +619,15 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - `img_caption_shortcode_width` → 0; CSS za slike u postu i „Koji glumac ti je draži?“ (`.pzv`) u `resources/styles/pages/pz-v412.css`.
 - GA4 `watch_open` (pz-enhance.js, `data-watch-placement`).
 
+## v4.13 (21.11.2026.)
+
+- `premijere.php`: sekcija „Filmske premijere“. `pzfilm_premieres()` (lista, Europe/Belgrade, filter `pzfilm_premiere_today` samo za testove),
+  `pzfilm_premiere_item()`, `pzfilm_premiere_link()` (natpis dugmeta), `pzfilm_premiere_cast_line()` + `pzfilm_sr_instrumental()` (instrumental imena),
+  `pzfilm_premiere_partner()` (theme_mod `pz_prem_partner_name|logo|url`), `pzfilm_premieres_purge_home()` (WP Rocket + LiteSpeed).
+- Meta na `movie`: `pz_cinema_from`, `pz_cinema_to` (prazno = od + 28 dana), `pz_cinema_distributor`, `pz_cinema_link`, `pz_cinema_blurb` (220).
+  `register_post_meta` sa `show_in_rest`; tip `movie` sada ima `show_in_rest` (filter `register_post_type_args`), blok editor isključen za film.
+- WP-Cron `pzfilm_premieres_daily` (00:05 Beograd, daily, ispravka posle DST); opcija `pzfilm_premieres_last_purge`.
+- Partial `pages/home/home-premijere.blade.php`, CSS `pages/pz-v413.css`. GA4: link sa sopstvenim `data-cta-type` u `[data-pz-cta]` bloku (brza-strip.js).
+- `single-movie.js`: `#trejler` u URL-u otvara prozor sa trejlerom.
+- Filmovi se prave samo kroz AJAX `save_movie` (tmdb_id + javni nonce); admin nema dugme za to.
+

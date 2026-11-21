@@ -1,4 +1,50 @@
-# Deploy – paket v4.12.1
+# Deploy – paket v4.13
+
+**Koristi se SAMO `preporuka-za-film.v4.13-full.zip`** (Desktop) – grana `feature/seo-v4.13`, tag `release-v4.13`
+(napravljena iz `release-v4.12.1`). Paket sadrži sve iz v4.12.1 i v4.12, pa ide i ako oni još nisu postavljeni
+(tada važe i napomene iz odeljaka ispod). Ide tek kad Pavle odobri izgled.
+
+## Šta je novo u v4.13
+
+- Sekcija „Filmske premijere“ na naslovnoj, između hero dela i „Najgledanije kategorije filmova“. Kad nijedan film nema
+  aktivne datume, sekcija se ne ispisuje (naslovna je ista kao pre).
+- Na ekranu za izmenu filma meta box „Bioskopska premijera“ (polja `pz_cinema_from`, `pz_cinema_to`, `pz_cinema_distributor`,
+  `pz_cinema_link`, `pz_cinema_blurb`). Ista polja su u REST-u: `/wp-json/wp/v2/movies/<ID>` → `meta` (samo za prijavljene
+  korisnike koji smeju da menjaju film). Editor filma ostaje klasičan.
+- Partner sekcije: Izgled → Prilagodi → „Filmske premijere – partner“ (naziv, logo, URL). Prazan naziv = nema reda „U saradnji sa …“.
+- WP-Cron `pzfilm_premieres_daily` svakog dana u 00:05 (Beograd) čisti keš naslovne (WP Rocket `rocket_clean_home()`,
+  LiteSpeed `litespeed_purge_url`). Keš naslovne se čisti i kad se promeni neko od ovih polja ili sačuva film sa datumom „od“.
+
+## Posle postavljanja
+
+1. **Keš naslovne.** WP Rocket → Očisti keš, pa LiteSpeed Cache → Purge All (ako plugin nije aktivan: cPanel → LiteSpeed Web
+   Cache Manager → Flush). Otvori naslovnu u privatnom prozoru: sekcije nema dok nijedan film nema datum „od“.
+2. **Provera WP-Cron zadatka.** Otvori bilo koji film u adminu (Filmovi → izmeni) → meta box „Bioskopska premijera“, red
+   „Keš naslovne (WP-Cron pzfilm_premieres_daily) sledeće čišćenje DD.MM.GGGG. 00:05“. Ako piše „nije zakazano“, otvori
+   bilo koju stranicu sajta (zadatak se zakazuje na prvom učitavanju) i proveri ponovo. Sa SSH-om:
+   `wp cron event list --hook=pzfilm_premieres_daily` (next_run_gmt 23:05 zimi, 22:05 leti; recurrence 1 day).
+   Posle prvog izvršavanja u istom redu „poslednje …“ treba da piše `wp-rocket` i/ili `litespeed`.
+3. **Film „Fokerovi – Stiže snajka“ (TMDb 1400336), ako ga nema na sajtu.** Admin nema dugme za dodavanje filma po TMDb ID-ju;
+   filmovi nastaju samo kroz postojeću AJAX akciju `save_movie` (istu koju koristi anketa). Koraci:
+   a) proveri Filmovi → pretraga „Fokerovi“ (ili „Focker“);
+   b) ako ga nema, otvori naslovnu sajta, F12 → Console, i pokreni
+   `fetch(pzfilm_globals.ajaxurl,{method:'POST',body:new URLSearchParams({action:'save_movie',tmdb_id:'1400336',nonce:pzfilm_globals.nonce})}).then(r=>r.json()).then(console.log)`;
+   odgovor `success: true` i `post_url` (lokalno je tako napravljen `/single-movie/fokerovi-stize-snajka/`);
+   c) u adminu na tom filmu popuni „Bioskopska premijera“ (od 25.11.2026., distributer, kratak opis) ili preko REST-a (korak 4).
+4. **Popunjavanje polja preko REST-a (Claude u pregledaču, prijavljen kao admin).** Na bilo kojoj stranici sajta, u Console:
+   `fetch('/wp-admin/admin-ajax.php?action=rest-nonce').then(r=>r.text()).then(n=>fetch('/wp-json/wp/v2/movies/<ID>',{method:'POST',headers:{'Content-Type':'application/json','X-WP-Nonce':n},body:JSON.stringify({meta:{pz_cinema_from:'2026-11-25',pz_cinema_distributor:'…',pz_cinema_blurb:'…'}})})).then(r=>r.json()).then(d=>console.log(d.meta))`
+   Datum je `GGGG-MM-DD`; neispravan datum se upisuje kao prazan, opis se seče na 220 znakova. Posle upisa keš naslovne se čisti sam.
+5. Naslovna: tačno jedan `<h1>`, canonical `https://preporukazafilm.com/`; sekcija „Filmske premijere“ sa filmom; klik na
+   „Pogledaj trejler“ otvara stranicu filma sa otvorenim trejlerom (`#trejler`). GA4 → DebugView: `cta_click` sa
+   `placement: home_premijere` i `cta_type` kartica / procitaj / trejler.
+
+**Vraćanje:** otpakuj backup teme, purge keša. Meta polja `pz_cinema_*`, theme_mod `pz_prem_partner_*` i opcija
+`pzfilm_premieres_last_purge` ne smetaju staroj temi; zakazani `pzfilm_premieres_daily` se briše pri promeni teme, a sa
+starom temom (ista tema, stariji kod) ostaje bez handlera i ne radi ništa.
+
+---
+
+# Deploy – paket v4.12.1 (prethodna runda)
 
 **Koristi se SAMO `preporuka-za-film.v4.12.1-full.zip`** (Desktop) – grana `feature/seo-v4.12.1`, tag `release-v4.12.1`.
 Paket sadrži sve iz v4.12 (i sve ranije), pa ide i ako v4.12 još nije postavljen. Ako v4.12 nije postavljen, važe i sve

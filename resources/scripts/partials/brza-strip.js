@@ -43,7 +43,12 @@ function initCtaTracking() {
   blocks.forEach((b) => {
     const links = b.matches('[data-cta-click]') ? [b] : Array.from(b.querySelectorAll('[data-cta-click]'));
     links.forEach((a) => {
-      a.addEventListener('click', () => ga('cta_click', ctaParams(b, { link: a.textContent.trim().slice(0, 40) })));
+      // a.addEventListener('click', () => ga('cta_click', ctaParams(b, { link: a.textContent.trim().slice(0, 40) })));
+      // v4.13: link može da ima sopstveni data-cta-type (npr. Filmske premijere: kartica / procitaj / trejler).
+      a.addEventListener('click', () => ga('cta_click', ctaParams(b, {
+        link: a.textContent.replace(/\s+/g, ' ').trim().slice(0, 40),
+        ...(a !== b && a.dataset.ctaType ? { cta_type: a.dataset.ctaType } : {}),
+      })));
     });
   });
 }

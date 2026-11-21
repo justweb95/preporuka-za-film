@@ -95,6 +95,15 @@ initPeopleCardGlow();
 loadSimilarMovies();
 loadVersusWidget();
 initPzEnhance();
+openTrailerFromHash();
+
+// v4.13: link "Pogledaj trejler" sa naslovne (Filmske premijere) vodi na /single-movie/<film>/#trejler.
+function openTrailerFromHash() {
+  if (window.location.hash !== '#trejler') return;
+  if (!document.querySelector('.sm-info-cta-trailer') || !document.querySelector('#trailer-modal')) return;
+  // window.openTrailerPopUp se dodeljuje niže u ovom modulu - poziv posle izvršavanja modula.
+  setTimeout(() => { if (typeof window.openTrailerPopUp === 'function') window.openTrailerPopUp(); }, 0);
+}
 
 async function handleFormSubmit(e) {
   // Prevent defult behavior
