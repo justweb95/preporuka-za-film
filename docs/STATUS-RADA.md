@@ -7,16 +7,17 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 | | |
 |---|---|
-| Poslednja završena runda | **v4.13** (grana `feature/seo-v4.13` iz `release-v4.12.1`, tag `release-v4.13`) – čeka Pavlovo odobrenje izgleda |
-| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.13-full.zip` (sadrži v4.12.1 i v4.12; zamenjuje i Pavlove ručne CSS izmene sa live-a) |
-| Na live-u (po Pavlovoj poruci) | **v4.10.1-full** (16.11.2026. oko 01:00) + Pavlove ručne CSS izmene |
+| Poslednja završena runda | **v4.14** (grana `feature/seo-v4.14` iz `release-v4.13`, tag `release-v4.14`) – čeka Pavlovo odobrenje izgleda |
+| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14-full.zip` (sadrži v4.13; preko cPanel-a, Extract + Overwrite u folder teme) |
+| Na live-u | **v4.13-full** (21.11.2026. uveče; prvi put otpremljen stariji v4.13 zip bez `pzfilm_create_movie_from_tmdb()`, pa ponovo ispravan) + plugin „PZ Dodaj film“; Fokerovi dodati (Taramount Film, od 25.11.) |
 | Push na GitHub | **nije rađen** ni za jednu rundu (sve je lokalno, grane i tagovi postoje lokalno) |
-| Sledeći korak | Pavle pregleda snimke `C:\Users\Pavle\Downloads\pzf-v413-snimci\`; posle odobrenja deploy `v4.13-full.zip` po `DEPLOY.md` (odeljak v4.13), pa film Fokerovi (TMDb 1400336) i polja preko REST-a |
+| Sledeći korak | Pavle pregleda snimke `C:\Users\Pavle\Downloads\pzf-v414-snimci\`; posle odobrenja deploy `v4.14-full.zip` po `DEPLOY.md` (odeljak v4.14), pa logo i link distributera za Fokerove |
 
 ## Runde (najnovija na vrhu)
 
 | Runda | Tag | Ukratko |
 |---|---|---|
+| v4.14 | `release-v4.14` | Istaknuta kartica „Filmske premijere“ kao premijerna ulaznica (pozadina filma, nakrivljen poster, odsečak sa datumom, odbrojavanjem i distributerom); polja Link i Logo distributera |
 | v4.13 | `release-v4.13` | Plugin „PZ Dodaj film“ (TMDb ID/link/naslov → film u bazi, zaseban zip); sjaj kartica filma u boji postera + blago uvećanje na hover; hover efekat (traka „O filmu →“, prsten, senka ostalih) na naslovnoj za premijere i kategorije; „Filmske premijere“ na naslovnoj (0 filmova bez sekcije, 1 istaknuta kartica, 2–5 red); meta box „Bioskopska premijera“ + REST (`pz_cinema_*`); partner u Customizer-u; WP-Cron 00:05 čisti keš naslovne (WP Rocket, LiteSpeed); GA4 `cta_click` `home_premijere`; „Pogledaj trejler“ → `#trejler` otvara trejler na filmu |
 | v4.12 | `release-v4.12` | Pavlove ručne CSS izmene u izvornom kodu; fotografija glumca kao featured image (spoljni TMDb URL, Yoast `#primaryimage`); `&#8211;` u naslovima ispravljen; slike sa potpisom u postu ne izlaze iz kolone; „Koji glumac ti je draži?“ nov izgled sa reflektorima; „Gde gledati“ samo kao prozor + GA4 `watch_open` |
 | v4.12.1 | `release-v4.12.1` | „Koji glumac ti je draži?“ usklađen sa referencom KojiGlumacDrazi.html: fotografija sedišta (Jacob Mejicanos) umesto reflektora, jedan preliv, kartice 3:4 contain, zeleni „ILI“, stanje posle glasanja po referenci |
@@ -44,6 +45,7 @@ v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 
 ## Čeka odluku / otvoreno
 
+- v4.14: logo distributera na live-u još nije izabran; bez loga se piše naziv distributera.
 - v4.13: dugme na istaknutoj kartici prati isto pravilo kao kartice (O filmu / Pročitaj više / Pročitaj recenziju); referenca 02 ima „Pročitaj više“ jer tamo link vodi na tekst. Ako Pavle hoće uvek „Pročitaj više“, jedna izmena u `home-premijere.blade.php`.
 - v4.13: imena glumaca u redu „Komedija sa …“ su u instrumentalu iz srpskog imena (`pz_name_sr`) ako ga glumac ima, inače iz TMDb imena („Benom Stillerom“). Za Fokerove na live-u proveriti tekst posle upisa.
 - v4.13: TMDb plakati su samo JPG (nema WebP na image.tmdb.org); srcset w185/w342/w500.

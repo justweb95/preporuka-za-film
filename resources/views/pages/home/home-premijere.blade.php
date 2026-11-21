@@ -33,40 +33,77 @@
       </div>
 
       @if (count($pz_prem) === 1)
-        {{-- Jedan film: istaknuta kartica --}}
+        {{-- v4.13 istaknuta kartica (poster + tekst + red "U bioskope donosi") zamenjena u v4.14 "premijernom ulaznicom":
+             pozadina filma, nakrivljen poster, odsečak sa datumom, odbrojavanjem i distributerom (logo + link). --}}
         @php
           $f = $pz_prem[0];
-          $f_poster = pzfilm_premiere_poster_attrs($f['poster'], '(max-width: 600px) 200px, 260px');
+          $f_poster = pzfilm_premiere_poster_attrs($f['poster'], '(max-width: 600px) 180px, 240px');
+          $f_bg = pzfilm_premiere_backdrop_attrs($f['id']);
           $f_trailer = pzfilm_premiere_trailer_url($f['id']);
-          $f_logo = ($f['distributor'] !== '' && $pz_prem_partner && pzfilm_premiere_same_name($f['distributor'], $pz_prem_partner['name']))
-            ? pzfilm_premiere_partner_logo($pz_prem_partner, 50) : '';
+          $f_ticket = pzfilm_premiere_ticket($f);
+          $f_dist = pzfilm_premiere_distributor($f, $pz_prem_partner, 40);
+          $f_blurb = pzfilm_premiere_blurb($f['id']);
         @endphp
-        <article class="pzprem-feature">
-          <a class="pzprem-feature-poster" href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="kartica" tabindex="-1" aria-hidden="true">
-            <img src="{{ esc_url($f_poster['src']) }}"
-              @if ($f_poster['srcset']) srcset="{{ esc_attr($f_poster['srcset']) }}" sizes="{{ esc_attr($f_poster['sizes']) }}" @endif
-              alt="{{ $f['title'] }} poster" width="342" height="513" loading="lazy" decoding="async">
-          </a>
-          <div class="pzprem-feature-body">
-            <span class="pzprem-badge {{ $f['upcoming'] ? 'is-soon' : 'is-now' }}">{{ $f['badge_long'] }}</span>
-            <h3 class="pzprem-feature-title"><a href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="kartica">{{ $f['title'] }}</a></h3>
-            <p class="pzprem-feature-cast">{{ pzfilm_premiere_cast_line($f) }}</p>
-            @php $f_blurb = pzfilm_premiere_blurb($f['id']); @endphp
-            @if ($f_blurb !== '')
-              <p class="pzprem-feature-blurb">{{ $f_blurb }}</p>
-            @endif
-            <div class="pzprem-feature-actions">
-              <a class="pzprem-btn pzprem-btn--primary" href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="procitaj">{{ $f['label'] }}</a>
-              @if ($f_trailer)
-                <a class="pzprem-btn pzprem-btn--ghost" href="{{ esc_url($f_trailer) }}" data-cta-click data-cta-type="trejler">Pogledaj trejler</a>
+        <article class="pzprem-feature pzprem-ticket {{ $f['upcoming'] ? 'is-soon' : 'is-now' }}"{!! pzfilm_poster_glow_style($f['id'], '--pzprem-tint') !!}>
+          @if ($f_bg)
+            <img class="pzprem-ticket-bg" src="{{ esc_url($f_bg['src']) }}" srcset="{{ esc_attr($f_bg['srcset']) }}"
+              sizes="(max-width: 900px) 100vw, 1280px" alt="" width="1280" height="720" loading="lazy" decoding="async" aria-hidden="true">
+          @endif
+
+          <div class="pzprem-ticket-main">
+            <a class="pzprem-feature-poster" href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="kartica" tabindex="-1" aria-hidden="true">
+              <img src="{{ esc_url($f_poster['src']) }}"
+                @if ($f_poster['srcset']) srcset="{{ esc_attr($f_poster['srcset']) }}" sizes="{{ esc_attr($f_poster['sizes']) }}" @endif
+                alt="{{ $f['title'] }} poster" width="342" height="513" loading="lazy" decoding="async">
+            </a>
+            <div class="pzprem-feature-body">
+              <span class="pzprem-ticket-eyebrow">{{ $f['upcoming'] ? 'Uskoro u bioskopima' : 'Sada u bioskopima' }}</span>
+              <h3 class="pzprem-feature-title"><a href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="kartica">{{ $f['title'] }}</a></h3>
+              <p class="pzprem-feature-cast">{{ pzfilm_premiere_cast_line($f) }}</p>
+              @if ($f_blurb !== '')
+                <p class="pzprem-feature-blurb">{{ $f_blurb }}</p>
               @endif
+              <div class="pzprem-feature-actions">
+                <a class="pzprem-btn pzprem-btn--primary" href="{{ esc_url($f['url']) }}" data-cta-click data-cta-type="procitaj">{{ $f['label'] }}</a>
+                @if ($f_trailer)
+                  <a class="pzprem-btn pzprem-btn--ghost" href="{{ esc_url($f_trailer) }}" data-cta-click data-cta-type="trejler">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+                    Pogledaj trejler
+                  </a>
+                @endif
+              </div>
             </div>
-            @if ($f['distributor'] !== '')
-              <p class="pzprem-distributor">
-                @if ($f_logo)<span class="pzprem-distributor-logo">{!! $f_logo !!}</span>@endif
-                <span>U bioskope donosi <strong>{{ $f['distributor'] }}</strong></span>
-              </p>
+          </div>
+
+          <div class="pzprem-stub">
+            <span class="pzprem-stub-kicker">{{ $f_ticket['kicker'] }}</span>
+            <time class="pzprem-stub-date" datetime="{{ $f_ticket['datetime'] }}">
+              <span class="pzprem-stub-day">{{ $f_ticket['day'] }}</span>
+              <span class="pzprem-stub-month">{{ $f_ticket['month'] }}</span>
+            </time>
+            <span class="pzprem-stub-weekday">{{ $f_ticket['weekday'] }}</span>
+            <span class="pzprem-stub-count">{{ $f_ticket['count'] }}</span>
+            @if ($f_dist)
+              <div class="pzprem-stub-dist">
+                <span class="pzprem-stub-dist-label">U bioskope donosi</span>
+                @if ($f_dist['url'])
+                  <a class="pzprem-stub-dist-name" href="{{ esc_url($f_dist['url']) }}" target="_blank" rel="sponsored noopener" data-cta-click data-cta-type="distributer">
+                @else
+                  <span class="pzprem-stub-dist-name">
+                @endif
+                  @if ($f_dist['logo'])
+                    <span class="pzprem-stub-logo">{!! $f_dist['logo'] !!}</span>
+                  @else
+                    <strong>{{ $f_dist['name'] }}</strong>
+                  @endif
+                @if ($f_dist['url'])
+                  </a>
+                @else
+                  </span>
+                @endif
+              </div>
             @endif
+            <span class="pzprem-stub-code" aria-hidden="true"></span>
           </div>
         </article>
       @else

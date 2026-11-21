@@ -1,3 +1,31 @@
+# Deploy – paket v4.14
+
+**Koristi se SAMO `preporuka-za-film.v4.14-full.zip`** (Desktop) – grana `feature/seo-v4.14`, tag `release-v4.14` (iz `release-v4.13`).
+Sadrži sve iz v4.13. Postavlja se **preko cPanel File Manager-a**: zip u `wp-content/themes/preporuka-za-film/` → Extract u isti folder,
+Overwrite (zip nema korenski folder; NE ide kroz Izgled → Teme → Dodaj). Pre toga obrisati stari zip iz tog foldera, ako postoji.
+Plugin „PZ Dodaj film“ se ne menja.
+
+## Šta je novo u v4.14
+
+- Istaknuta kartica „Filmske premijere“ (kad je na naslovnoj samo 1 film) je „premijerna ulaznica“: pozadina filma, nakrivljen poster,
+  odsečak sa datumom, odbrojavanjem i distributerom. Red sa 2–5 filmova je isti.
+- Meta box „Bioskopska premijera“ ima dva nova polja: **Link distributera** i **Logo distributera** (dugme „Izaberi logo“ → biblioteka medija).
+  Logo: vodoravni PNG/SVG sa providnom pozadinom, stoji na krem podlozi, visina 40 px (telefon 34 px). Ako logo nije izabran, a distributer je
+  isti kao partner iz Customizer-a, koristi se logo partnera; inače se piše naziv. REST: `meta.pz_cinema_distributor_url`, `meta.pz_cinema_distributor_logo` (ID slike).
+
+## Posle postavljanja
+
+1. WP Rocket → Očisti keš, pa LiteSpeed → Purge All.
+2. Proveri da je nova verzija: `https://preporukazafilm.com/wp-content/themes/preporuka-za-film/public/manifest.json` → `css/app.<novi hash>.css`
+   (isti kao u lokalnom `public/manifest.json` iz paketa).
+3. Filmovi → Fokerovi → „Bioskopska premijera“: Link distributera + Logo distributera → Ažuriraj (keš naslovne se čisti sam).
+4. Naslovna u privatnom prozoru: ulaznica desno (telefon: ispod), „Premijera 25 NOV · Sreda · još N dana“, logo vodi na sajt distributera
+   (novi prozor). GA4 DebugView: `cta_click` `placement: home_premijere`, `cta_type: distributer`.
+
+**Vraćanje:** v4.13 paket (ili backup teme) preko cPanel-a, purge keša. Nova meta polja ne smetaju v4.13.
+
+---
+
 # Deploy – paket v4.13
 
 **Koristi se SAMO `preporuka-za-film.v4.13-full.zip`** (Desktop) – grana `feature/seo-v4.13`, tag `release-v4.13`

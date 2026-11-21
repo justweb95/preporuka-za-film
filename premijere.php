@@ -3,7 +3,8 @@
  * v4.13: sekcija "Filmske premijere" na naslovnoj.
  *
  *  - Meta box "Bioskopska premijera" na tipu `movie` (bez novog post type-a).
- *    Ključevi: pz_cinema_from, pz_cinema_to, pz_cinema_distributor, pz_cinema_link, pz_cinema_blurb.
+ *    Ključevi: pz_cinema_from, pz_cinema_to, pz_cinema_distributor, pz_cinema_link, pz_cinema_blurb,
+ *    v4.14: pz_cinema_distributor_url (link distributera), pz_cinema_distributor_logo (ID slike iz medija).
  *    REST: /wp-json/wp/v2/movies/<id> → "meta" (čitanje i upis samo za korisnike koji smeju da menjaju post).
  *  - Partner sekcije: Izgled → Prilagodi → "Filmske premijere – partner" (naziv, logo, URL).
  *  - Logika prikaza: pzfilm_premieres() (Europe/Belgrade), partial pages/home/home-premijere.blade.php.
@@ -29,6 +30,9 @@ function pzfilm_premiere_fields() {
         'pz_cinema_distributor' => 'text',
         'pz_cinema_link'        => 'url',
         'pz_cinema_blurb'       => 'blurb',
+        // v4.14
+        'pz_cinema_distributor_url'  => 'url',
+        'pz_cinema_distributor_logo' => 'image',
     );
 }
 
@@ -46,6 +50,10 @@ function pzfilm_premiere_sanitize( $value, $type ) {
             $value = sanitize_textarea_field( $value );
             $value = trim( preg_replace( '/\s+/u', ' ', $value ) );
             return mb_substr( $value, 0, PZFILM_PREM_BLURB_MAX );
+        case 'image':
+            // v4.14: ID slike iz biblioteke medija; sve ostalo (i 0) = prazno.
+            $id = absint( $value );
+            return ( $id && wp_attachment_is_image( $id ) ) ? (string) $id : '';
         default:
             return sanitize_text_field( $value );
     }
@@ -85,7 +93,7 @@ add_action(
                 'movie',
                 $key,
                 array(
-                    'type'              => 'string',
+                    'type'              => 'string', // i logo (ID slike) je string, kao ostala polja; prazno = nema
                     'single'            => true,
                     'default'           => '',
                     'show_in_rest'      => true,
@@ -153,6 +161,24 @@ function pzfilm_premiere_metabox( $post ) {
             <td><input type="text" id="pz_cinema_distributor" name="pz_cinema_distributor" class="regular-text" value="<?php echo esc_attr( $v['pz_cinema_distributor'] ); ?>"></td>
         </tr>
         <tr>
+            <th><label for="pz_cinema_distributor_url">Link distributera</label></th>
+            <td><input type="url" id="pz_cinema_distributor_url" name="pz_cinema_distributor_url" class="large-text" value="<?php echo esc_attr( $v['pz_cinema_distributor_url'] ); ?>" placeholder="https://">
+                <p class="description">Opciono. Naziv i logo distributera na kartici vode na ovaj link (otvara se u novom prozoru).</p></td>
+        </tr>
+        <tr>
+            <th>Logo distributera</th>
+            <td class="pzfilm-cinema-logo">
+                <?php $logo_id = absint( $v['pz_cinema_distributor_logo'] ); ?>
+                <input type="hidden" id="pz_cinema_distributor_logo" name="pz_cinema_distributor_logo" value="<?php echo $logo_id ? (int) $logo_id : ''; ?>">
+                <span class="pzfilm-cinema-logo-preview" style="display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:64px;padding:6px 10px;margin-right:10px;vertical-align:middle;background:#F4EBDD;border:1px solid #dcdcde;border-radius:6px">
+                    <?php echo $logo_id ? wp_get_attachment_image( $logo_id, 'medium', false, array( 'style' => 'max-height:52px;width:auto;max-width:160px' ) ) : '<em style="color:#8c8f94">nema loga</em>'; ?>
+                </span>
+                <button type="button" class="button pzfilm-cinema-logo-pick">Izaberi logo</button>
+                <button type="button" class="button-link pzfilm-cinema-logo-clear" style="margin-left:8px;color:#b32d2e<?php echo $logo_id ? '' : ';display:none'; ?>">Ukloni</button>
+                <p class="description">Opciono. PNG ili SVG sa providnom pozadinom, vodoravni logo. Na kartici stoji na svetloj (krem) podlozi, visina oko 40 px. Ako je prazno, a distributer je isti kao partner sekcije, koristi se logo partnera.</p>
+            </td>
+        </tr>
+        <tr>
             <th><label for="pz_cinema_link">Link ka tekstu</label></th>
             <td><input type="url" id="pz_cinema_link" name="pz_cinema_link" class="large-text" value="<?php echo esc_attr( $v['pz_cinema_link'] ); ?>" placeholder="npr. link ka našem blog postu o filmu">
                 <p class="description">Opciono. Ako je prazno, link vodi na stranicu filma.</p></td>
@@ -184,6 +210,48 @@ function pzfilm_premiere_state_for( $post_id ) {
     }
     return $item['upcoming'] ? $item['badge'] : 'Sada u bioskopima (do ' . pzfilm_sr_date( $item['to'] ) . ')';
 }
+
+// v4.14: izbor loga distributera iz biblioteke medija (samo na ekranu za izmenu filma).
+add_action(
+    'admin_enqueue_scripts',
+    static function ( $hook ) {
+        if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) || 'movie' !== get_current_screen()->post_type ) {
+            return;
+        }
+        wp_enqueue_media();
+        wp_add_inline_script(
+            'media-editor',
+            <<<'JS'
+jQuery(function ($) {
+  var $cell = $('.pzfilm-cinema-logo');
+  if (!$cell.length) { return; }
+  var $input = $cell.find('#pz_cinema_distributor_logo'), $prev = $cell.find('.pzfilm-cinema-logo-preview'),
+      $clear = $cell.find('.pzfilm-cinema-logo-clear'), frame;
+  $cell.on('click', '.pzfilm-cinema-logo-pick', function (e) {
+    e.preventDefault();
+    if (!frame) {
+      frame = wp.media({ title: 'Logo distributera', library: { type: 'image' }, button: { text: 'Koristi ovaj logo' }, multiple: false });
+      frame.on('select', function () {
+        var a = frame.state().get('selection').first().toJSON();
+        var url = (a.sizes && a.sizes.medium) ? a.sizes.medium.url : a.url;
+        $input.val(a.id);
+        $prev.empty().append($('<img>', { src: url, alt: '', style: 'max-height:52px;width:auto;max-width:160px' }));
+        $clear.show();
+      });
+    }
+    frame.open();
+  });
+  $cell.on('click', '.pzfilm-cinema-logo-clear', function (e) {
+    e.preventDefault();
+    $input.val('');
+    $prev.html('<em style="color:#8c8f94">nema loga</em>');
+    $clear.hide();
+  });
+});
+JS
+        );
+    }
+);
 
 add_action(
     'save_post_movie',
@@ -496,6 +564,10 @@ function pzfilm_premiere_item( $post_id, $today ) {
         'badge_long'  => $upcoming ? 'U bioskopima od ' . pzfilm_premiere_long_date( $from ) : 'Sada u bioskopima',
         'genre'       => pzfilm_premiere_genre( $post_id ),
         'distributor' => (string) get_post_meta( $post_id, 'pz_cinema_distributor', true ),
+        'distributor_url'  => (string) get_post_meta( $post_id, 'pz_cinema_distributor_url', true ),
+        'distributor_logo' => absint( get_post_meta( $post_id, 'pz_cinema_distributor_logo', true ) ),
+        'today'       => $today,
+        'days_left'   => $upcoming ? (int) ( new DateTimeImmutable( $today ) )->diff( new DateTimeImmutable( $from ) )->days : 0,
         'url'         => $link['url'],
         'label'       => $link['label'],
         'poster'      => ltrim( (string) get_post_meta( $post_id, 'poster_path', true ), '/' ),
@@ -692,4 +764,83 @@ function pzfilm_premiere_blurb( $post_id ) {
 function pzfilm_premiere_trailer_url( $post_id ) {
     $v = function_exists( 'pzfilm_movie_video' ) ? pzfilm_movie_video( $post_id ) : null;
     return ( $v && $v['is_trailer'] ) ? get_permalink( $post_id ) . '#trejler' : '';
+}
+
+/* -------------------------------------------------------------------------
+ * v4.14: istaknuta kartica kao "premijerna ulaznica" (pozadina filma, odsečak sa datumom i distributerom).
+ * ---------------------------------------------------------------------- */
+
+/** "dan" / "dana" (1, 21, 31 → dan; ostalo dana; 11 → dana). */
+function pzfilm_sr_days_word( $n ) {
+    $n = abs( (int) $n );
+    return ( 1 === $n % 10 && 11 !== $n % 100 ) ? 'dan' : 'dana';
+}
+
+/**
+ * Podaci za odsečak ulaznice:
+ * ['day' => '25', 'month' => 'NOV', 'weekday' => 'sreda', 'kicker' => 'Premijera', 'count' => 'još 4 dana', 'datetime' => '2026-11-25'].
+ * Na dan premijere: "Premijera", datum "od", count "danas". Posle toga: "U bioskopima do", datum "do", count "od 25. nov.".
+ * Natpis se menja svakog dana; keš naslovne čisti WP-Cron u 00:05.
+ */
+function pzfilm_premiere_ticket( $item ) {
+    $months = array( 1 => 'JAN', 'FEB', 'MAR', 'APR', 'MAJ', 'JUN', 'JUL', 'AVG', 'SEP', 'OKT', 'NOV', 'DEC' );
+    $days   = array( 'nedelja', 'ponedeljak', 'utorak', 'sreda', 'četvrtak', 'petak', 'subota' );
+    $today  = $item['today'] ?? pzfilm_premiere_today();
+    $first  = ! $item['upcoming'] && $item['from'] === $today;
+    $ymd    = ( $item['upcoming'] || $first ) ? $item['from'] : $item['to'];
+    $d      = new DateTimeImmutable( $ymd, new DateTimeZone( PZFILM_PREM_TZ ) );
+    if ( $item['upcoming'] ) {
+        $n      = (int) $item['days_left'];
+        $kicker = 'Premijera';
+        $count  = 1 === $n ? 'sutra' : 'još ' . $n . ' ' . pzfilm_sr_days_word( $n );
+    } elseif ( $first ) {
+        $kicker = 'Premijera';
+        $count  = 'danas';
+    } else {
+        $kicker = 'U bioskopima do';
+        $count  = 'od ' . pzfilm_premiere_short_date( $item['from'] );
+    }
+    return array(
+        'day'      => $d->format( 'j' ),
+        'month'    => $months[ (int) $d->format( 'n' ) ],
+        'weekday'  => $days[ (int) $d->format( 'w' ) ],
+        'kicker'   => $kicker,
+        'count'    => $count,
+        'datetime' => $ymd,
+    );
+}
+
+/**
+ * Distributer za karticu: ['name', 'url', 'logo' => <img> ili '']. Polja filma imaju prednost;
+ * ako ih nema, a distributer je isti kao partner sekcije, uzimaju se logo i URL partnera. null = nema distributera.
+ */
+function pzfilm_premiere_distributor( $item, $partner, $h = 40 ) {
+    if ( '' === $item['distributor'] && ! $item['distributor_logo'] ) {
+        return null;
+    }
+    $same = $partner && pzfilm_premiere_same_name( $item['distributor'], $partner['name'] );
+    $url  = '' !== $item['distributor_url'] ? $item['distributor_url'] : ( $same ? $partner['url'] : '' );
+    $logo = '';
+    if ( $item['distributor_logo'] ) {
+        $logo = pzfilm_premiere_partner_logo(
+            array( 'name' => '' !== $item['distributor'] ? $item['distributor'] : 'Distributer', 'logo_id' => $item['distributor_logo'] ),
+            $h
+        );
+    } elseif ( $same ) {
+        $logo = pzfilm_premiere_partner_logo( $partner, $h );
+    }
+    return array( 'name' => $item['distributor'], 'url' => $url, 'logo' => $logo );
+}
+
+/** Pozadina filma (TMDb backdrop) za karticu: ['src','srcset'] ili null. */
+function pzfilm_premiere_backdrop_attrs( $post_id ) {
+    $b = ltrim( (string) get_post_meta( $post_id, 'backdrop_path', true ), '/' );
+    if ( '' === $b ) {
+        return null;
+    }
+    $base = 'https://image.tmdb.org/t/p/';
+    return array(
+        'src'    => $base . 'w780/' . $b,
+        'srcset' => $base . 'w780/' . $b . ' 780w, ' . $base . 'w1280/' . $b . ' 1280w',
+    );
 }
