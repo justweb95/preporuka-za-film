@@ -71,7 +71,7 @@
         </article>
       @else
         {{-- 2–5 filmova: red kartica --}}
-        <div class="pzprem-row">
+        <div class="pzprem-row pzfx-group">
           @foreach ($pz_prem as $m)
             @php $m_poster = pzfilm_premiere_poster_attrs($m['poster'], '(max-width: 600px) 150px, (max-width: 900px) 170px, 240px'); @endphp
             {{-- v4.13 (Pavle): bez dugmeta ispod filma - cela kartica je link (hover animacija u pz-v413.css).

@@ -1,15 +1,15 @@
-{{-- v4.13: class="single-movie-card movie-card" → + pzfx (hover efekat, pz-card-fx.css), style = boja postera --}}
+{{-- v4.13: hover efekat (klasa pzfx, okvir .pzfx-poster, traka "O filmu") je proban i vraćen na običnu karticu (Pavle: previše
+     pomeranja u kategorijama). Ostaje samo boja sjaja iz postera: style="--pz-poster-glow: #…" (single-movie-card.css). --}}
 <article 
   id="slide{{ $movie_index }}" 
-  class="single-movie-card movie-card pzfx"{!! pzfilm_poster_glow_style($movie_ID) !!}
+  class="single-movie-card movie-card"{!! pzfilm_poster_glow_style($movie_ID, '--pz-poster-glow') !!}
   data-category="{{ $genres }}" 
   data-year="{{ $release_year }}"
   data-movie-id="{{ $movie_ID }}"
   data-rating="{{ $vote_average }}"
   data-imdb-rating="{{ $imdb_rating ?? '' }}">
   
-  {{-- v4.13: <a href="{{ get_permalink($movie_ID) }}"> --}}
-  <a class="pzfx-link" href="{{ get_permalink($movie_ID) }}">
+  <a href="{{ get_permalink($movie_ID) }}">
     {{-- v4.3: dimenzije rezervišu visinu kartice (CLS). v4.5: TMDb veličine po prikazanoj širini (srcset w185/w342
          umesto w300_bestv2); prve dve kartice (LCP) bez lazy i sa fetchpriority=high, ostale lazy. --}}
     @php
@@ -17,8 +17,6 @@
       $pz_idx = (int) ($movie_index ?? 99);
       $pz_eager = $pz_idx >= 1 && $pz_idx <= 2;
     @endphp
-    {{-- v4.13: slika je u okviru .pzfx-poster (hover efekat) --}}
-    <span class="pzfx-poster">
     <img 
       src="https://image.tmdb.org/t/p/w342/{{ $pz_pp }}"
       srcset="https://image.tmdb.org/t/p/w185/{{ $pz_pp }} 185w, https://image.tmdb.org/t/p/w342/{{ $pz_pp }} 342w"
@@ -28,9 +26,7 @@
       width="300" height="450"
       @if($pz_eager) fetchpriority="{{ $pz_idx === 1 ? 'high' : 'auto' }}" @else loading="lazy" @endif decoding="async"
       onerror="this.onerror=null; this.src='{{ asset('images/blog/default-blog.webp') }}'; this.classList.add('image-error');">
-      <span class="pzfx-cta" aria-hidden="true">O filmu <span class="pzfx-cta-arrow">→</span></span>
-    </span>
-    {{-- v4.12 (2): <h2>{{ get_the_title($movie_ID) }}</h2> --}}{{-- v4.13: <h2>{{ pzfilm_plain_title($movie_ID) }}</h2> --}}<h2 class="pzfx-title">{{ pzfilm_plain_title($movie_ID) }}</h2>
+    {{-- v4.12 (2): <h2>{{ get_the_title($movie_ID) }}</h2> --}}<h2>{{ pzfilm_plain_title($movie_ID) }}</h2>
   </a>
   <p>Godina {{ $release_year }}</p>
 

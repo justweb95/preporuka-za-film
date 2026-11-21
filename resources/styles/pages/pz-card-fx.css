@@ -1,5 +1,5 @@
-/* v4.13: hover efekat za SVE kartice filma (Filmske premijere na naslovnoj, partials/single-movie-card
-   – kategorije, pretraga, profil, igre – i "Slični filmovi" iz app/Template/single-card-template.php).
+/* v4.13: hover efekat kartica na naslovnoj: "Filmske premijere" i "Najgledanije kategorije filmova".
+   (Kartice filma u kategorijama, pretrazi, profilu i "Sličnim filmovima" su obične – vidi kraj fajla.)
    Samo CSS, bez JavaScript-a.
 
    Markup:  .pzfx (kartica, opciono style="--pzfx-glow: #boja-postera" i .pzfx--soon za narandžasto)
@@ -104,7 +104,8 @@
 
 /* ---------- hover (miš) ---------- */
 @media (hover: hover) and (pointer: fine) {
-  #main:has(.pzfx:hover) .pzfx:not(:hover) {
+  /* v4.13: ranije #main:has(...) – sada samo unutar iste grupe kartica (.pzfx-group) */
+  .pzfx-group:has(.pzfx:hover) .pzfx:not(:hover) {
     opacity: .45;
     filter: saturate(.4) brightness(.8);
     transform: scale(.96);
@@ -154,19 +155,21 @@
   .pzfx:hover,
   .pzfx:hover .pzfx-poster,
   .pzfx:hover .pzfx-poster img,
-  #main:has(.pzfx:hover) .pzfx:not(:hover) { transform: none !important; }
+  .pzfx-group:has(.pzfx:hover) .pzfx:not(:hover) { transform: none !important; }
   .pzfx-poster::before { display: none; }
   .pzfx-poster::after,
   .pzfx-cta-arrow { animation: none !important; }
   .pzfx:hover .pzfx-cta { transform: none !important; }
 }
 
-/* ---------- standardna kartica filma (partials/single-movie-card, single-card-template.php) ---------- */
+/* v4.13: probano pa vraćeno (Pavle: previše pomeranja u kategorijama) – kartice filma u kategorijama, pretrazi, profilu i
+   "Sličnim filmovima" su obične, samo sjaj u mirovanju ima boju postera (layouts/single-movie-card.css). Stara pravila:
+( ---------- standardna kartica filma (partials/single-movie-card, single-card-template.php) ---------- )
 .single-movie-card.pzfx {
   .pzfx-poster {
     border-radius: 8px;
-    /* zeleni sjaj kartice u mirovanju je ranije bio na samoj slici (filter na .movie-card-poster);
-       slika je sada u okviru sa overflow: hidden, pa je sjaj na okviru */
+    ( zeleni sjaj kartice u mirovanju je ranije bio na samoj slici (filter na .movie-card-poster);
+       slika je sada u okviru sa overflow: hidden, pa je sjaj na okviru )
     filter: drop-shadow(3px 4px 6px #18bf7c);
   }
 
@@ -175,17 +178,76 @@
     filter: none;
   }
 
-  /* dugmad "Preporučujemo / Gledano / Omiljeni" ostaju iznad efekta */
+  ( dugmad "Preporučujemo / Gledano / Omiljeni" ostaju iznad efekta )
   .movie-card-menu-btn-holder { z-index: 6; }
 }
 
-/* "Slični filmovi" (swiffy slider seče sve van kontejnera): mesta za podizanje i sjaj po visini, raspored ostaje isti */
+( "Slični filmovi" (swiffy slider seče sve van kontejnera): mesta za podizanje i sjaj po visini, raspored ostaje isti )
 .sm-similar-movies-carousel .slider-container[data-similar-movies-list] {
-  /* bazno (single-movie.css) je padding 28px 0 10px; ovde 64/44 uz -36/-34 margine = isti položaj kartica */
+  ( bazno (single-movie.css) je padding 28px 0 10px; ovde 64/44 uz -36/-34 margine = isti položaj kartica )
   padding-top: 64px;
   padding-bottom: 44px;
   margin-top: -36px;
   margin-bottom: -34px;
 }
-/* strelice iznad slidera (kontejner se sada penje 36 px ispod zaglavlja) */
+( strelice iznad slidera (kontejner se sada penje 36 px ispod zaglavlja) )
 .sm-similar-movies-nav { position: relative; z-index: 5; }
+*/
+
+/* min-width niske specifičnosti: mobilna pravila iz home-page.css (min-width 180/160 px) ostaju jača */
+.home-category-subhero-card { min-width: 0; }
+
+/* ---------- kartica kategorije na naslovnoj ("Najgledanije kategorije filmova") ----------
+   Ranije pravilo iz home-page.css (zakomentarisano tamo), sada sa okvirom .pzfx-poster. Visinu i dalje daje slika (2:3). */
+.home-category-subhero .home-category-subhero-holder .home-category-subhero-card {
+  position: relative;
+  display: block;
+  border-radius: 10px;
+  text-decoration: none;
+
+  .home-category-subhero-media {
+    border-radius: 10px;
+    border: 1px solid #243A4D;
+    background: #152533;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.01);
+  }
+
+  .home-category-subhero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(6, 19, 30, 0.15) 0%, rgba(6, 19, 30, 0.78) 100%);
+    pointer-events: none;
+  }
+
+  .home-category-subhero-name {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    color: var(--White, #FFF);
+    font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
+    font-size: clamp(16px, .8vw + 10px, 18px);
+    font-style: normal;
+    font-weight: 500;
+    line-height: 132%;
+    transition: transform .5s var(--pzfx-ease, ease);
+  }
+
+  .pzfx-cta { font-size: 14px; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-category-subhero .home-category-subhero-holder .home-category-subhero-card.pzfx:hover {
+    .home-category-subhero-media { border-color: transparent; }
+    .home-category-subhero-name { transform: translateY(-48px); }
+  }
+}
+.home-category-subhero .home-category-subhero-holder .home-category-subhero-card.pzfx:focus-visible .home-category-subhero-name { transform: translateY(-48px); }

@@ -34,9 +34,9 @@ function pzfilm_poster_color( $post_id ) {
 }
 
 /** Atribut style="--pzfx-glow: #…" ili ''. */
-function pzfilm_poster_glow_style( $post_id ) {
+function pzfilm_poster_glow_style( $post_id, $var = '--pzfx-glow' ) {
     $c = pzfilm_poster_color( $post_id );
-    return '' === $c ? '' : ' style="--pzfx-glow: ' . esc_attr( $c ) . '"';
+    return '' === $c ? '' : ' style="' . esc_attr( $var ) . ': ' . esc_attr( $c ) . '"';
 }
 
 function pzfilm_poster_color_enqueue( $post_id ) {
@@ -138,11 +138,22 @@ function pzfilm_poster_color_compute( $post_id ) {
     if ( ! $img ) {
         return null;
     }
+    $hex = pzfilm_image_glow_color( $img );
+    imagedestroy( $img );
+    update_post_meta( $post_id, PZFILM_PCOLOR_META, $hex . '|' . $poster );
+    return $hex;
+}
+
+/**
+ * Najzastupljenija živa boja GD slike kao "#rrggbb" ('' = crno-bela slika).
+ * Pikseli se grupišu po nijansi (24 grupe), težina = zasićenost² × svetlina; pobednička boja se
+ * posvetli/zasiti da sjaj bude vidljiv na tamnoj pozadini.
+ */
+function pzfilm_image_glow_color( $img ) {
     $w = 24;
     $h = 36;
     $small = imagecreatetruecolor( $w, $h );
     imagecopyresampled( $small, $img, 0, 0, 0, 0, $w, $h, imagesx( $img ), imagesy( $img ) );
-    imagedestroy( $img );
 
     $buckets = array();
     $total   = 0.0;
@@ -179,7 +190,6 @@ function pzfilm_poster_color_compute( $post_id ) {
         $l = max( 0.5, min( 0.62, $l ) );
         $hex = pzfilm_hsl_to_hex( $hue, $s, $l );
     }
-    update_post_meta( $post_id, PZFILM_PCOLOR_META, $hex . '|' . $poster );
     return $hex;
 }
 

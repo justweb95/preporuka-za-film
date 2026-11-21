@@ -20,7 +20,9 @@
     height: auto;
     border-radius: 8px;
     border: 1px solid var(--Grey, #22374A);
-    filter: drop-shadow(3px 4px 6px #18bf7c);
+    /* filter: drop-shadow(3px 4px 6px #18bf7c); */
+    /* v4.13: ista jačina, boja iz postera (style="--pz-poster-glow" na kartici; bez izračunate boje zelena) */
+    filter: drop-shadow(3px 4px 6px var(--pz-poster-glow, #18bf7c));
   }
   h2 {
     user-select: none;

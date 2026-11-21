@@ -1,23 +1,18 @@
 <li>
   <article 
     id="slide<?php echo $movie_index; ?>" 
-    class="single-movie-card movie-card pzfx"<?php /* v4.13: + pzfx i boja postera (hover efekat, pz-card-fx.css) */ echo function_exists( 'pzfilm_poster_glow_style' ) ? pzfilm_poster_glow_style( $movie_ID ) : ''; ?>
+    class="single-movie-card movie-card"<?php /* v4.13: boja sjaja iz postera (single-movie-card.css); hover efekat pzfx proban i vraćen */ echo function_exists( 'pzfilm_poster_glow_style' ) ? pzfilm_poster_glow_style( $movie_ID, '--pz-poster-glow' ) : ''; ?>
     data-category="<?php echo $genres; ?>" 
     data-year="<?php echo $release_year; ?>" 
     data-rating="<?php echo $vote_average; ?>">
 
-    <?php /* v4.13: <a href="..."> bez klase, slika bez okvira .pzfx-poster */ ?>
-    <a class="pzfx-link" href="<?php echo get_permalink($movie_ID); ?>">
-      <span class="pzfx-poster">
+    <a href="<?php echo get_permalink($movie_ID); ?>">
       <img 
         src="<?php echo 'https://image.tmdb.org/t/p/w300_and_h450_bestv2/' . ltrim((string) $poster_path, '/'); ?>"
         alt="<?php echo get_the_title($movie_ID); ?> Poster"
         class="movie-card-poster"
         onerror="this.onerror=null; this.src='<?php echo asset('images/blog/default-blog.webp'); ?>'; this.classList.add('image-error');">
-        <span class="pzfx-cta" aria-hidden="true">O filmu <span class="pzfx-cta-arrow">→</span></span>
-      </span>
-      <?php /* v4.13: <h2><?php echo get_the_title($movie_ID); ?></h2> */ ?>
-      <h2 class="pzfx-title"><?php echo get_the_title($movie_ID); ?></h2>
+      <h2><?php echo get_the_title($movie_ID); ?></h2>
     </a>
 
     <p>Godina <?php echo $release_year; ?></p>

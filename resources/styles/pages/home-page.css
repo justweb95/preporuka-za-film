@@ -226,6 +226,7 @@
       gap: 16px;
     }
 
+    /* v4.13: kartica kategorije je u pages/pz-card-fx.css (hover kao "Filmske premijere"); stara pravila:
     .home-category-subhero-card {
       position: relative;
       border-radius: 10px;
@@ -275,6 +276,7 @@
         }
       }
     }
+    */
   }
 
   @media (max-width: 900px) {
