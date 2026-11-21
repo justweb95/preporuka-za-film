@@ -153,3 +153,25 @@
     }
   }
 }
+/* v4.13: blag hover kartice filma (kategorije, pretraga, profil, "Slični filmovi") – samo uvećanje i jači sjaj u boji
+   postera, bez pomeranja okolnih kartica (transform ne menja raspored). */
+.single-movie-card {
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+
+  .movie-card-poster { transition: filter .35s ease; }
+  h2 { transition: color .3s ease; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .single-movie-card:hover {
+    transform: scale(1.05);
+
+    .movie-card-poster { filter: drop-shadow(0 0 14px var(--pz-poster-glow, #18bf7c)); }
+    h2 { color: var(--pz-poster-glow, var(--Green, #18BF7C)); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .single-movie-card,
+  .single-movie-card:hover { transform: none; }
+}

@@ -636,4 +636,7 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
   `app/Template/single-card-template.php`) NEMAJU hover efekat (probano pa vraćeno) – samo `--pz-poster-glow` za boju drop-shadow-a.
 - `poster-color.php`: `pzfilm_poster_color()` / `pzfilm_poster_glow_style($id, $var)` (style="--pzfx-glow" ili "--pz-poster-glow"), `pzfilm_image_glow_color($gd)`, meta `pz_poster_color` = "#rrggbb|poster_path",
   red `pzfilm_poster_color_queue`, WP-Cron `pzfilm_poster_color_batch`, opcija `pzfilm_poster_color_seeded`. Prva verzija hover-a: `pz-v413-hover-arhiva.css` (ne učitava se).
+- `pzfilm_create_movie_from_tmdb( $tmdb_id, $author_id )` (movie_controler.php): jedino mesto koje pravi `movie` post sa TMDb-a; vraća
+  `['post_id','created']` ili WP_Error (`tmdb_not_found`, `tmdb_error`, `invalid_movie`, `insert_failed`). Koriste ga `save_movie` (anketa) i
+  plugin „PZ Dodaj film“ (`wp-content/plugins/pz-dodaj-film/`, kopija u `tools/pz-dodaj-film/`; meni Filmovi → Dodaj sa TMDb-a, WP-CLI `wp pz-film add`).
 

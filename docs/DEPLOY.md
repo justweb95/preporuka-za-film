@@ -20,7 +20,17 @@
   `pzfilm_poster_color_batch`, 30 filmova po prolazu, TMDb slika w92): posle deploy-a se svi filmovi sami stave u red, a dok
   film nema boju kartica ima zeleni sjaj. Za stranice iz keša boja se vidi posle sledećeg čišćenja keša.
 
+- Kartice filma (kategorije, pretraga, profil, „Slični filmovi“) na hover se blago uvećaju (1,05), sjaj u boji postera ojača,
+  naslov dobije tu boju. Okolne kartice se ne pomeraju.
+- **Plugin „PZ Dodaj film“** (zaseban paket `C:\Users\Pavle\Desktop\pz-dodaj-film.zip`): Filmovi → Dodaj sa TMDb-a – upiše
+  se TMDb ID, link sa themoviedb.org ili naslov, plugin povuče sve sa TMDb-a i napravi film (isti podaci kao kad film nastane iz
+  ankete). Film koji već postoji se ne pravi ponovo. Radi samo uz temu v4.13+ (koristi `pzfilm_create_movie_from_tmdb()`).
+  WP-CLI: `wp pz-film add 1400336 967941`. Izvor plugina je i u temi: `tools/pz-dodaj-film/`.
+
 ## Posle postavljanja
+
+0. **Plugin (posle teme).** Plugini → Dodaj novi → Otpremi plugin → `pz-dodaj-film.zip` → Instaliraj → Aktiviraj. U meniju
+   Filmovi se pojavi „Dodaj sa TMDb-a“. Fokerove (TMDb 1400336) dodaj ovde umesto koraka 3 ispod.
 
 1. **Keš naslovne.** WP Rocket → Očisti keš, pa LiteSpeed Cache → Purge All (ako plugin nije aktivan: cPanel → LiteSpeed Web
    Cache Manager → Flush). Otvori naslovnu u privatnom prozoru: sekcije nema dok nijedan film nema datum „od“.

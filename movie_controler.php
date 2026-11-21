@@ -104,6 +104,8 @@ add_action( 'init', 'create_movie_post_type', 0 );
         // Novi filmovi: strože ograničenje (svaki pravi post + do ~25 glumaca kasnije).
         pzfilm_rate_limit_or_die( 'save_movie_create', 30 );
 
+        /* v4.13: pravljenje filma je izdvojeno u pzfilm_create_movie_from_tmdb() (ispod) – isto koristi i plugin „PZ Dodaj film“.
+           Stari kod:
         $data = pzfilm_tmdb_movie_payload( $movie_id );
         if ( is_wp_error( $data ) ) {
             wp_send_json_error( array( 'message' => 'Failed to create movie.' ), 'tmdb_not_found' === $data->get_error_code() ? 404 : 502 );
@@ -167,10 +169,113 @@ add_action( 'init', 'create_movie_post_type', 0 );
             pzfilm_movie_backfill_one( $post_id );
         }
 
+        */
+        $created = pzfilm_create_movie_from_tmdb( $movie_id, get_current_user_id() );
+        if ( is_wp_error( $created ) ) {
+            $code = $created->get_error_code();
+            wp_send_json_error( array( 'message' => 'Failed to create movie.' ), 'tmdb_not_found' === $code ? 404 : ( 'invalid_movie' === $code ? 422 : ( 'tmdb_error' === $code ? 502 : 500 ) ) );
+        }
+        $post_id = $created['post_id'];
+
         wp_send_json_success( array(
             'message'  => 'Movie created successfully!',
             'post_url' => get_permalink( $post_id ),
         ) );
+    }
+
+    /**
+     * v4.13: pravi `movie` post iz TMDb ID-ja (isti podaci kao ranije u save_movie): naslov, opis, žanr (kategorija),
+     * poster, pozadina, ekipa, trejler, dostupnost (pzfilm_movie_backfill_one). Ako film već postoji, ne pravi novi.
+     *
+     * @return array{post_id:int, created:bool}|WP_Error  kodovi: tmdb_not_found, tmdb_error, invalid_movie, insert_failed
+     */
+    function pzfilm_create_movie_from_tmdb( $movie_id, $author_id = 0 ) {
+        $movie_id = absint( $movie_id );
+        if ( ! $movie_id ) {
+            return new WP_Error( 'tmdb_not_found', 'Nedostaje TMDB ID.' );
+        }
+        $existing_movie = get_posts( array(
+            'post_type'   => 'movie',
+            'meta_key'    => 'movie_id',
+            'meta_value'  => $movie_id,
+            'post_status' => 'any',
+            'numberposts' => 1,
+            'fields'      => 'ids',
+        ) );
+        if ( $existing_movie ) {
+            return array( 'post_id' => (int) $existing_movie[0], 'created' => false );
+        }
+
+        $data = pzfilm_tmdb_movie_payload( $movie_id );
+        if ( is_wp_error( $data ) ) {
+            return new WP_Error( 'tmdb_not_found' === $data->get_error_code() ? 'tmdb_not_found' : 'tmdb_error', $data->get_error_message() );
+        }
+        if ( ! empty( $data['adult'] ) || '' === trim( (string) $data['title'] ) || 'Naslov nedostupan' === $data['title'] ) {
+            return new WP_Error( 'invalid_movie', 'Film nema naslov ili je označen kao film za odrasle.' );
+        }
+
+        $names = static function ( $list ) {
+            return array_values( array_filter( array_map( static fn( $p ) => sanitize_text_field( $p['name'] ?? '' ), (array) $list ) ) );
+        };
+
+        $title        = sanitize_text_field( $data['title'] );
+        $content      = sanitize_textarea_field( $data['overview'] );
+        $genres       = sanitize_text_field( $data['genres'] );
+        $watch_link   = esc_url_raw( $data['movie_watch_on']['link'] ?? '' );
+        $video        = $data['video_trailer'];
+
+        if ( ! function_exists( 'wp_create_category' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/taxonomy.php';
+        }
+        $category_id = wp_create_category( $genres );
+        $post_id = wp_insert_post( array(
+            'post_title'     => $title,
+            'post_content'   => $content,
+            'post_status'    => 'publish',
+            'post_type'      => 'movie',
+            'post_author'    => (int) $author_id,
+            'comment_status' => 'open',
+        ) );
+
+        if ( ! $post_id || is_wp_error( $post_id ) ) {
+            return new WP_Error( 'insert_failed', 'Film nije upisan u bazu.' );
+        }
+
+        wp_set_post_categories( $post_id, array( $category_id ) );
+        update_post_meta( $post_id, 'movie_id', $movie_id );
+        update_post_meta( $post_id, 'adult', false );
+        update_post_meta( $post_id, 'backdrop_path', sanitize_text_field( $data['backdrop_path'] ) );
+        update_post_meta( $post_id, 'poster_path', sanitize_text_field( $data['poster_path'] ) );
+        update_post_meta( $post_id, 'budget', (int) $data['budget'] );
+        update_post_meta( $post_id, 'genres', $genres );
+        update_post_meta( $post_id, 'homepage', esc_url_raw( $data['homepage'] ) );
+        update_post_meta( $post_id, 'imdb_id', sanitize_text_field( $data['imdb_id'] ) );
+        update_post_meta( $post_id, 'watch_link', $watch_link );
+        update_post_meta( $post_id, 'production_companies', wp_json_encode( $data['production_companies'] ) );
+        update_post_meta( $post_id, 'release_date', sanitize_text_field( $data['release_date'] ) );
+        update_post_meta( $post_id, 'runtime', (int) $data['runtime'] );
+        update_post_meta( $post_id, 'status', sanitize_text_field( $data['status'] ) );
+        update_post_meta( $post_id, 'tagline', sanitize_text_field( $data['tagline'] ) );
+        update_post_meta( $post_id, 'vote_average', (float) $data['vote_average'] );
+        update_post_meta( $post_id, 'vote_count', (int) $data['vote_count'] );
+        update_post_meta( $post_id, 'director', $names( $data['single_movie_director'] ) );
+        update_post_meta( $post_id, 'cast', $names( $data['single_movie_cast'] ) );
+        update_post_meta( $post_id, 'writing', $names( $data['single_movie_writer'] ) );
+        update_post_meta( $post_id, 'video_trailer', $video ? wp_json_encode( $video ) : '' );
+        update_post_meta( $post_id, 'video_is_trailer', ! empty( $data['video_is_trailer'] ) ? '1' : '0' );
+        update_post_meta( $post_id, 'original_title', sanitize_text_field( $data['original_title'] ) );
+        update_post_meta( $post_id, 'our_recommendations', 'false' );
+
+        // B2: odmah i dostupnost (RS/HR/BA/ME/MK) - isti keširani TMDB odgovor, bez novog poziva.
+        if ( function_exists( 'pzfilm_movie_backfill_one' ) ) {
+            pzfilm_movie_backfill_one( $post_id );
+        }
+        // v4.13: boja postera za sjaj kartice (računa se u pozadini).
+        if ( function_exists( 'pzfilm_poster_color' ) ) {
+            pzfilm_poster_color( $post_id );
+        }
+
+        return array( 'post_id' => (int) $post_id, 'created' => true );
     }
 
     add_action( 'wp_ajax_save_movie', 'save_movie' );
