@@ -166,6 +166,7 @@
     line-height: 1.4;
   }
 
+  /* v4.13 (Pavle): dugme ispod filma - zelena pozadina, bela slova (ranije zelen tekst bez pozadine)
   .pzprem-card-more {
     display: inline-flex;
     align-items: center;
@@ -178,6 +179,25 @@
     text-decoration: none;
 
     &:hover { text-decoration: underline; }
+  } */
+  .pzprem-card-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--Green, #18BF7C);
+    color: #FFF;
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .2s ease;
+
+    &:hover { background: #1FD18A; }
   }
 
   /* ---------- 1 film: istaknuta kartica ---------- */
@@ -268,7 +288,8 @@
     text-decoration: none;
     transition: background-color .2s ease, color .2s ease;
 
-    &.pzprem-btn--primary { background: var(--Green, #18BF7C); color: var(--pzprem-ink); }
+    /* &.pzprem-btn--primary { background: var(--Green, #18BF7C); color: var(--pzprem-ink); } */
+    &.pzprem-btn--primary { background: var(--Green, #18BF7C); color: #FFF; }
     &.pzprem-btn--primary:hover { background: #1FD18A; }
     &.pzprem-btn--ghost { background: transparent; color: var(--Green, #18BF7C); }
     &.pzprem-btn--ghost:hover { background: rgba(24, 191, 124, .12); }
