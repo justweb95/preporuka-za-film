@@ -652,3 +652,18 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - `pzfilm_premiere_ticket($item)` (kicker, dan, mesec, dan u nedelji, odbrojavanje), `pzfilm_sr_days_word($n)` (dan/dana),
   `pzfilm_premiere_distributor($item, $partner, $h)` (polja filma, pa partner ako je isti naziv; logo i naziv zajedno, alt loga prazan kad postoji naziv – regex, jer filter na sajtu prazan alt menja naslovom stranice), `pzfilm_premiere_backdrop_attrs($id)`.
 - Odbrojavanje zavisi od dana: keš naslovne čisti WP-Cron `pzfilm_premieres_daily` u 00:05 (v4.13), pa natpis ne zastareva.
+
+## v4.14 – kampanja Viasat Kino (25.11.2026.)
+
+- `kampanje.php` (require u functions.php posle premijere.php): plaćene kampanje, sve po datumima iz Customizer-a (`pzfilm_premiere_today()`, filter samo za testove).
+  - TV red: meta na `movie` `pz_tv_channel`, `pz_tv_airings` (JSON `[{"start":"…+01:00","pz_tv_premiere":bool}]`), `pz_tv_link`, `pz_tv_blurb`, `pz_tv_sponsored` ("1"); REST kao `pz_cinema_*`.
+    `pzfilm_tv_row()`, `pzfilm_tv_item()`, `pzfilm_tv_badge()` (termin pre 06:00 = noć prethodnog dana), theme_mod `pz_tv_row_*`. Partial `pages/home/home-premijere-tv.blade.php`.
+  - Sponzor žanra: theme_mod `pz_gs_*` (kategorija, slike 1–4 + 2x, URL, interni link, alt, od, do, kampanja), `pzfilm_genre_sponsor($term)`, `pzfilm_genre_sponsor_img()`,
+    partial `placements/zanr-sponzor.blade.php` (bez `.ad-slot`, pa ga ad-fallback.js ne dira).
+  - Post: `pz_sponsored`, `pz_sponsor_with`, `pz_sponsor_domain`, `pzfilm_sponsored_label()`, `pzfilm_sponsored_rel()` (WP_HTML_Tag_Processor, the_content 99).
+  - Keš: `?_ppp=` → DONOTCACHEPAGE + LiteSpeed no-cache; `pzfilm_campaign_purge_all()` na dan početka / dan posle kraja sponzora i pri čuvanju u Prilagodi.
+  - Uvoz: `pzfilm_tv_import()`, `pzfilm_tv_parse_csv()`; PZ SEO alati → 5; `wp pz import-tv <fajl> [--yes]`.
+- `brza-strip.js`: `ctaParams()` dodaje `campaign`/`creative` iz `data-cta-campaign`/`data-cta-creative`; link pripada najbližem `[data-pz-cta]`; `cta_view` i za visoke blokove.
+- CSS `pages/pz-v414-kampanja.css`. Dokumentacija kampanje: `docs/kampanja-viasatkino-dec2026.md`.
+- Lokalno testiranje datuma: `wp-content/mu-plugins/pz-test-datum.php` (NIJE u temi): kolačić ili `?pz_test_today=YYYY-MM-DD`.
+- Blade: URL sa query stringom u href ide kao `{!! esc_url(...) !!}` (sa `{{ }}` se `&#038;` escapuje dvaput).

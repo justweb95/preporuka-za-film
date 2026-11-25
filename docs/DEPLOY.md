@@ -1,4 +1,48 @@
-# Deploy – paket v4.14
+# Deploy – paket v4.14 (premijerna ulaznica + kampanja Viasat Kino)
+
+**Koristi se SAMO `preporuka-za-film.v4.14-full.zip`** (Desktop, napravljen 25.11.2026) – grana `feature/seo-v4.14`, tag `release-v4.14`.
+Sadrži sve iz v4.13, premijernu ulaznicu (opis ispod) i kampanju Viasat Kino. Stari v4.14 zip od 21.11. se više ne koristi
+(stari tag je sačuvan kao `release-v4.14-ulaznica`). Postavljanje isto kao ispod (cPanel → Extract + Overwrite u folder teme).
+Kampanja se sama uključuje 1.12.2026 i isključuje po datumima iz podešavanja; ništa se ne pali ručno.
+Detalji kampanje, GA4 i izveštaj: `docs/kampanja-viasatkino-dec2026.md`.
+
+## Kampanja Viasat Kino – posle postavljanja (redom)
+
+1. **Keš.** WP Rocket → Očisti keš, pa LiteSpeed → Purge All.
+2. **Filmovi koji nedostaju.** Filmovi → Dodaj sa TMDb-a („PZ Dodaj film“), upiši TMDb ID → „Dodaj na sajt“. Spisak (TMDb ID):
+   2 Guns 136400, American Pie 2105, The Rundown 10159, Krampus 287903, Anna Karenina 96724, Love Actually 508,
+   Shakespeare in Love 1934, Van Helsing 7131, Bridesmaids 55721, Blade Runner 2049 335984, Elysium 68724.
+   Film koji već postoji alat označava sa „Već je na sajtu“ i ne pravi ga ponovo (lokalno je postojao samo Blade Runner 2049).
+   Bez SSH-a nema WP-CLI; ako ima: `wp pz-film add 136400 2105 10159 287903 96724 508 1934 7131 55721 335984 68724`.
+3. **Uvoz TV termina.** Alati → PZ SEO alati → „5. Uvoz TV termina“ → izaberi `docs/viasatkino-dec2026-termini.json`
+   (iz paketa ili sa Desktop-a) → „Pregled (dry-run)“: svih 11 treba da bude „spremno“, „nema na sajtu“ = korak 2 → „Upiši poslednji pregledani fajl“.
+   Kad klijent potvrdi sporne termine (Elysium 23:50 ili 23:00, Blade Runner 2049 da ili ne), menja se samo fajl i uvoz se ponovi.
+4. **Podešavanja** (Izgled → Prilagodi):
+   - „Filmske premijere – TV red“: Naslov reda „Praznični blokbasteri na Viasat Kinu“, Naziv sponzora „Viasat Kino“, Logo sponzora
+     (kad stigne `logo-viasat-kino.png`; do tada prazno = naziv kao tekst), URL sponzora prazan dok klijent ne pošalje link,
+     Datum od 2026-12-01, Datum do 2027-01-04, Oznaka kampanje `viasatkino_dec2026` → Objavi.
+   - „Sponzor žanra“: Kategorija Akcioni, Slika 1 = `C:\Users\Pavle\Downloads\tvkino-materijal\za-sajt\viasat-kino-praznicni-blokbasteri-226x338.webp`
+     (WebP 24 KB, isti baner kao JPG od 99 KB), Slika 1 (2x) prazno (klijent nije poslao 452×676), URL sponzora prazan,
+     Sponzorisani tekst prazno (= najnoviji post označen kao sponzorisan) ili link posta iz tačke C, Alt „Viasat Kino praznični blokbasteri“,
+     Datum od 2026-12-01, Datum do 2026-12-31, Oznaka kampanje `viasatkino_dec2026` → Objavi.
+   - Čuvanje u Prilagodi čisti ceo keš (WP Rocket + LiteSpeed). Kad stigne link sponzora, upisuje se u oba „URL sponzora“; baner tada sam dobija UTM.
+5. **Public Post Preview** (dodatak sa wordpress.org): Dodaci → Dodaj novi → „Public Post Preview“ → Instaliraj → Aktiviraj.
+   Na nacrtu posta: „Omogući javni pregled“ → link ide klijentu. Tema ove URL-ove (`?_ppp=`) ne kešira (DONOTCACHEPAGE,
+   `X-LiteSpeed-Cache-Control: no-cache`, proveri: Network → zaglavlje odgovora). WP Rocket ionako ne kešira URL-ove sa nepoznatim
+   parametrima; u LiteSpeed-u nije potreban dodatni izuzetak jer tema šalje no-cache.
+6. **Sponzorisani tekst** (urednik, kad tekst bude spreman): novi post → meta box „Sponzorisano“ (desno): ✓ Sponzorisani tekst,
+   Saradnja „u saradnji sa Viasat Kinom“, Domen sponzora (npr. domen sa linka klijenta). Oznaka ostaje trajno.
+7. **GA4 pre 1.12.** Admin → Custom definitions → Create custom dimension: Event scope, parametar `campaign` (naziv „Kampanja“).
+   `placement` i `cta_type` treba da već postoje; ako ne postoje, napraviti i njih. Opciono `creative` (redni broj slike banera).
+8. **1.12. ujutru** (posle 00:05): naslovna i `/category/akcioni/` u privatnom prozoru. Tema tog dana sama čisti ceo keš
+   (WP-Cron `pzfilm_premieres_daily`, i 1.1.2027 kad baner nestaje). Ako WP-Cron ne radi: ručno WP Rocket + LiteSpeed purge 1.12. i 1.1.
+   GA4 DebugView: `cta_view` `placement: zanr_sponzor`, `campaign: viasatkino_dec2026`; na naslovnoj `placement: home_tv`.
+
+**Vraćanje kampanje bez vraćanja teme:** u Prilagodi isprazniti „Datum od“ u oba odeljka (ili kategoriju sponzora) → Objavi.
+
+---
+
+# Deploy – paket v4.14 (prvi zip od 21.11, samo premijerna ulaznica; opis ostaje za referencu)
 
 **Koristi se SAMO `preporuka-za-film.v4.14-full.zip`** (Desktop) – grana `feature/seo-v4.14`, tag `release-v4.14` (iz `release-v4.13`).
 Sadrži sve iz v4.13. Postavlja se **preko cPanel File Manager-a**: zip u `wp-content/themes/preporuka-za-film/` → Extract u isti folder,

@@ -1,23 +1,24 @@
 # Status rada – dokle smo stigli
 
-Poslednje ažuriranje: 21. novembar 2026. Detalji po izmenama su u `DNEVNIK-IZMENA.md`, deploy u `DEPLOY.md`,
+Poslednje ažuriranje: 25. novembar 2026. Detalji po izmenama su u `DNEVNIK-IZMENA.md`, deploy u `DEPLOY.md`,
 tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 ## Gde smo sada
 
 | | |
 |---|---|
-| Poslednja završena runda | **v4.14** (grana `feature/seo-v4.14` iz `release-v4.13`, tag `release-v4.14`) – čeka Pavlovo odobrenje izgleda |
-| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14-full.zip` (sadrži v4.13; preko cPanel-a, Extract + Overwrite u folder teme) |
-| Na live-u | **v4.13-full** (21.11.2026. uveče; prvi put otpremljen stariji v4.13 zip bez `pzfilm_create_movie_from_tmdb()`, pa ponovo ispravan) + plugin „PZ Dodaj film“; Fokerovi dodati (Taramount Film, od 25.11.) |
-| Push na GitHub | **nije rađen** ni za jednu rundu (sve je lokalno, grane i tagovi postoje lokalno) |
-| Sledeći korak | Pavle pregleda snimke `C:\Users\Pavle\Downloads\pzf-v414-snimci\`; posle odobrenja deploy `v4.14-full.zip` po `DEPLOY.md` (odeljak v4.14), pa logo i link distributera za Fokerove |
+| Poslednja završena runda | **v4.14 + kampanja Viasat Kino** (grana `feature/seo-v4.14`, tag `release-v4.14` pomeren na kampanju; stari tag `release-v4.14-ulaznica`) – čeka Pavlovo odobrenje izgleda |
+| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14-full.zip` od 25.11. (ulaznica + kampanja; zamenio zip od 21.11.) |
+| Na live-u | **v4.13-full** + plugin „PZ Dodaj film“; Fokerovi dodati |
+| Push na GitHub | **nije rađen** ni za jednu rundu |
+| Sledeći korak | Pavle pregleda `C:\Users\Pavle\Downloads\pzf-v414-snimci\` (kampanja-*, za-klijenta\); posle odobrenja deploy po `DEPLOY.md` (odeljak „Kampanja Viasat Kino“) **pre 1.12.2026**, GA4 dimenzija `campaign` |
 
 ## Runde (najnovija na vrhu)
 
 | Runda | Tag | Ukratko |
 |---|---|---|
-| v4.14 | `release-v4.14` | Istaknuta kartica „Filmske premijere“ kao premijerna ulaznica (pozadina filma, nakrivljen poster, odsečak sa datumom, odbrojavanjem i distributerom); polja Link i Logo distributera |
+| v4.14 kampanja | `release-v4.14` | Kampanja Viasat Kino: TV red u „Filmske premijere“ (`pz_tv_*`, uvoz termina), sponzor žanra „akcioni“ (baner 226×338 na svim mestima, bez AdSense-a), oznaka sponzorisanog posta + `rel=sponsored`, no-cache za Public Post Preview, GA4 `home_tv` / `zanr_sponzor` + `campaign` |
+| v4.14 | `release-v4.14-ulaznica` | Istaknuta kartica „Filmske premijere“ kao premijerna ulaznica (pozadina filma, nakrivljen poster, odsečak sa datumom, odbrojavanjem i distributerom); polja Link i Logo distributera |
 | v4.13 | `release-v4.13` | Plugin „PZ Dodaj film“ (TMDb ID/link/naslov → film u bazi, zaseban zip); sjaj kartica filma u boji postera + blago uvećanje na hover; hover efekat (traka „O filmu →“, prsten, senka ostalih) na naslovnoj za premijere i kategorije; „Filmske premijere“ na naslovnoj (0 filmova bez sekcije, 1 istaknuta kartica, 2–5 red); meta box „Bioskopska premijera“ + REST (`pz_cinema_*`); partner u Customizer-u; WP-Cron 00:05 čisti keš naslovne (WP Rocket, LiteSpeed); GA4 `cta_click` `home_premijere`; „Pogledaj trejler“ → `#trejler` otvara trejler na filmu |
 | v4.12 | `release-v4.12` | Pavlove ručne CSS izmene u izvornom kodu; fotografija glumca kao featured image (spoljni TMDb URL, Yoast `#primaryimage`); `&#8211;` u naslovima ispravljen; slike sa potpisom u postu ne izlaze iz kolone; „Koji glumac ti je draži?“ nov izgled sa reflektorima; „Gde gledati“ samo kao prozor + GA4 `watch_open` |
 | v4.12.1 | `release-v4.12.1` | „Koji glumac ti je draži?“ usklađen sa referencom KojiGlumacDrazi.html: fotografija sedišta (Jacob Mejicanos) umesto reflektora, jedan preliv, kartice 3:4 contain, zeleni „ILI“, stanje posle glasanja po referenci |
@@ -44,6 +45,12 @@ Početna 92, kategorija 96, film 89, post 96, glumac 92, anketa 92, blog 94. CLS
 v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 
 ## Čeka odluku / otvoreno
+
+- Kampanja: klijent šalje link (URL sponzora u oba odeljka Prilagodi), logo `logo-viasat-kino.png` (do tada naziv kao tekst), Instagram nalog;
+  potvrda termina Elysium (23:50 ili 23:00) i Blade Runner 2049 1.1. Varijante banera 1–4 nisu stigle (snimak „četiri različita“ preskočen; rotacija proverena).
+- Kampanja: American Pie je na sajtu „Mangupi overavaju maturu“ (TMDb srpski naslov), klijent piše „Američka pita“ – promena naslova filma u adminu je Pavlova odluka (URL ostaje).
+- Kampanja: plakati iz materijala se ne koriste u kartici (kartice koriste TMDb poster kao bioskopski red: 2:3, srcset); mogu u sponzorisani tekst.
+- Lokalno: `wp-content/mu-plugins/pz-test-datum.php` (lažni datum za pregled) i lokalni podaci kampanje ostaju dok Pavle ne odobri; posle obrisati mu-plugin.
 
 - v4.14: logo distributera na live-u još nije izabran; logo i naziv se prikazuju zajedno (logo iznad naziva).
 - v4.14 (Pavle): dugme na istaknutoj kartici je uvek „O filmu“ → blog post (Link ka tekstu); poster i naslov → stranica filma. U redu 2–5 filmova cela kartica i dalje vodi na Link ka tekstu (ako je upisan).

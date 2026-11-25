@@ -1,0 +1,167 @@
+/* v4.14 (kampanja Viasat Kino): TV red u "Filmske premijere", sponzor žanra na kategoriji, oznaka sponzorisanog posta.
+   Markup: pages/home/home-premijere-tv.blade.php, placements/zanr-sponzor.blade.php, single-blog-content.blade.php.
+   Kartice TV reda koriste iste klase kao bioskopski red (pz-v413.css, pz-card-fx.css); ovde su samo razlike. */
+
+/* ---------- A. TV red ---------- */
+.home-premijere {
+  .pzprem-tv {
+    margin-top: 56px;
+  }
+
+  &.is-tv-only .pzprem-tv {
+    margin-top: 0;
+  }
+
+  .pzprem-tv-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 20px;
+  }
+
+  /* u stilu podnaslova sekcije (Red Hat Display, svetla boja), levo */
+  .pzprem-tv-title {
+    margin: 0;
+    color: #D6E4EC;
+    font-family: "Red Hat Display", sans-serif;
+    font-size: clamp(16px, 1vw + 9px, 20px);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: left;
+  }
+
+  .pzprem-tv-sponsor {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 28px;
+  }
+
+  .pzprem-tv-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: #FFF;
+    text-decoration: none;
+  }
+
+  a.pzprem-tv-brand:hover .pzprem-tv-brand-name,
+  a.pzprem-tv-brand:focus-visible .pzprem-tv-brand-name {
+    text-decoration: underline;
+  }
+
+  .pzprem-tv-logo {
+    display: block;
+    height: 24px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+  }
+
+  .pzprem-tv-brand-name {
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .01em;
+  }
+
+  /* mala oznaka plaćenog mesta */
+  .pzprem-tv-label {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid rgba(214, 228, 236, .35);
+    border-radius: 4px;
+    color: #9FB3C1;
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* natpis termina može da ide u dva reda ("Premijera 24. dec." / "u 21:00"), da se ne seče na 150 px */
+  .pzprem-card-poster .pzprem-badge--tv {
+    white-space: normal;
+    text-overflow: clip;
+    text-align: left;
+  }
+
+  .pzprem-card-channel {
+    display: block;
+    margin-top: 4px;
+    color: #D6E4EC;
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  /* naslov kartice je h4 u TV redu (h3 je naslov reda) - isti izgled kao h3 bioskopskog reda */
+  h4.pzprem-card-title {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 600px) {
+    .pzprem-tv { margin-top: 40px; }
+    .pzprem-tv-head { margin-bottom: 16px; }
+    .pzprem-tv-label { font-size: 10px; padding: 3px 6px; }
+  }
+}
+
+/* ---------- B. Sponzor žanra (kartica 226×338 među filmovima) ---------- */
+.category-list .category-list-holder .pz-sponsor-card {
+  .pz-sponsor-box {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+  }
+
+  .pz-sponsor-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* oznaka "Reklama" ispod banera, u stilu linka "Reklamirajte se kod nas" ispod ostalih reklama */
+  .pz-ad-label {
+    margin: 8px 0 0;
+    color: var(--Light, #EDFEEC);
+    opacity: .7;
+    font-family: 'Red Hat Display', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: .04em;
+    text-align: center;
+  }
+}
+
+/* ---------- C. Sponzorisani post: oznaka odmah ispod potpisa autora ---------- */
+.single_blog_content_header:has(.sb_sponsored) {
+  flex-wrap: wrap;
+}
+
+.single_blog_content_header .sb_sponsored {
+  order: 10;
+  flex: 1 0 100%;
+  margin: -4px 0 0;
+  color: #F5B98F;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  /* telefon/tablet: dugmad za deljenje idu u poseban red, pa oznaka ostaje odmah ispod potpisa (redosled iz HTML-a) */
+  .single_blog_content_header .sb_sponsored { order: 0; font-size: 13px; margin-top: -2px; }
+}

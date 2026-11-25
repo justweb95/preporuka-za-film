@@ -1,0 +1,191 @@
+{
+  "kampanja": "viasatkino_dec2026",
+  "izvor": "Viasat Kino - filmski naslovi.xlsx i VK Holiday Blockbusters on Viasat Kino SRP.docx (tvkino-materijal), ciklus Holiday Blockbusters 19.12.2026 - 3.1.2027. Vreme je beogradsko. Kad klijent potvrdi sporne termine, menja se samo ovaj fajl i ponovi se uvoz (Alati > PZ SEO alati > 5, ili wp pz import-tv).",
+  "filmovi": [
+    {
+      "tmdb_id": 136400,
+      "naslov": "2 Guns (2013) / 2 pištolja",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2026-12-20 21:00",
+          "premijera": false
+        },
+        {
+          "datum": "2027-01-04 21:00",
+          "premijera": false
+        }
+      ],
+      "link": "",
+      "opis": "Dva okorela kriminalca upadaju u nevolju sa američkom graničnom patrolom, nakon sastanka sa meksičkim narko-bosom, a onda počinju da se ređaju novi događaji.",
+      "placeno": true,
+      "napomena": "Repriza 4.1. samo u tabeli"
+    },
+    {
+      "tmdb_id": 2105,
+      "naslov": "American Pie (1999) / Američka pita",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2026-12-21 21:00",
+          "premijera": false
+        }
+      ],
+      "link": "",
+      "opis": "U ovoj zanimljivoj komediji, grupa prijatelja na završnoj godini srednje škole pravi pakt da će da izgubi nevinost do dana održavanja maturske večeri. U njihovim očajničkim pokušajima da ispune svoju misiju, oni dolaze i do nekih značajnih otkrića o njima samima, o njihovim prijateljima, poimanju ljubavi i o suprotnom polu.",
+      "placeno": true,
+      "napomena": "Opis doslovno iz tabele; duži je od 220 znakova, pa ga uvoz skraćuje na celu reč. Na sajtu (TMDb) film se zove Mangupi overavaju maturu."
+    },
+    {
+      "tmdb_id": 10159,
+      "naslov": "The Rundown (2003) / Dobrodošli u džunglu",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2026-12-22 23:20",
+          "premijera": false
+        },
+        {
+          "datum": "2027-01-01 23:00",
+          "premijera": false
+        }
+      ],
+      "link": "",
+      "opis": "Stručnjak za pronalaženje stvari biva poslat u Amazon da pronađe nestalog sina svog šefa.",
+      "placeno": true,
+      "napomena": "Repriza 1.1. samo u tekstu"
+    },
+    {
+      "tmdb_id": 287903,
+      "naslov": "Krampus (2015) / Krampus – ukleti Božić",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2026-12-23 21:00",
+          "premijera": true
+        }
+      ],
+      "link": "",
+      "opis": "",
+      "placeno": true,
+      "napomena": "Samo u tekstu, nema ga u tabeli ni plakata u materijalu (poster sa TMDb-a). Opis prazan = skraćeni opis filma sa sajta."
+    },
+    {
+      "tmdb_id": 96724,
+      "naslov": "Anna Karenina (2012) / Ana Karenjina",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2026-12-24 21:00",
+          "premijera": true
+        }
+      ],
+      "link": "",
+      "opis": "Kraj 19. veka, rusko visoko društvo. Sa 18 godina, smerna i elegantna pripadnica visokog društva, Ana Karenjina, obećana je uglednom državniku, grofu Alekseju Aleksandroviču Karenjinu. Njen novi suprug je 20 godina stariji od nje i, iako mlada žena ne gaji ljubav prema svom prilično dosadnom i hladnom mužu, ona mu rađa sina.",
+      "placeno": true,
+      "napomena": "Opis doslovno iz tabele; duži je od 220 znakova, pa ga uvoz skraćuje na celu reč."
+    },
+    {
+      "tmdb_id": 508,
+      "naslov": "Love Actually (2003) / U stvari ljubav",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2026-12-24 23:45",
+          "premijera": false
+        },
+        {
+          "datum": "2027-01-02 21:00",
+          "premijera": false
+        }
+      ],
+      "link": "",
+      "opis": "Ovaj film prati ljubavne veze osam parova i analizira njihove ljubavne priče smeštene u hektičnih mesec dana pred Božić.",
+      "placeno": true,
+      "napomena": ""
+    },
+    {
+      "tmdb_id": 1934,
+      "naslov": "Shakespeare in Love (1998) / Zaljubljeni Šekspir",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2026-12-25 02:45",
+          "premijera": false
+        }
+      ],
+      "link": "",
+      "opis": "Leto je 1593. godine, a zvezda londonskog teatra u usponu, Vilijem Šekspir se suočio sa neprijateljem od kojeg svi pisci strepe: blokadom u pisanju. Dok se veliki Elizabetanski period zabave pred njim odvija, Vil apsolutno nema inspiraciju. Ono što je Vilu potrebna je muza, i u izuzetnom trenutku u kome život imitira umetnost, pronalazi je i zaljubljuje se u ženu koja ga uvuče u sopstvenu dramatičnu ljubavnu avanturu.",
+      "placeno": true,
+      "napomena": "Noć između 24. i 25.12. Opis doslovno iz tabele; duži je od 220 znakova, pa ga uvoz skraćuje na celu reč."
+    },
+    {
+      "tmdb_id": 7131,
+      "naslov": "Van Helsing (2004)",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2026-12-25 21:00",
+          "premijera": true
+        },
+        {
+          "datum": "2026-12-28 23:40",
+          "premijera": false
+        },
+        {
+          "datum": "2027-01-03 23:00",
+          "premijera": false
+        }
+      ],
+      "link": "",
+      "opis": "U Transilvaniji iz 19. veka, lovac na čudovišta Abraham van Helsing lovi besmrtnog Drakulu i druge mračne sile, uz pomoć Ane Valerijus.",
+      "placeno": true,
+      "napomena": "Repriza 3.1. samo u tekstu"
+    },
+    {
+      "tmdb_id": 55721,
+      "naslov": "Bridesmaids (2011) / Deveruše",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2026-12-27 21:00",
+          "premijera": false
+        }
+      ],
+      "link": "",
+      "opis": "Takmičenje između kume i deveruše oko toga ko je najbolja drugarica mlade preti da preokrene život nezaposlenog poslastičara.",
+      "placeno": true,
+      "napomena": ""
+    },
+    {
+      "tmdb_id": 335984,
+      "naslov": "Blade Runner 2049 (2017) / Istrebljivač 2049",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2027-01-01 21:00",
+          "premijera": false
+        }
+      ],
+      "link": "",
+      "opis": "",
+      "placeno": true,
+      "napomena": "ČEKA POTVRDU KLIJENTA: samo u tekstu, gde piše Istrebljivač 2. Nema plakata u materijalu (poster sa TMDb-a). Ako klijent ne potvrdi, ukloni ovaj film iz fajla i na filmu obriši termine (meta box TV premijera)."
+    },
+    {
+      "tmdb_id": 68724,
+      "naslov": "Elysium (2013) / Elizijum",
+      "kanal": "Viasat Kino",
+      "termini": [
+        {
+          "datum": "2027-01-02 23:50",
+          "premijera": false
+        }
+      ],
+      "link": "",
+      "opis": "Godine 2154, veoma bogati ljudi žive na svemirskoj stanici, dok ostatak stanovništva boravi na razorenoj Zemlji. Čovek preuzima misiju koja bi mogla doneti jednakost.",
+      "placeno": true,
+      "napomena": "ČEKA POTVRDU KLIJENTA: tabela kaže 23:50, tekst 23:00. U fajlu je 23:50 (tabela)."
+    }
+  ]
+}

@@ -12,8 +12,15 @@ function ga(eventName, params) {
   } catch (e) { /* merenje ne sme da pokvari stranicu */ }
 }
 
+// function ctaParams(el, extra = {}) {
+//   return { placement: el.dataset.pzCta || '', cta_type: el.dataset.ctaType || 'dugme', ...extra };
+// }
+// v4.14 (kampanja): campaign (data-cta-campaign) i creative (data-cta-creative, redni broj slike banera) samo kad postoje.
 function ctaParams(el, extra = {}) {
-  return { placement: el.dataset.pzCta || '', cta_type: el.dataset.ctaType || 'dugme', ...extra };
+  const p = { placement: el.dataset.pzCta || '', cta_type: el.dataset.ctaType || 'dugme' };
+  if (el.dataset.ctaCampaign) p.campaign = el.dataset.ctaCampaign;
+  if (el.dataset.ctaCreative) p.creative = el.dataset.ctaCreative;
+  return { ...p, ...extra };
 }
 
 /* ---------- GA4: cta_view / cta_click za sve [data-pz-cta] ---------- */
@@ -28,20 +35,25 @@ function initCtaTracking() {
     ga('cta_view', ctaParams(el));
   };
   if ('IntersectionObserver' in window) {
+    // v4.14: blok viši od dva ekrana (npr. Filmske premijere sa ulaznicom i TV redom na telefonu) nikad nije 50% vidljiv -
+    // računa se kao viđen i kad zauzima bar pola ekrana. Ranije: if (e.isIntersecting && e.intersectionRatio >= 0.5) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting && e.intersectionRatio >= 0.5) {
+        const halfScreen = e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * 0.5;
+        if (e.isIntersecting && (e.intersectionRatio >= 0.5 || halfScreen)) {
           markSeen(e.target);
           e.target.classList.add('is-in-view'); // jednokratno "zasijavanje" čipova (CSS)
           io.unobserve(e.target);
         }
       });
-    }, { threshold: [0.5] });
+    }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5] }); // v4.14: ranije [0.5]
     blocks.forEach((b) => io.observe(b));
   }
   // Klikovi na obične linkove u blokovima (traka šalje svoj cta_click na "Nastavi").
   blocks.forEach((b) => {
-    const links = b.matches('[data-cta-click]') ? [b] : Array.from(b.querySelectorAll('[data-cta-click]'));
+    // const links = b.matches('[data-cta-click]') ? [b] : Array.from(b.querySelectorAll('[data-cta-click]'));
+    // v4.14: blok u bloku (TV red home_tv u sekciji home_premijere) - link pripada samo najbližem bloku.
+    const links = b.matches('[data-cta-click]') ? [b] : Array.from(b.querySelectorAll('[data-cta-click]')).filter((a) => a.closest('[data-pz-cta]') === b);
     links.forEach((a) => {
       // a.addEventListener('click', () => ga('cta_click', ctaParams(b, { link: a.textContent.trim().slice(0, 40) })));
       // v4.13: link može da ima sopstveni data-cta-type (npr. Filmske premijere: kartica / procitaj / trejler).

@@ -7,14 +7,21 @@
 @php
   $pz_prem = pzfilm_premieres();
   $pz_prem_partner = pzfilm_premiere_partner();
+  // v4.14 (kampanja): TV red ispod bioskopskih filmova (null van perioda iz podešavanja ili bez filmova sa terminom).
+  $pz_tv = function_exists('pzfilm_tv_row') ? pzfilm_tv_row() : null;
 @endphp
 
+{{-- v4.14 (kampanja): sekcija se ispisuje i kad postoji samo TV red; home_premijere (GA4) samo kad ima bioskopskih filmova.
 @if (!empty($pz_prem))
   <section class="home-premijere" aria-labelledby="home-premijere-title" data-pz-cta="home_premijere" data-cta-type="kartica">
+--}}
+@if (!empty($pz_prem) || $pz_tv)
+  <section class="home-premijere{{ $pz_tv ? ' has-tv' : '' }}{{ empty($pz_prem) ? ' is-tv-only' : '' }}" aria-labelledby="home-premijere-title"@if (!empty($pz_prem)) data-pz-cta="home_premijere" data-cta-type="kartica"@endif>
     <div class="container home-premijere-holder">
       <div class="home-premijere-header">
         <h2 id="home-premijere-title">Filmske premijere</h2>
-        <p>Filmovi koji stižu i oni koji su upravo u bioskopima.</p>
+        {{-- <p>Filmovi koji stižu i oni koji su upravo u bioskopima.</p> (v4.14: drugi tekst kad postoji TV red) --}}
+        <p>{{ $pz_tv ? 'Filmovi koji stižu u bioskope i na TV.' : 'Filmovi koji stižu i oni koji su upravo u bioskopima.' }}</p>
         @if ($pz_prem_partner)
           @php $pz_prem_plogo = pzfilm_premiere_partner_logo($pz_prem_partner, 28); @endphp
           @if ($pz_prem_partner['url'])
@@ -32,7 +39,9 @@
         @endif
       </div>
 
-      @if (count($pz_prem) === 1)
+      @if (empty($pz_prem))
+        {{-- v4.14 (kampanja): nema bioskopskih filmova, samo TV red (ispod) --}}
+      @elseif (count($pz_prem) === 1)
         {{-- v4.13 istaknuta kartica (poster + tekst + red "U bioskope donosi") zamenjena u v4.14 "premijernom ulaznicom":
              pozadina filma, nakrivljen poster, odsečak sa datumom, odbrojavanjem i distributerom (logo + link). --}}
         @php
@@ -157,6 +166,10 @@
             </article>
           @endforeach
         </div>
+      @endif
+
+      @if ($pz_tv)
+        @include('pages.home.home-premijere-tv', ['tv' => $pz_tv])
       @endif
     </div>
   </section>

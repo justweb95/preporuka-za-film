@@ -95,6 +95,11 @@
     sort($banner_positions);
   }
 
+  // v4.14 (kampanja): sponzor žanra - sva mesta za karticu prikazuju baner sponzora (ekskluzivno), bez AdSense-a.
+  // Van perioda od–do iz podešavanja ili za drugu kategoriju: null, mesta su ista kao pre.
+  $pz_gs = function_exists('pzfilm_genre_sponsor') ? pzfilm_genre_sponsor($category) : null;
+  $pz_gs_slot = 0;
+
   $build_page_link = function ($page_number) use ($current_sort) {
     $url = get_pagenum_link($page_number);
     return add_query_arg('sort', $current_sort, $url);
@@ -131,7 +136,13 @@
 
       {{-- Posle određenih pozicija ubaci baner --}}
       @if(in_array($banner_index, $banner_positions, true))
-        @include('placements.category-vertical')
+        {{-- @include('placements.category-vertical') (v4.14: sponzor žanra ima prednost dok traje kampanja) --}}
+        @if($pz_gs)
+          {{-- prvi red kartica na desktopu (do 5 u redu) je u prvom ekranu: bez lazy --}}
+          @include('placements.zanr-sponzor', ['gs' => $pz_gs, 'slot' => $pz_gs_slot++, 'eager' => $banner_index <= 4])
+        @else
+          @include('placements.category-vertical')
+        @endif
       @endif
 
     @endwhile

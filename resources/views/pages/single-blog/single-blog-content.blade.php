@@ -43,6 +43,11 @@
         @endif
         <span class="sb_read_time">{{ pzfilm_read_time_label($blog_post) }}</span>
       </p>
+      {{-- v4.14 (kampanja): oznaka plaćenog teksta odmah ispod potpisa autora; ostaje trajno (meta box "Sponzorisano"). --}}
+      @php $pz_sponsored_label = function_exists('pzfilm_sponsored_label') ? pzfilm_sponsored_label($blog_post->ID) : ''; @endphp
+      @if($pz_sponsored_label !== '')
+        <p class="sb_sponsored">{{ $pz_sponsored_label }}</p>
+      @endif
 
       <div class="share-link-header">
         <a class="share_link" href="https://api.whatsapp.com/send?text={{ urlencode($blog_post->post_title . ' ' . get_permalink($blog_post->ID)) }}" target="_blank">

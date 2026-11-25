@@ -587,6 +587,10 @@ add_action(
             case 'sr_import':
                 $msg = pzfilm_tools_handle_sr_import( 'sr_import' === $do );
                 break;
+            case 'tv_preview': // v4.14 (kampanja): uvoz TV termina
+            case 'tv_import':
+                $msg = pzfilm_tools_handle_tv_import( 'tv_import' === $do );
+                break;
         }
 
         wp_safe_redirect( pzfilm_tools_url( array( 'pzmsg' => rawurlencode( $msg ) ) ) );
@@ -707,8 +711,95 @@ function pzfilm_render_tools_page() {
             <button class="button" name="do" value="prewarm_stop">Zaustavi</button>
             <button class="button" name="do" value="prewarm_force" onclick="return confirm('Ponovo povući podatke i za glumce koji već imaju svež keš?')">Osveži sve iz CSV-a</button>
         </form>
+
+        <?php // v4.14 (kampanja): uvoz TV termina ?>
+        <h2 style="margin-top:32px">5. Uvoz TV termina (JSON ili CSV)</h2>
+        <p>Upisuje polja „TV premijera“ na filmovima (kanal, termini, link, opis, plaćeno), po TMDb ID-ju. Termini filma se zamenjuju celom listom iz fajla. Filmovi kojih nema na sajtu se preskaču – dodaj ih kroz Filmovi → Dodaj sa TMDb-a, pa ponovi uvoz. Prvo „Pregled (dry-run)“, pa „Upiši“.</p>
+        <p class="description">JSON: <code>{"filmovi": [{"tmdb_id": 7131, "kanal": "Viasat Kino", "termini": [{"datum": "2026-12-25 21:00", "premijera": true}], "link": "", "opis": "", "placeno": true}]}</code>.
+            CSV: zaglavlje <code>tmdb_id,kanal,termini,link,opis,placeno</code>, termini u jednoj ćeliji <code>2026-12-25 21:00 premijera; 2026-12-28 23:40</code>, placeno <code>da</code>/<code>ne</code>. Vreme je beogradsko.</p>
+        <form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+            <?php wp_nonce_field( 'pzfilm_tools' ); ?>
+            <input type="hidden" name="action" value="pzfilm_tools">
+            <input type="file" name="tv_file" accept=".json,.csv,application/json,text/csv">
+            <button class="button" name="do" value="tv_preview">Pregled (dry-run)</button>
+            <?php if ( get_transient( 'pzfilm_tv_upload_' . get_current_user_id() ) ) : ?>
+                <button class="button button-primary" name="do" value="tv_import" onclick="return confirm('Upisati TV termine iz poslednjeg pregledanog fajla?')">Upiši poslednji pregledani fajl</button>
+            <?php endif; ?>
+        </form>
+        <?php
+        $tv_report = get_transient( 'pzfilm_tv_report_' . get_current_user_id() );
+        if ( is_array( $tv_report ) ) {
+            pzfilm_render_tv_report( $tv_report );
+        }
+        ?>
     </div>
     <?php
+}
+
+/** v4.14 (kampanja): JSON ili CSV → pzfilm_tv_import(). Sadržaj fajla se čuva u transient-u da "Upiši" koristi isti fajl. */
+function pzfilm_tools_tv_decode( $text ) {
+    $text = (string) $text;
+    $data = json_decode( $text, true );
+    if ( is_array( $data ) ) {
+        return $data;
+    }
+    $rows = pzfilm_tv_parse_csv( $text );
+    return ( $rows && isset( $rows[0]['tmdb_id'] ) ) ? $rows : null;
+}
+
+function pzfilm_tools_handle_tv_import( $write ) {
+    if ( ! function_exists( 'pzfilm_tv_import' ) ) {
+        return 'Uvoz nije dostupan.';
+    }
+    $uid  = get_current_user_id();
+    $text = '';
+    if ( ! empty( $_FILES['tv_file']['tmp_name'] ) && is_uploaded_file( $_FILES['tv_file']['tmp_name'] ) ) {
+        if ( (int) $_FILES['tv_file']['size'] > MB_IN_BYTES ) {
+            return 'Fajl je veći od 1 MB.';
+        }
+        $text = (string) file_get_contents( $_FILES['tv_file']['tmp_name'] );
+        set_transient( 'pzfilm_tv_upload_' . $uid, $text, HOUR_IN_SECONDS );
+    } elseif ( $write ) {
+        $text = (string) get_transient( 'pzfilm_tv_upload_' . $uid );
+    }
+    if ( '' === $text ) {
+        return 'Nije izabran fajl.';
+    }
+    $data = pzfilm_tools_tv_decode( $text );
+    if ( ! is_array( $data ) ) {
+        return 'Fajl nije ispravan JSON ni CSV (zaglavlje tmdb_id,kanal,termini,link,opis,placeno).';
+    }
+    $report = pzfilm_tv_import( $data, ! $write );
+    set_transient( 'pzfilm_tv_report_' . $uid, $report, HOUR_IN_SECONDS );
+    if ( $write ) {
+        delete_transient( 'pzfilm_tv_upload_' . $uid );
+    }
+    return sprintf(
+        'TV termini – %s: ukupno %d, ispravnih %d, sa greškom %d, nema na sajtu %d%s.',
+        $write ? 'upis završen' : 'pregled (ništa nije upisano)',
+        $report['total'],
+        $report['valid'],
+        $report['invalid'],
+        $report['missing'],
+        $write ? ', upisano ' . $report['written'] : ''
+    );
+}
+
+function pzfilm_render_tv_report( $report ) {
+    echo '<h3>Poslednji izveštaj uvoza TV termina (' . ( $report['dry_run'] ? 'dry-run' : 'upis' ) . ')</h3>';
+    echo '<table class="widefat striped" style="max-width:1100px"><thead><tr><th>#</th><th>TMDb ID</th><th>Film</th><th>Na sajtu</th><th>Status</th><th>Termini / napomena</th></tr></thead><tbody>';
+    foreach ( $report['rows'] as $i => $r ) {
+        printf(
+            '<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
+            (int) $i + 1,
+            esc_html( (string) $r['tmdb_id'] ),
+            esc_html( (string) $r['title'] ),
+            $r['post_id'] ? '<a href="' . esc_url( get_edit_post_link( $r['post_id'] ) ) . '" target="_blank">' . (int) $r['post_id'] . '</a>' : '–',
+            esc_html( $r['status'] ),
+            esc_html( implode( '; ', $r['messages'] ) )
+        );
+    }
+    echo '</tbody></table>';
 }
 
 /** Upload + validacija + (opciono) upis. Fajl se čuva u transient-u da "Upiši" koristi isti sadržaj. */
@@ -879,4 +970,40 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
         }
     }
     WP_CLI::add_command( 'pz', 'PZFILM_CLI' );
+
+    /**
+     * v4.14 (kampanja): uvoz TV termina iz JSON ili CSV fajla (isti format kao PZ SEO alati → 5).
+     *
+     * <file>
+     * : Putanja do .json ili .csv fajla.
+     *
+     * [--yes]
+     * : Stvarno upiši (bez ovoga samo provera).
+     */
+    WP_CLI::add_command(
+        'pz import-tv',
+        static function ( $args, $assoc ) {
+            $file = $args[0] ?? '';
+            if ( ! is_readable( $file ) ) {
+                WP_CLI::error( 'Ne mogu da pročitam fajl: ' . $file );
+            }
+            $data = pzfilm_tools_tv_decode( (string) file_get_contents( $file ) );
+            if ( ! is_array( $data ) ) {
+                WP_CLI::error( 'Fajl nije ispravan JSON ni CSV.' );
+            }
+            $dry    = ! isset( $assoc['yes'] );
+            $report = pzfilm_tv_import( $data, $dry );
+            $rows   = array();
+            foreach ( $report['rows'] as $r ) {
+                $rows[] = array( 'tmdb_id' => $r['tmdb_id'], 'film' => $r['title'], 'post' => $r['post_id'] ?: '-', 'status' => $r['status'], 'napomena' => implode( '; ', $r['messages'] ) );
+            }
+            WP_CLI\Utils\format_items( 'table', $rows, array( 'tmdb_id', 'film', 'post', 'status', 'napomena' ) );
+            WP_CLI::log( sprintf( 'Ukupno %d, ispravnih %d, sa greškom %d, nema na sajtu %d.', $report['total'], $report['valid'], $report['invalid'], $report['missing'] ) );
+            if ( $dry ) {
+                WP_CLI::warning( 'Dry-run: ništa nije upisano. Za upis dodaj --yes.' );
+            } else {
+                WP_CLI::success( 'Upisano: ' . $report['written'] );
+            }
+        }
+    );
 }
