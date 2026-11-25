@@ -1,4 +1,5 @@
 {{--
+  NE KORISTI SE od v4.14.1 (zamenjen sekcijom home-tv-kampanja.blade.php); ostaje za slučaj vraćanja.
   v4.14 (kampanja): TV red u sekciji "Filmske premijere", ispod bioskopskih filmova (ili sam, kad bioskopskih nema).
   Podaci: pzfilm_tv_row() u kampanje.php ($tv). Ista kartica kao bioskopski red (plakat 2:3 contain, naslov, žanr),
   bez okvira "prvog koji stiže", ispod žanra kanal. Bez JavaScript-a za prikaz; GA4 cta_view/cta_click kroz

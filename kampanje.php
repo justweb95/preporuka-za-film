@@ -294,6 +294,7 @@ add_action(
         );
         $tv = array(
             'pz_tv_row_title'        => array( 'Naslov reda', 'text', 'sanitize_text_field' ),
+            'pz_tv_row_subtitle'     => array( 'Podnaslov (opciono, jedna rečenica)', 'text', 'sanitize_text_field' ), // v4.14.1
             'pz_tv_row_sponsor_name' => array( 'Naziv sponzora', 'text', 'sanitize_text_field' ),
             'pz_tv_row_sponsor_url'  => array( 'URL sponzora (opciono; prazno = logo bez linka)', 'url', 'esc_url_raw' ),
             'pz_tv_row_from'         => array( 'Datum od', 'date', $date ),
@@ -342,6 +343,7 @@ add_action(
             }
         }
         $gs = array(
+            'pz_gs_name'         => array( 'Naziv sponzora (dugme „Poseti …“ ispod banera)', 'text', 'sanitize_text_field' ), // v4.14.1
             'pz_gs_url'          => array( 'URL sponzora (prazno = sponzorisani tekst)', 'url', 'esc_url_raw' ),
             'pz_gs_internal_url' => array( 'Sponzorisani tekst (interni link; prazno = najnoviji post označen kao sponzorisan)', 'url', 'esc_url_raw' ),
             'pz_gs_alt'          => array( 'Alt tekst', 'text', 'sanitize_text_field' ),
@@ -373,6 +375,7 @@ function pzfilm_tv_row_settings( $today = null ) {
     $today = $today ?? pzfilm_premiere_today();
     $s     = array(
         'title'        => trim( (string) get_theme_mod( 'pz_tv_row_title', '' ) ),
+        'subtitle'     => trim( (string) get_theme_mod( 'pz_tv_row_subtitle', '' ) ),
         'sponsor_name' => trim( (string) get_theme_mod( 'pz_tv_row_sponsor_name', '' ) ),
         'sponsor_url'  => (string) get_theme_mod( 'pz_tv_row_sponsor_url', '' ),
         'sponsor_logo' => absint( get_theme_mod( 'pz_tv_row_sponsor_logo', 0 ) ),
@@ -401,15 +404,16 @@ function pzfilm_tv_badge( DateTimeImmutable $dt, $premiere, $today ) {
     $day   = $night ? $dt->modify( '-1 day' )->format( 'Y-m-d' ) : $dt->format( 'Y-m-d' );
     $tomorrow = ( new DateTimeImmutable( $today, pzfilm_tv_tz() ) )->modify( '+1 day' )->format( 'Y-m-d' );
 
+    // v4.14.1: uz ceo natpis ('text') i delovi za red programa: 'day' ("Danas", "Noćas", "Sutra", "Sub 20. dec."), 'time'.
     if ( $day <= $today ) { // danas (ili noć koja je počela juče, a film je i dalje vidljiv do kraja dana)
-        return array( 'text' => $night ? ( $premiere ? 'Premijera noćas u ' : 'Noćas u ' ) . $time : ( $premiere ? 'Premijera danas u ' : 'Danas u ' ) . $time, 'now' => true );
+        return array( 'text' => $night ? ( $premiere ? 'Premijera noćas u ' : 'Noćas u ' ) . $time : ( $premiere ? 'Premijera danas u ' : 'Danas u ' ) . $time, 'now' => true, 'day' => $night ? 'Noćas' : 'Danas', 'time' => $time );
     }
     if ( $day === $tomorrow && ! $night ) {
-        return array( 'text' => ( $premiere ? 'Premijera sutra u ' : 'Sutra u ' ) . $time, 'now' => false );
+        return array( 'text' => ( $premiere ? 'Premijera sutra u ' : 'Sutra u ' ) . $time, 'now' => false, 'day' => 'Sutra', 'time' => $time );
     }
     // Premijera: "Premijera 24. dec. u 21:00" (bez dana u nedelji, da stane na plakat); ostalo "Sub 20. dec. u 21:00".
     $date = $premiere ? pzfilm_premiere_short_date( $dt->format( 'Y-m-d' ) ) : pzfilm_tv_short_day( $dt );
-    return array( 'text' => ( $premiere ? 'Premijera ' : '' ) . $date . ' u ' . $time, 'now' => false );
+    return array( 'text' => ( $premiere ? 'Premijera ' : '' ) . $date . ' u ' . $time, 'now' => false, 'day' => pzfilm_tv_short_day( $dt ), 'time' => $time );
 }
 
 /** Natpis i tip linka kartice (ista pravila kao bioskopski red, ali iz polja pz_tv_link). */
@@ -459,6 +463,9 @@ function pzfilm_tv_item( $post_id, $today ) {
         'next_ts'   => $next['dt']->getTimestamp(),
         'badge'     => $badge['text'],
         'badge_now' => $badge['now'],
+        'day'       => $badge['day'],      // v4.14.1: red programa
+        'time'      => $badge['time'],
+        'premiere'  => (bool) $next['premiere'],
         'sponsored' => '1' === (string) get_post_meta( $post_id, 'pz_tv_sponsored', true ),
         'url'       => $link['url'],
         'label'     => $link['label'],
@@ -503,7 +510,10 @@ function pzfilm_tv_row( $today = null ) {
     }
     usort( $items, static fn( $a, $b ) => ( $a['next_ts'] <=> $b['next_ts'] ) ?: strcmp( $a['title'], $b['title'] ) );
     $items = array_slice( $items, 0, PZFILM_TV_MAX );
+    $name = '' !== $s['sponsor_name'] ? $s['sponsor_name'] : '';
     return array(
+        'subtitle'  => $s['subtitle'], // v4.14.1
+        'cta'       => pzfilm_campaign_cta( $s['sponsor_url'], $name, $s['campaign'], 'naslovna_dugme', 'Ceo praznični program' ), // v4.14.1
         'title'     => '' !== $s['title'] ? $s['title'] : 'Filmovi na TV-u',
         'sponsor'   => '' !== $s['sponsor_name'] || $s['sponsor_logo'] ? array( 'name' => $s['sponsor_name'], 'url' => $s['sponsor_url'], 'logo_id' => $s['sponsor_logo'] ) : null,
         'sponsored' => (bool) array_filter( wp_list_pluck( $items, 'sponsored' ) ),
@@ -539,6 +549,7 @@ function pzfilm_genre_sponsor_settings() {
         'category'     => (string) get_theme_mod( 'pz_gs_category', '' ),
         'images'       => $images,
         'url'          => (string) get_theme_mod( 'pz_gs_url', '' ),
+        'name'         => trim( (string) get_theme_mod( 'pz_gs_name', '' ) ),
         'internal_url' => (string) get_theme_mod( 'pz_gs_internal_url', '' ),
         'alt'          => trim( (string) get_theme_mod( 'pz_gs_alt', '' ) ),
         'from'         => (string) get_theme_mod( 'pz_gs_from', '' ),
@@ -560,6 +571,31 @@ function pzfilm_latest_sponsored_post_url() {
         )
     );
     return $ids ? get_permalink( $ids[0] ) : '';
+}
+
+/**
+ * v4.14.1: dugme kampanje. Upisan URL sponzora → "Poseti {naziv}" (UTM, novi prozor, rel=sponsored);
+ * inače → naš sponzorisani tekst sa natpisom $internal_label (bez UTM-a). null kad nema kuda.
+ * ['href', 'label', 'external']
+ */
+function pzfilm_campaign_cta( $url, $name, $campaign, $utm_content, $internal_label, $internal_url = '' ) {
+    if ( '' !== (string) $url ) {
+        return array(
+            'href'     => add_query_arg(
+                array(
+                    'utm_source'   => 'preporukazafilm',
+                    'utm_medium'   => 'display',
+                    'utm_campaign' => '' !== (string) $campaign ? $campaign : 'sponzor',
+                    'utm_content'  => $utm_content,
+                ),
+                $url
+            ),
+            'label'    => '' !== (string) $name ? 'Poseti ' . $name : 'Saznaj više',
+            'external' => true,
+        );
+    }
+    $href = '' !== (string) $internal_url ? $internal_url : pzfilm_latest_sponsored_post_url();
+    return '' === $href ? null : array( 'href' => $href, 'label' => $internal_label, 'external' => false );
 }
 
 /**
@@ -594,6 +630,8 @@ function pzfilm_genre_sponsor( $term, $today = null ) {
         $external = false;
     }
     return array(
+        // v4.14.1: dugme ispod banera ("Poseti Viasat Kino" sa UTM-om ili "Pogledaj program" na sponzorisani tekst)
+        'button'   => pzfilm_campaign_cta( $s['url'], $s['name'], $s['campaign'], $term->slug . '_dugme', 'Pogledaj program', $s['internal_url'] ),
         'images'   => $s['images'],
         'href'     => $href,
         'external' => $external,

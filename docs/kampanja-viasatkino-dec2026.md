@@ -5,7 +5,7 @@ Prvi plaćeni klijent sajta. Kod je u v4.14 (`kampanje.php`), deploy koraci u `D
 | # | Stavka | Gde | Period na sajtu |
 |---|---|---|---|
 | 1 | Sponzor žanra „akcioni“: baner 226×338 na svim mestima za karticu među filmovima (3 po strani), umesto AdSense-a | `/category/akcioni/`, sve strane i sortiranja | 1.12.2026 – 31.12.2026 (Prilagodi → „Sponzor žanra“) |
-| 2 | TV red „Praznični blokbasteri na Viasat Kinu“ u sekciji „Filmske premijere“ (bonus) | Naslovna | 1.12.2026 – 4.1.2027 (Prilagodi → „Filmske premijere – TV red“); film nestaje posle dana poslednjeg termina |
+| 2 | Sekcija „Praznični blokbasteri na Viasat Kinu“ (bonus), od v4.14.1 zasebna sekcija na mestu 2, iznad „Filmske premijere“ | Naslovna | 1.12.2026 – 4.1.2027 (Prilagodi → „Filmske premijere – TV red“); film nestaje posle dana poslednjeg termina |
 | 3 | Sponzorisani tekst „Šta gledati na Viasat Kinu za praznike“ (bonus), trajno | Novi post, meta box „Sponzorisano“ | od objave, trajno |
 | 4 | Instagram karusel, reel, story | Instagram | van sajta |
 
@@ -25,6 +25,8 @@ Isti događaji kao ostala CTA mesta na sajtu (`brza-strip.js`, bez nove skripte)
 | `cta_click` | `home_tv` | `kartica` | `campaign`, `link` | Klik na karticu filma koja vodi na stranicu filma |
 | `cta_click` | `home_tv` | `procitaj` | `campaign`, `link` | Klik na karticu filma koja vodi na naš tekst (polje „Link ka tekstu“ upisano: „Pročitaj više“ / „Pročitaj recenziju“) |
 | `cta_click` | `home_tv` | `logo` | `campaign`, `link` | Klik na logo/naziv sponzora (samo kad je URL sponzora upisan) |
+| `cta_click` | `home_tv` | `dugme` | `campaign`, `link` | Dugme sekcije („Ceo praznični program“ / „Poseti Viasat Kino“, UTM `utm_content=naslovna_dugme`) |
+| `cta_click` | `zanr_sponzor` | `dugme` | `campaign`, `creative`, `link` | Dugme ispod banera („Pogledaj program“ / „Poseti Viasat Kino“, UTM `utm_content=akcioni_dugme`) |
 
 Bioskopski red i dalje šalje `home_premijere` (bez `campaign`); klik u TV redu se ne broji i kao `home_premijere`.
 Spoljni link banera (kad se upiše URL sponzora): `utm_source=preporukazafilm&utm_medium=display&utm_campaign=viasatkino_dec2026&utm_content=akcioni_kartica`.

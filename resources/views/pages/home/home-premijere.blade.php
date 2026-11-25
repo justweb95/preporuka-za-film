@@ -8,7 +8,10 @@
   $pz_prem = pzfilm_premieres();
   $pz_prem_partner = pzfilm_premiere_partner();
   // v4.14 (kampanja): TV red ispod bioskopskih filmova (null van perioda iz podešavanja ili bez filmova sa terminom).
-  $pz_tv = function_exists('pzfilm_tv_row') ? pzfilm_tv_row() : null;
+  // $pz_tv = function_exists('pzfilm_tv_row') ? pzfilm_tv_row() : null;
+  // v4.14.1: TV red je zasebna sekcija iznad ove (pages/home/home-tv-kampanja.blade.php, mesto 2 na naslovnoj),
+  // pa je ovde uvek null: sekcija je opet samo za bioskope (ostala TV grananja ispod ostaju za slučaj vraćanja).
+  $pz_tv = null;
 @endphp
 
 {{-- v4.14 (kampanja): sekcija se ispisuje i kad postoji samo TV red; home_premijere (GA4) samo kad ima bioskopskih filmova.

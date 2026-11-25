@@ -1,6 +1,7 @@
-# Deploy – paket v4.14 (premijerna ulaznica + kampanja Viasat Kino)
+# Deploy – paket v4.14.1 (premijerna ulaznica + kampanja Viasat Kino)
 
-**Koristi se SAMO `preporuka-za-film.v4.14-full.zip`** (Desktop, napravljen 25.11.2026) – grana `feature/seo-v4.14`, tag `release-v4.14`.
+**Koristi se SAMO `preporuka-za-film.v4.14.1-full.zip`** (Desktop, 25.11.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.1`
+(v4.14 + nov izgled kampanje: sekcija Viasat Kino na mestu 2 naslovne, sjaj i dugme na baneru). Zip `v4.14-full` se više ne koristi.
 Sadrži sve iz v4.13, premijernu ulaznicu (opis ispod) i kampanju Viasat Kino. Stari v4.14 zip od 21.11. se više ne koristi
 (stari tag je sačuvan kao `release-v4.14-ulaznica`). Postavljanje isto kao ispod (cPanel → Extract + Overwrite u folder teme).
 Kampanja se sama uključuje 1.12.2026 i isključuje po datumima iz podešavanja; ništa se ne pali ručno.
@@ -18,10 +19,10 @@ Detalji kampanje, GA4 i izveštaj: `docs/kampanja-viasatkino-dec2026.md`.
    (iz paketa ili sa Desktop-a) → „Pregled (dry-run)“: svih 11 treba da bude „spremno“, „nema na sajtu“ = korak 2 → „Upiši poslednji pregledani fajl“.
    Kad klijent potvrdi sporne termine (Elysium 23:50 ili 23:00, Blade Runner 2049 da ili ne), menja se samo fajl i uvoz se ponovi.
 4. **Podešavanja** (Izgled → Prilagodi):
-   - „Filmske premijere – TV red“: Naslov reda „Praznični blokbasteri na Viasat Kinu“, Naziv sponzora „Viasat Kino“, Logo sponzora
+   - „Filmske premijere – TV red“: Naslov reda „Praznični blokbasteri na Viasat Kinu“, Podnaslov „Od 19. decembra do 3. januara, tri filma svake večeri, glavni program od 21 čas.“, Naziv sponzora „Viasat Kino“, Logo sponzora
      (kad stigne `logo-viasat-kino.png`; do tada prazno = naziv kao tekst), URL sponzora prazan dok klijent ne pošalje link,
      Datum od 2026-12-01, Datum do 2027-01-04, Oznaka kampanje `viasatkino_dec2026` → Objavi.
-   - „Sponzor žanra“: Kategorija Akcioni, Slika 1 = `C:\Users\Pavle\Downloads\tvkino-materijal\za-sajt\viasat-kino-praznicni-blokbasteri-226x338.webp`
+   - „Sponzor žanra“: Kategorija Akcioni, Naziv sponzora „Viasat Kino“ (dugme „Poseti Viasat Kino“ kad se upiše URL), Slika 1 = `C:\Users\Pavle\Downloads\tvkino-materijal\za-sajt\viasat-kino-praznicni-blokbasteri-226x338.webp`
      (WebP 24 KB, isti baner kao JPG od 99 KB), Slika 1 (2x) prazno (klijent nije poslao 452×676), URL sponzora prazan,
      Sponzorisani tekst prazno (= najnoviji post označen kao sponzorisan) ili link posta iz tačke C, Alt „Viasat Kino praznični blokbasteri“,
      Datum od 2026-12-01, Datum do 2026-12-31, Oznaka kampanje `viasatkino_dec2026` → Objavi.

@@ -667,3 +667,11 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - CSS `pages/pz-v414-kampanja.css`. Dokumentacija kampanje: `docs/kampanja-viasatkino-dec2026.md`.
 - Lokalno testiranje datuma: `wp-content/mu-plugins/pz-test-datum.php` (NIJE u temi): kolačić ili `?pz_test_today=YYYY-MM-DD`.
 - Blade: URL sa query stringom u href ide kao `{!! esc_url(...) !!}` (sa `{{ }}` se `&#038;` escapuje dvaput).
+
+## v4.14.1 – kampanja, nov izgled (25.11.2026.)
+
+- Naslovna: `pages/home/home-tv-kampanja.blade.php` (sekcija `.home-tvk`, mesto 2 u `template-home.blade.php`); u `home-premijere.blade.php` je `$pz_tv = null`
+  (stari partial `home-premijere-tv.blade.php` se ne koristi). Klase kartica `.tvk-*` + `pzfx` (pz-card-fx.css).
+- `pzfilm_campaign_cta($url, $name, $campaign, $utm_content, $internal_label, $internal_url)` – dugme sponzora (spoljni sa UTM-om ili naš sponzorisani tekst).
+  Novi theme_mod: `pz_tv_row_subtitle`, `pz_gs_name`. `pzfilm_tv_badge()` vraća i `day`/`time`, item ima `premiere`.
+- Animacije kampanje (pz-v414-kampanja.css) su pauzirane dok blok nema klasu `is-in-view` (dodaje je posmatrač GA4 u brza-strip.js) – zbog TBT-a.

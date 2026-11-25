@@ -7,16 +7,17 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 | | |
 |---|---|
-| Poslednja završena runda | **v4.14 + kampanja Viasat Kino** (grana `feature/seo-v4.14`, tag `release-v4.14` pomeren na kampanju; stari tag `release-v4.14-ulaznica`) – čeka Pavlovo odobrenje izgleda |
-| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14-full.zip` od 25.11. (ulaznica + kampanja; zamenio zip od 21.11.) |
+| Poslednja završena runda | **v4.14.1** (kampanja Viasat Kino, nov izgled; grana `feature/seo-v4.14`, tag `release-v4.14.1`; pre toga `release-v4.14`, `release-v4.14-ulaznica`) – čeka Pavlovo odobrenje izgleda |
+| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14.1-full.zip` (ulaznica + kampanja sa novim izgledom) |
 | Na live-u | **v4.13-full** + plugin „PZ Dodaj film“; Fokerovi dodati |
 | Push na GitHub | **nije rađen** ni za jednu rundu |
-| Sledeći korak | Pavle pregleda `C:\Users\Pavle\Downloads\pzf-v414-snimci\` (kampanja-*, za-klijenta\); posle odobrenja deploy po `DEPLOY.md` (odeljak „Kampanja Viasat Kino“) **pre 1.12.2026**, GA4 dimenzija `campaign` |
+| Sledeći korak | Snimci za klijenta `C:\Users\Pavle\Downloads\Viasat Kino\` (stari u `stara-verzija\`); posle odobrenja deploy po `DEPLOY.md` (odeljak „Kampanja Viasat Kino“) **pre 1.12.2026**, GA4 dimenzija `campaign` |
 
 ## Runde (najnovija na vrhu)
 
 | Runda | Tag | Ukratko |
 |---|---|---|
+| v4.14.1 | `release-v4.14.1` | Kampanja: sekcija Viasat Kino zasebno na mestu 2 naslovne (TV vodič, sneg, pulsiranje, hover, dugme sponzora), baner na kategoriji sa zlatnim okvirom, sjajem koji pulsira i dugmetom; animacije tek kad blok uđe u ekran |
 | v4.14 kampanja | `release-v4.14` | Kampanja Viasat Kino: TV red u „Filmske premijere“ (`pz_tv_*`, uvoz termina), sponzor žanra „akcioni“ (baner 226×338 na svim mestima, bez AdSense-a), oznaka sponzorisanog posta + `rel=sponsored`, no-cache za Public Post Preview, GA4 `home_tv` / `zanr_sponzor` + `campaign` |
 | v4.14 | `release-v4.14-ulaznica` | Istaknuta kartica „Filmske premijere“ kao premijerna ulaznica (pozadina filma, nakrivljen poster, odsečak sa datumom, odbrojavanjem i distributerom); polja Link i Logo distributera |
 | v4.13 | `release-v4.13` | Plugin „PZ Dodaj film“ (TMDb ID/link/naslov → film u bazi, zaseban zip); sjaj kartica filma u boji postera + blago uvećanje na hover; hover efekat (traka „O filmu →“, prsten, senka ostalih) na naslovnoj za premijere i kategorije; „Filmske premijere“ na naslovnoj (0 filmova bez sekcije, 1 istaknuta kartica, 2–5 red); meta box „Bioskopska premijera“ + REST (`pz_cinema_*`); partner u Customizer-u; WP-Cron 00:05 čisti keš naslovne (WP Rocket, LiteSpeed); GA4 `cta_click` `home_premijere`; „Pogledaj trejler“ → `#trejler` otvara trejler na filmu |
