@@ -18,6 +18,9 @@
   @endphp
   <section class="home-tvk" aria-labelledby="home-tvk-title" data-pz-cta="home_tv" data-cta-type="kartica"@if ($tvk['campaign'] !== '') data-cta-campaign="{{ $tvk['campaign'] }}"@endif>
     <div class="home-tvk-snow" aria-hidden="true"></div>
+    {{-- v4.14.2: sitne pahuljice (padaju i njišu se) i sneg koji se skuplja na dnu sekcije (najviše 26 px) --}}
+    <div class="home-tvk-flakes" aria-hidden="true"></div>
+    <div class="home-tvk-drift" aria-hidden="true"></div>
     <div class="container home-tvk-holder">
       <header class="home-tvk-head">
         <div class="home-tvk-intro">

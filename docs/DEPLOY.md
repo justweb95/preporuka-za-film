@@ -1,7 +1,7 @@
-# Deploy – paket v4.14.1 (premijerna ulaznica + kampanja Viasat Kino)
+# Deploy – paket v4.14.2 (premijerna ulaznica + kampanja Viasat Kino)
 
-**Koristi se SAMO `preporuka-za-film.v4.14.1-full.zip`** (Desktop, 25.11.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.1`
-(v4.14 + nov izgled kampanje: sekcija Viasat Kino na mestu 2 naslovne, sjaj i dugme na baneru). Zip `v4.14-full` se više ne koristi.
+**Koristi se SAMO `preporuka-za-film.v4.14.2-full.zip`** (Desktop, 25.11.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.2` (v4.14.1 + pahuljice i sneg na dnu sekcije Viasat Kino)
+(v4.14 + nov izgled kampanje: sekcija Viasat Kino na mestu 2 naslovne, sjaj i dugme na baneru). Zipovi `v4.14-full` i `v4.14.1-full` se više ne koriste.
 Sadrži sve iz v4.13, premijernu ulaznicu (opis ispod) i kampanju Viasat Kino. Stari v4.14 zip od 21.11. se više ne koristi
 (stari tag je sačuvan kao `release-v4.14-ulaznica`). Postavljanje isto kao ispod (cPanel → Extract + Overwrite u folder teme).
 Kampanja se sama uključuje 1.12.2026 i isključuje po datumima iz podešavanja; ništa se ne pali ručno.

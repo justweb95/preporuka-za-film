@@ -719,3 +719,72 @@ a.home-tvk-brand:hover .home-tvk-brand-name { text-decoration: underline; }
   .category-list .pz-sponsor-card .pz-sponsor-frame,
   .home-tvk-cta { transition: none; transform: none !important; }
 }
+
+/* =====================================================================================
+   v4.14.2: sitne pahuljice uz tačkice i sneg koji se skuplja na dnu sekcije Viasat Kino.
+   Samo transform (bez pomeranja rasporeda); pauzirano dok sekcija nije u ekranu; prefers-reduced-motion:
+   pahuljice stoje, nanos odmah u punoj (najvećoj) visini.
+   ===================================================================================== */
+@keyframes pz-tvk-flakes-fall { to { transform: translate3d(0, 1060px, 0); } }
+@keyframes pz-tvk-flakes-sway { 0%, 100% { transform: translate3d(-10px, 0, 0); } 50% { transform: translate3d(10px, 0, 0); } }
+@keyframes pz-tvk-drift-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* spoljni sloj pada (ređe, veće pahuljice), unutrašnji (::after) pada sa njim i njiše se levo-desno;
+   dve pločice različite širine (iste visine 530 px, pa je pad od 1060 px bez skoka) da se ne vide redovi */
+.home-tvk-flakes {
+  position: absolute;
+  inset: -1060px 0 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='610' height='530' viewBox='0 0 610 530'%3E%3Cg fill='none' stroke='white' stroke-width='1.1' stroke-linecap='round'%3E%3Cg transform='translate(141 177) scale(0.7)' opacity='0.65'%3E%3Cpath d='M0 -5V5M-4.33 -2.5L4.33 2.5M-4.33 2.5L4.33 -2.5M0 -5l-1.2 -1.2M0 -5l1.2 -1.2M0 5l-1.2 1.2M0 5l1.2 1.2'/%3E%3C/g%3E%3Cg transform='translate(468 96) scale(0.95)' opacity='0.8'%3E%3Cpath d='M0 -5V5M-4.33 -2.5L4.33 2.5M-4.33 2.5L4.33 -2.5M0 -5l-1.2 -1.2M0 -5l1.2 -1.2M0 5l-1.2 1.2M0 5l1.2 1.2'/%3E%3C/g%3E%3Cg transform='translate(352 409) scale(0.6)' opacity='0.6'%3E%3Cpath d='M0 -5V5M-4.33 -2.5L4.33 2.5M-4.33 2.5L4.33 -2.5M0 -5l-1.2 -1.2M0 -5l1.2 -1.2M0 5l-1.2 1.2M0 5l1.2 1.2'/%3E%3C/g%3E%3Cg transform='translate(551 322) scale(0.8)' opacity='0.7'%3E%3Cpath d='M0 -5V5M-4.33 -2.5L4.33 2.5M-4.33 2.5L4.33 -2.5M0 -5l-1.2 -1.2M0 -5l1.2 -1.2M0 5l-1.2 1.2M0 5l1.2 1.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-size: 610px 530px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1080px, #000 85%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 1080px, #000 85%, transparent 100%);
+  animation: pz-tvk-flakes-fall 30s linear infinite;
+  will-change: transform;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 -20px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='430' height='530' viewBox='0 0 430 530'%3E%3Cg fill='none' stroke='white' stroke-width='1.1' stroke-linecap='round'%3E%3Cg transform='translate(57 83) scale(0.9)' opacity='0.9'%3E%3Cpath d='M0 -5V5M-4.33 -2.5L4.33 2.5M-4.33 2.5L4.33 -2.5M0 -5l-1.2 -1.2M0 -5l1.2 -1.2M0 5l-1.2 1.2M0 5l1.2 1.2'/%3E%3C/g%3E%3Cg transform='translate(301 41) scale(0.65)' opacity='0.7'%3E%3Cpath d='M0 -5V5M-4.33 -2.5L4.33 2.5M-4.33 2.5L4.33 -2.5M0 -5l-1.2 -1.2M0 -5l1.2 -1.2M0 5l-1.2 1.2M0 5l1.2 1.2'/%3E%3C/g%3E%3Cg transform='translate(188 262) scale(1.05)' opacity='0.8'%3E%3Cpath d='M0 -5V5M-4.33 -2.5L4.33 2.5M-4.33 2.5L4.33 -2.5M0 -5l-1.2 -1.2M0 -5l1.2 -1.2M0 5l-1.2 1.2M0 5l1.2 1.2'/%3E%3C/g%3E%3Cg transform='translate(392 371) scale(0.75)' opacity='0.75'%3E%3Cpath d='M0 -5V5M-4.33 -2.5L4.33 2.5M-4.33 2.5L4.33 -2.5M0 -5l-1.2 -1.2M0 -5l1.2 -1.2M0 5l-1.2 1.2M0 5l1.2 1.2'/%3E%3C/g%3E%3Cg transform='translate(96 418) scale(0.6)' opacity='0.6'%3E%3Cpath d='M0 -5V5M-4.33 -2.5L4.33 2.5M-4.33 2.5L4.33 -2.5M0 -5l-1.2 -1.2M0 -5l1.2 -1.2M0 5l-1.2 1.2M0 5l1.2 1.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    background-size: 430px 530px;
+    animation: pz-tvk-flakes-sway 5.5s ease-in-out infinite;
+    will-change: transform;
+  }
+}
+
+/* nanos na dnu: raste od 0 do najviše 26 px (telefon 16 px) i tu ostaje */
+.home-tvk-drift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 26px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C60 14 120 10 190 15S320 26 400 18S540 6 620 12S760 26 850 20S1010 8 1090 13S1240 25 1320 19S1410 12 1440 14V40Z' fill='%23DCE9F2' fill-opacity='.55'/%3E%3Cpath d='M0 40V30C90 26 160 22 260 27S420 34 520 29S700 21 800 26S980 33 1080 28S1280 22 1440 27V40Z' fill='%23F4F9FC' fill-opacity='.85'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: .9;
+  transform-origin: 50% 100%;
+  animation: pz-tvk-drift-grow 40s cubic-bezier(.25, .6, .3, 1) .5s both;
+}
+
+@media (max-width: 600px) {
+  .home-tvk-drift { height: 16px; }
+  .home-tvk-flakes { opacity: .32; }
+}
+
+.home-tvk:not(.is-in-view) .home-tvk-flakes,
+.home-tvk:not(.is-in-view) .home-tvk-flakes::after,
+.home-tvk:not(.is-in-view) .home-tvk-drift {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tvk-flakes,
+  .home-tvk-flakes::after,
+  .home-tvk-drift { animation: none !important; }
+}
