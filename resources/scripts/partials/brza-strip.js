@@ -20,6 +20,7 @@ function ctaParams(el, extra = {}) {
   const p = { placement: el.dataset.pzCta || '', cta_type: el.dataset.ctaType || 'dugme' };
   if (el.dataset.ctaCampaign) p.campaign = el.dataset.ctaCampaign;
   if (el.dataset.ctaCreative) p.creative = el.dataset.ctaCreative;
+  if (el.dataset.ctaSlot) p.slot = el.dataset.ctaSlot; // v4.14.3
   return { ...p, ...extra };
 }
 
@@ -29,7 +30,9 @@ function initCtaTracking() {
   if (!blocks.length) return;
   const seen = new Set();
   const markSeen = (el) => {
-    const key = el.dataset.pzCta;
+    // const key = el.dataset.pzCta;
+    // v4.14.3: mesto sa rednim brojem (baner sponzora: data-cta-slot) šalje svoj cta_view; ostali blokovi jednom po placement-u.
+    const key = el.dataset.ctaSlot ? `${el.dataset.pzCta}:${el.dataset.ctaSlot}` : el.dataset.pzCta;
     if (seen.has(key)) return;
     seen.add(key);
     ga('cta_view', ctaParams(el));

@@ -640,12 +640,36 @@ function pzfilm_genre_sponsor( $term, $today = null ) {
     );
 }
 
-/** <img> banera za mesto $slot (0, 1, 2…): slike redom, pa ispočetka. width/height 226×338, srcset 1x/2x. */
-function pzfilm_genre_sponsor_img( $gs, $slot, $eager = false ) {
-    $img = $gs['images'][ $slot % count( $gs['images'] ) ];
+/**
+ * v4.14.3: raspored banera na jednoj strani – niz indeksa slika (0…n-1) za $slots mesta.
+ * Jedna slika: ista na svim mestima. Dve ili više: nasumično, ali na strani sa 2+ mesta nikad sva ista
+ * (prva dva mesta u nizu su dve različite slike, ostala nasumična, pa se sve promeša; 3 mesta i 2 slike = 2 + 1).
+ * Bira se na serveru pri svakom generisanju strane; sa kešom (WP Rocket, LiteSpeed) raspored stoji dok se keš ne obnovi.
+ */
+function pzfilm_genre_sponsor_plan( $gs, $slots ) {
+    $n     = count( $gs['images'] );
+    $slots = max( 0, (int) $slots );
+    if ( $n <= 1 || $slots <= 1 ) {
+        return $slots ? array_fill( 0, $slots, $n > 1 ? random_int( 0, $n - 1 ) : 0 ) : array();
+    }
+    $order = range( 0, $n - 1 );
+    shuffle( $order );
+    $plan = array( $order[0], $order[1] );
+    while ( count( $plan ) < $slots ) {
+        $plan[] = random_int( 0, $n - 1 );
+    }
+    shuffle( $plan );
+    return $plan;
+}
+
+/** <img> banera za mesto $slot (0, 1, 2…): slike redom, pa ispočetka. width/height 226×338, srcset 1x/2x.
+ *  v4.14.3: $index (iz pzfilm_genre_sponsor_plan()) ima prednost nad redosledom; 'creative' = "v1", "v2"… (redni broj slike u podešavanju). */
+function pzfilm_genre_sponsor_img( $gs, $slot, $eager = false, $index = null ) {
+    // $img = $gs['images'][ $slot % count( $gs['images'] ) ];
+    $img = $gs['images'][ null !== $index ? ( (int) $index % count( $gs['images'] ) ) : ( $slot % count( $gs['images'] ) ) ];
     $src = wp_get_attachment_image_src( $img['id'], 'full' );
     if ( ! $src ) {
-        return array( 'html' => '', 'n' => $img['n'] );
+        return array( 'html' => '', 'n' => $img['n'], 'creative' => 'v' . $img['n'] );
     }
     $srcset = '';
     if ( $img['x2'] ) {
@@ -661,7 +685,7 @@ function pzfilm_genre_sponsor_img( $gs, $slot, $eager = false ) {
         esc_attr( $gs['alt'] ),
         $eager ? 'eager' : 'lazy'
     );
-    return array( 'html' => $html, 'n' => $img['n'] );
+    return array( 'html' => $html, 'n' => $img['n'], 'creative' => 'v' . $img['n'] );
 }
 
 /* =========================================================================

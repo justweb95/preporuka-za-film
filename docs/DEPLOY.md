@@ -1,7 +1,7 @@
-# Deploy – paket v4.14.2 (premijerna ulaznica + kampanja Viasat Kino)
+# Deploy – paket v4.14.3 (premijerna ulaznica + kampanja Viasat Kino)
 
-**Koristi se SAMO `preporuka-za-film.v4.14.2-full.zip`** (Desktop, 25.11.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.2` (v4.14.1 + pahuljice i sneg na dnu sekcije Viasat Kino)
-(v4.14 + nov izgled kampanje: sekcija Viasat Kino na mestu 2 naslovne, sjaj i dugme na baneru). Zipovi `v4.14-full` i `v4.14.1-full` se više ne koriste.
+**Koristi se SAMO `preporuka-za-film.v4.14.3-full.zip`** (Desktop, 25.11.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.3` (v4.14.2 + dva banera u nasumičnoj rotaciji, GA4 `creative` v1/v2)
+(v4.14 + nov izgled kampanje: sekcija Viasat Kino na mestu 2 naslovne, sjaj i dugme na baneru). Zipovi `v4.14-full`, `v4.14.1-full` i `v4.14.2-full` se više ne koriste.
 Sadrži sve iz v4.13, premijernu ulaznicu (opis ispod) i kampanju Viasat Kino. Stari v4.14 zip od 21.11. se više ne koristi
 (stari tag je sačuvan kao `release-v4.14-ulaznica`). Postavljanje isto kao ispod (cPanel → Extract + Overwrite u folder teme).
 Kampanja se sama uključuje 1.12.2026 i isključuje po datumima iz podešavanja; ništa se ne pali ručno.
@@ -23,7 +23,7 @@ Detalji kampanje, GA4 i izveštaj: `docs/kampanja-viasatkino-dec2026.md`.
      (kad stigne `logo-viasat-kino.png`; do tada prazno = naziv kao tekst), URL sponzora prazan dok klijent ne pošalje link,
      Datum od 2026-12-01, Datum do 2027-01-04, Oznaka kampanje `viasatkino_dec2026` → Objavi.
    - „Sponzor žanra“: Kategorija Akcioni, Naziv sponzora „Viasat Kino“ (dugme „Poseti Viasat Kino“ kad se upiše URL), Slika 1 = `C:\Users\Pavle\Downloads\tvkino-materijal\za-sajt\viasat-kino-praznicni-blokbasteri-226x338.webp`
-     (WebP 24 KB, isti baner kao JPG od 99 KB), Slika 1 (2x) prazno (klijent nije poslao 452×676), URL sponzora prazan,
+     (WebP 24 KB, isti baner kao JPG od 99 KB) = v1, **Slika 2** = `…\za-sajt\viasat-kino-praznicni-blokbasteri-226x338-v2.webp` (WebP 19 KB) = v2, Slika 1 i 2 (2x) prazno (klijent nije poslao 452×676), URL sponzora prazan,
      Sponzorisani tekst prazno (= najnoviji post označen kao sponzorisan) ili link posta iz tačke C, Alt „Viasat Kino praznični blokbasteri“,
      Datum od 2026-12-01, Datum do 2026-12-31, Oznaka kampanje `viasatkino_dec2026` → Objavi.
    - Čuvanje u Prilagodi čisti ceo keš (WP Rocket + LiteSpeed). Kad stigne link sponzora, upisuje se u oba „URL sponzora“; baner tada sam dobija UTM.
@@ -33,8 +33,8 @@ Detalji kampanje, GA4 i izveštaj: `docs/kampanja-viasatkino-dec2026.md`.
    parametrima; u LiteSpeed-u nije potreban dodatni izuzetak jer tema šalje no-cache.
 6. **Sponzorisani tekst** (urednik, kad tekst bude spreman): novi post → meta box „Sponzorisano“ (desno): ✓ Sponzorisani tekst,
    Saradnja „u saradnji sa Viasat Kinom“, Domen sponzora (npr. domen sa linka klijenta). Oznaka ostaje trajno.
-7. **GA4 pre 1.12.** Admin → Custom definitions → Create custom dimension: Event scope, parametar `campaign` (naziv „Kampanja“).
-   `placement` i `cta_type` treba da već postoje; ako ne postoje, napraviti i njih. Opciono `creative` (redni broj slike banera).
+7. **GA4 pre 1.12.** Admin → Custom definitions → Create custom dimension: Event scope, parametar `campaign` (naziv „Kampanja“) **i** parametar `creative` (naziv „Kreativa“, obavezno, za poređenje banera v1/v2).
+   `placement` i `cta_type` treba da već postoje; ako ne postoje, napraviti i njih. Opciono `slot` (redni broj mesta).
 8. **1.12. ujutru** (posle 00:05): naslovna i `/category/akcioni/` u privatnom prozoru. Tema tog dana sama čisti ceo keš
    (WP-Cron `pzfilm_premieres_daily`, i 1.1.2027 kad baner nestaje). Ako WP-Cron ne radi: ručno WP Rocket + LiteSpeed purge 1.12. i 1.1.
    GA4 DebugView: `cta_view` `placement: zanr_sponzor`, `campaign: viasatkino_dec2026`; na naslovnoj `placement: home_tv`.
