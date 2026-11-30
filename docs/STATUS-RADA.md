@@ -9,7 +9,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 |---|---|
 | Poslednja završena runda | **v4.14.4** (Filmske premijere za 2+ filmova: „repertoar“ ulaznica; grana `feature/seo-v4.14`, tag `release-v4.14.4`; ranije `release-v4.14.3`, `release-v4.14.2`, `release-v4.14.1`, pre toga `release-v4.14`, `release-v4.14-ulaznica`) – čeka Pavlovo odobrenje izgleda |
 | Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14.4-full.zip` (sve od v4.13: ulaznica, repertoar, kampanja, dva banera) – Pavle objavljuje 30.11.2026 uveče |
-| Na live-u | **v4.13-full** + plugin „PZ Dodaj film“; Fokerovi dodati |
+| Na live-u | **v4.14.5-full** (1.12.2026): kampanja Viasat Kino aktivna (Prilagodi popunjen, termini uvezeni, baneri v1/v2) + plugin „PZ Dodaj film“ |
 | Push na GitHub | **nije rađen** ni za jednu rundu |
 | Sledeći korak | Snimci za klijenta `C:\Users\Pavle\Downloads\Viasat Kino\` (stari u `stara-verzija\`); posle odobrenja deploy po `DEPLOY.md` (odeljak „Kampanja Viasat Kino“) **pre 1.12.2026**, GA4 dimenzija `campaign` |
 
