@@ -522,12 +522,55 @@ function pzfilm_tv_row( $today = null ) {
     );
 }
 
+/**
+ * v4.14.5: blok "Na TV-u" u prozoru "Gde gledati" na stranici filma ili null.
+ * Samo dok traje period TV reda (Prilagodi → "Filmske premijere – TV red") i dok film ima termin čiji dan nije prošao.
+ * Najviše 3 sledeća termina; dugme kao na naslovnoj ("Ceo praznični program" / "Poseti Viasat Kino" sa UTM-om).
+ * ['channel', 'sponsored', 'campaign', 'cta' => [...] | null, 'airings' => [['text', 'datetime', 'premiere'], …]]
+ */
+function pzfilm_tv_watch_block( $post_id, $today = null ) {
+    $today = $today ?? pzfilm_premiere_today();
+    $s     = pzfilm_tv_row_settings( $today );
+    if ( ! $s['active'] ) {
+        return null;
+    }
+    $airings = array();
+    foreach ( pzfilm_tv_normalize_airings( (string) get_post_meta( $post_id, 'pz_tv_airings', true ) ) as $a ) {
+        $dt    = pzfilm_tv_parse_time( $a['start'] );
+        $night = (int) $dt->format( 'G' ) < PZFILM_TV_NIGHT_HOUR;
+        $day   = $night ? $dt->modify( '-1 day' )->format( 'Y-m-d' ) : $dt->format( 'Y-m-d' );
+        if ( $dt->format( 'Y-m-d' ) < $today && $day < $today ) {
+            continue;
+        }
+        $badge     = pzfilm_tv_badge( $dt, false, $today );
+        $airings[] = array(
+            'text'     => $badge['day'] . ' u ' . $badge['time'],
+            'datetime' => $dt->format( 'Y-m-d\TH:i:sP' ),
+            'premiere' => (bool) $a['pz_tv_premiere'],
+        );
+        if ( count( $airings ) >= 3 ) {
+            break;
+        }
+    }
+    if ( ! $airings ) {
+        return null;
+    }
+    $channel = trim( (string) get_post_meta( $post_id, 'pz_tv_channel', true ) );
+    return array(
+        'channel'   => '' !== $channel ? $channel : ( '' !== $s['sponsor_name'] ? $s['sponsor_name'] : 'TV' ),
+        'sponsored' => '1' === (string) get_post_meta( $post_id, 'pz_tv_sponsored', true ),
+        'campaign'  => $s['campaign'],
+        'cta'       => pzfilm_campaign_cta( $s['sponsor_url'], $s['sponsor_name'], $s['campaign'], 'film_gde_gledati', 'Ceo praznični program' ),
+        'airings'   => $airings,
+    );
+}
+
 /** <img> loga sponzora TV reda, visina 24 px, alt = naziv sponzora (ili ''). */
 function pzfilm_tv_sponsor_logo( $sponsor ) {
     if ( ! $sponsor || ! $sponsor['logo_id'] ) {
         return '';
     }
-    $img = pzfilm_premiere_partner_logo( array( 'name' => $sponsor['name'], 'logo_id' => $sponsor['logo_id'] ), 24 );
+    $img = pzfilm_premiere_partner_logo( array( 'name' => $sponsor['name'], 'logo_id' => $sponsor['logo_id'] ), 34 ); // v4.14.5: bio 24
     return str_replace( 'class="pzprem-logo', 'class="pzprem-tv-logo', $img );
 }
 

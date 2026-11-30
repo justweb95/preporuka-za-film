@@ -1,3 +1,10 @@
+# Deploy – paket v4.14.5 (kampanja Viasat Kino: „Na TV-u“ u „Gde gledati“)
+
+**Koristi se SAMO `preporuka-za-film.v4.14.5-full.zip`** (Desktop, 1.12.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.5`
+(v4.14.4 + blok „Na TV-u“ u prozoru „Gde gledati“, sekcija na naslovnoj bez crvene tačke i nanosa snega). Postavljanje isto kao ispod.
+Posle postavljanja na live-u: Prilagodi → „Filmske premijere – TV red“ i „Sponzor žanra“ popunjeni (podešavanja nisu u zipu),
+termini uvezeni (Alati → PZ SEO alati → 5, `docs/viasatkino-dec2026-termini.json`), keš obrisan.
+
 # Deploy – paket v4.14.3 (premijerna ulaznica + kampanja Viasat Kino)
 
 **Koristi se SAMO `preporuka-za-film.v4.14.3-full.zip`** (Desktop, 25.11.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.3` (v4.14.2 + dva banera u nasumičnoj rotaciji, GA4 `creative` v1/v2)

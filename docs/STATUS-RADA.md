@@ -17,6 +17,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 | Runda | Tag | Ukratko |
 |---|---|---|
+| v4.14.5 | `release-v4.14.5` | Kampanja: „Na TV-u“ (Viasat Kino, termini, „Sponzorisano“, dugme) u prozoru „Gde gledati“ na filmu, GA4 `film_tv`; sekcija na naslovnoj bez crvene tačke i nanosa snega, veći naziv/logo sponzora |
 | v4.14.4 | `release-v4.14.4` | „Filmske premijere“ za 2+ filmova bez karusela: 2 filma = dve manje ulaznice; 3–5 = ulaznica za prvi film + „Takođe na repertoaru“ (manje ulaznice sa odsečkom, raspored po širini kartice – container query); telefon jedno ispod drugog. 1 film bez izmena. Stari red kartica: `home-premijere-red-arhiva.blade.php` (ne učitava se). CSS `pz-v414-repertoar.css` |
 | v4.14.3 | `release-v4.14.3` | Dva banera Viasat Kina (v1, v2) u nasumičnoj rotaciji, nikad svi isti na strani; GA4 `creative` v1/v2 i `slot`, `cta_view` po mestu |
 | v4.14.2 | `release-v4.14.2` | Sekcija Viasat Kino: sitne pahuljice uz tačkice, nanos snega na dnu (najviše 26 px) |

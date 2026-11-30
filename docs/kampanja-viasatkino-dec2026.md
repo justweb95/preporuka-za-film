@@ -27,6 +27,8 @@ Isti događaji kao ostala CTA mesta na sajtu (`brza-strip.js`, bez nove skripte)
 | `cta_click` | `home_tv` | `logo` | `campaign`, `link` | Klik na logo/naziv sponzora (samo kad je URL sponzora upisan) |
 | `cta_click` | `home_tv` | `dugme` | `campaign`, `link` | Dugme sekcije („Ceo praznični program“ / „Poseti Viasat Kino“, UTM `utm_content=naslovna_dugme`) |
 | `cta_click` | `zanr_sponzor` | `dugme` | `campaign`, `creative`, `link` | Dugme ispod banera („Pogledaj program“ / „Poseti Viasat Kino“, UTM `utm_content=akcioni_dugme`) |
+| `cta_view` | `film_tv` | `dugme` | `campaign` | Prozor „Gde gledati“ na filmu sa terminom na TV-u: blok „Na TV-u“ uđe u ekran (od v4.14.5) |
+| `cta_click` | `film_tv` | `dugme` | `campaign`, `link` | Dugme „Ceo praznični program“ / „Poseti Viasat Kino“ u „Gde gledati“ (UTM `utm_content=film_gde_gledati`) |
 
 Bioskopski red i dalje šalje `home_premijere` (bez `campaign`); klik u TV redu se ne broji i kao `home_premijere`.
 Spoljni link banera (kad se upiše URL sponzora): `utm_source=preporukazafilm&utm_medium=display&utm_campaign=viasatkino_dec2026&utm_content=akcioni_kartica`.
@@ -61,6 +63,8 @@ Period: 1.12.2026 – 31.12.2026 (TV red do 4.1.2027). U svim tabelama filter `c
 5. **Instagram:** statistika iz Instagram Insights (karusel, reel, story), van GA4.
 
 ## Gde je šta u kodu
+
+- v4.14.5: `pzfilm_tv_watch_block()` (kampanje.php) → blok „Na TV-u“ u `pages/single-movie/sm-where-to-watch.blade.php`; na filmu ništa ne treba dodavati osim termina (uvoz).
 
 - `kampanje.php`: polja `pz_tv_*` (REST), `pzfilm_tv_row()`, `pzfilm_tv_badge()`, Customizer (TV red, Sponzor žanra), `pzfilm_genre_sponsor()`,
   meta box „Sponzorisano“ (`pz_sponsored`, `pz_sponsor_with`, `pz_sponsor_domain`), `rel="sponsored noopener"` na linkovima ka domenu sponzora,

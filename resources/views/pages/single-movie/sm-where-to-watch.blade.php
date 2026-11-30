@@ -24,6 +24,8 @@
   // Servisi se pretražuju po originalnom naslovu (srpski naslov servisi uglavnom ne znaju).
   $pz_search_title = trim((string) get_post_meta(get_the_ID(), 'original_title', true)) ?: $pz_movie_title;
   $pz_with_offer = array_keys(array_filter($pz_sum['countries'], fn($c) => $c['count'] > 0));
+  // v4.14.5 (kampanja): termini na TV-u (Viasat Kino) iznad striming ponude, samo dok traje TV red i ima termina
+  $pz_tvw = function_exists('pzfilm_tv_watch_block') ? pzfilm_tv_watch_block(get_the_ID()) : null;
 @endphp
 
 <dialog class="pz-watch-modal pz-watch-modal--v410" id="gde-gledati" aria-labelledby="gde-gledati-title" data-watch-section data-watch-modal>
@@ -42,6 +44,31 @@
         <h2 id="gde-gledati-title">Gde gledati {{ $pz_movie_title }}</h2>
       </div>
     </header>
+
+    @if($pz_tvw)
+      {{-- v4.14.5 (kampanja): "Na TV-u" – kanal i sledeći termini (najviše 3), dugme sponzora. GA4: placement film_tv. --}}
+      <section class="pz-watch-tv" aria-labelledby="gde-gledati-tv" data-pz-cta="film_tv" data-cta-type="dugme"@if($pz_tvw['campaign'] !== '') data-cta-campaign="{{ $pz_tvw['campaign'] }}"@endif>
+        <div class="pz-watch-tv-head">
+          <h3 id="gde-gledati-tv" class="pz-watch-tv-label">Na TV-u</h3>
+          @if($pz_tvw['sponsored'])<span class="pz-watch-tv-sponsored">Sponzorisano</span>@endif
+        </div>
+        <ul class="pz-watch-tv-list">
+          @foreach($pz_tvw['airings'] as $pz_i => $pz_a)
+            <li class="pz-watch-tv-row{{ $pz_i === 0 ? ' is-next' : '' }}">
+              <span class="pz-watch-tv-channel">{{ $pz_tvw['channel'] }}</span>
+              <span class="pz-watch-tv-when">
+                @if($pz_a['premiere'])<span class="pz-watch-tv-premiere">Premijera</span>@endif
+                <time datetime="{{ $pz_a['datetime'] }}">{{ $pz_a['text'] }}</time>
+              </span>
+            </li>
+          @endforeach
+        </ul>
+        @if($pz_tvw['cta'])
+          <a class="pz-watch-tv-cta" href="{!! esc_url($pz_tvw['cta']['href']) !!}"@if($pz_tvw['cta']['external']) target="_blank" rel="sponsored noopener"@endif data-cta-click>{{ $pz_tvw['cta']['label'] }}</a>
+        @endif
+      </section>
+      <p class="pz-watch-tv-label pz-watch-stream-label">Striming i iznajmljivanje</p>
+    @endif
 
     <div class="pz-watch-countries" role="tablist" aria-label="Izaberi zemlju">
       @foreach($pz_countries as $cc => $country)
@@ -98,7 +125,7 @@
             <div class="pz-watch-empty">
               <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
               @if($pz_with_offer)
-                <p class="pz-watch-empty-title">{{ ucfirst($country['locative']) }} trenutno nema legalne ponude</p>
+                <p class="pz-watch-empty-title">{{ ucfirst($country['locative']) }} trenutno nema {{ $pz_tvw ? 'striming ponude' : 'legalne ponude' }}</p>{{-- v4.14.5: uz "Na TV-u" ne piše "nema legalne ponude" --}}
                 <p class="pz-watch-empty-text">Film je dostupan u ovim zemljama regiona.</p>
                 <div class="pz-watch-jump">
                   @foreach($pz_with_offer as $pz_cc)
@@ -106,7 +133,7 @@
                   @endforeach
                 </div>
               @else
-                <p class="pz-watch-empty-title">Trenutno nema legalne ponude ni u jednoj zemlji regiona.</p>
+                <p class="pz-watch-empty-title">Trenutno nema {{ $pz_tvw ? 'striming ponude' : 'legalne ponude' }} ni u jednoj zemlji regiona.</p>
               @endif
             </div>
           @endif

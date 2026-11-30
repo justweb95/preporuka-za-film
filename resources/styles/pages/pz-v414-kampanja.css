@@ -286,7 +286,8 @@
   color: #FFF;
   text-decoration: none;
 
-  .pzprem-tv-logo { display: block; height: 24px; width: auto; max-width: 140px; object-fit: contain; }
+  /* v4.14.5: logo veći (bio 24 px / 140 px) */
+  .pzprem-tv-logo { display: block; height: 34px; width: auto; max-width: 200px; object-fit: contain; }
 }
 a.home-tvk-brand:hover .home-tvk-brand-name { text-decoration: underline; }
 
@@ -310,7 +311,7 @@ a.home-tvk-brand:hover .home-tvk-brand-name { text-decoration: underline; }
 
 .home-tvk-brand-name {
   font-family: "Red Hat Display", sans-serif;
-  font-size: 15px;
+  font-size: 20px; /* v4.14.5: bio 15px */
   font-weight: 800;
   letter-spacing: .01em;
 }
@@ -787,4 +788,94 @@ a.home-tvk-brand:hover .home-tvk-brand-name { text-decoration: underline; }
   .home-tvk-flakes,
   .home-tvk-flakes::after,
   .home-tvk-drift { animation: none !important; }
+}
+
+/* =====================================================================================
+   v4.14.5: "Na TV-u" u prozoru "Gde gledati" (sm-where-to-watch.blade.php, pzfilm_tv_watch_block()).
+   Iznad zastavica: kanal (narandžasto) i sledeći termini, prvi podebljan; crveno dugme sponzora.
+   ===================================================================================== */
+.pz-watch-modal--v410 .pz-watch-tv {
+  padding: 0 24px 18px;
+}
+.pz-watch-modal--v410 .pz-watch-tv-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.pz-watch-modal--v410 .pz-watch-tv-label,
+.pz-watch-modal--v410 .pz-watch-tv-sponsored {
+  margin: 0;
+  color: #9FB3C1;
+  font: 700 12px/1.3 "Red Hat Display", sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.pz-watch-modal--v410 .pz-watch-stream-label {
+  padding: 0 24px 10px;
+}
+.pz-watch-modal--v410 .pz-watch-tv-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pz-watch-modal--v410 .pz-watch-tv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: rgba(237, 254, 236, .06);
+}
+.pz-watch-modal--v410 .pz-watch-tv-channel {
+  color: #F28A2E;
+  font: 800 17px/1.2 "Red Hat Display", sans-serif;
+}
+.pz-watch-modal--v410 .pz-watch-tv-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #EDFEEC;
+  font: 500 16px/1.2 "Red Hat Display", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.pz-watch-modal--v410 .pz-watch-tv-row.is-next .pz-watch-tv-when { font-weight: 800; }
+.pz-watch-modal--v410 .pz-watch-tv-premiere {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #F4C26B;
+  color: #06131E;
+  font: 800 10px/1.3 "Red Hat Display", sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.pz-watch-modal--v410 .pz-watch-tv-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #E5293F;
+  color: #FFF;
+  font: 800 15px/1.2 "Red Hat Display", sans-serif;
+  text-decoration: none;
+  transition: background-color .15s ease, transform .15s ease;
+
+  &:hover, &:focus-visible { background: #C81D33; color: #FFF; }
+  &:active { transform: scale(.97); }
+}
+
+@media (max-width: 600px) {
+  .pz-watch-modal--v410 .pz-watch-tv { padding: 0 18px 14px; }
+  .pz-watch-modal--v410 .pz-watch-stream-label { padding: 0 18px 8px; }
+  .pz-watch-modal--v410 .pz-watch-tv-row { min-height: 44px; padding: 8px 12px; }
+  .pz-watch-modal--v410 .pz-watch-tv-channel { font-size: 15px; }
+  .pz-watch-modal--v410 .pz-watch-tv-when { font-size: 14px; }
 }

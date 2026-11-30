@@ -20,7 +20,8 @@
     <div class="home-tvk-snow" aria-hidden="true"></div>
     {{-- v4.14.2: sitne pahuljice (padaju i njišu se) i sneg koji se skuplja na dnu sekcije (najviše 26 px) --}}
     <div class="home-tvk-flakes" aria-hidden="true"></div>
-    <div class="home-tvk-drift" aria-hidden="true"></div>
+    {{-- v4.14.5: sneg na dnu sekcije isključen --}}
+    {{-- <div class="home-tvk-drift" aria-hidden="true"></div> --}}
     <div class="container home-tvk-holder">
       <header class="home-tvk-head">
         <div class="home-tvk-intro">
@@ -34,7 +35,8 @@
               @else
                 <span class="home-tvk-brand">
               @endif
-                <span class="home-tvk-brand-dot" aria-hidden="true"></span>
+                {{-- v4.14.5: crvena tačka koja pulsira izbačena --}}
+                {{-- <span class="home-tvk-brand-dot" aria-hidden="true"></span> --}}
                 @if ($tvk_logo)
                   {!! $tvk_logo !!}
                 @else
