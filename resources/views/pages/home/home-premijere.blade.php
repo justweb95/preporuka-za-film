@@ -1,7 +1,8 @@
 {{--
   v4.13: "Filmske premijere" (između home-hero i home-category-subhero).
   Podaci: pzfilm_premieres() u premijere.php (polja pz_cinema_* na filmu, Europe/Belgrade).
-  0 filmova: ništa se ne ispisuje; 1 film: istaknuta kartica; 2–5: red kartica (telefon: skrol u stranu).
+  0 filmova: ništa se ne ispisuje; 1 film: istaknuta kartica (ulaznica); v4.14.4: 2 filma: dve manje ulaznice;
+  3–5: ulaznica + "repertoar" (ranije 2–5: red kartica, telefon: skrol u stranu).
   Bez JavaScript-a za prikaz; GA4 cta_click ide kroz postojeći [data-pz-cta] (brza-strip.js).
 --}}
 @php
@@ -12,6 +13,11 @@
   // v4.14.1: TV red je zasebna sekcija iznad ove (pages/home/home-tv-kampanja.blade.php, mesto 2 na naslovnoj),
   // pa je ovde uvek null: sekcija je opet samo za bioskope (ostala TV grananja ispod ostaju za slučaj vraćanja).
   $pz_tv = null;
+  // v4.14.4: 1 film = ulaznica; 2 filma = dve manje ulaznice jedna pored druge; 3–5 = ulaznica za prvi film
+  // (najbliža premijera ili najnoviji u bioskopima) + "repertoar" manjih ulaznica ispod. Ranije: 2–5 = red kartica.
+  $pz_prem_n = count($pz_prem);
+  $pz_lead = ($pz_prem_n === 1 || $pz_prem_n >= 3) ? $pz_prem[0] : null;
+  $pz_minis = $pz_lead ? array_slice($pz_prem, 1) : $pz_prem;
 @endphp
 
 {{-- v4.14 (kampanja): sekcija se ispisuje i kad postoji samo TV red; home_premijere (GA4) samo kad ima bioskopskih filmova.
@@ -42,13 +48,11 @@
         @endif
       </div>
 
-      @if (empty($pz_prem))
-        {{-- v4.14 (kampanja): nema bioskopskih filmova, samo TV red (ispod) --}}
-      @elseif (count($pz_prem) === 1)
+      @if ($pz_lead)
         {{-- v4.13 istaknuta kartica (poster + tekst + red "U bioskope donosi") zamenjena u v4.14 "premijernom ulaznicom":
              pozadina filma, nakrivljen poster, odsečak sa datumom, odbrojavanjem i distributerom (logo + link). --}}
         @php
-          $f = $pz_prem[0];
+          $f = $pz_lead;
           $f_poster = pzfilm_premiere_poster_attrs($f['poster'], '(max-width: 600px) 180px, 240px');
           $f_bg = pzfilm_premiere_backdrop_attrs($f['id']);
           $f_trailer = pzfilm_premiere_trailer_url($f['id']);
@@ -56,7 +60,7 @@
           $f_dist = pzfilm_premiere_distributor($f, $pz_prem_partner, 40);
           $f_blurb = pzfilm_premiere_blurb($f['id']);
         @endphp
-        <article class="pzprem-feature pzprem-ticket {{ $f['upcoming'] ? 'is-soon' : 'is-now' }}"{!! pzfilm_poster_glow_style($f['id'], '--pzprem-tint') !!}>
+        <article class="pzprem-feature pzprem-ticket{{ $pz_minis ? ' has-rep' : '' }} {{ $f['upcoming'] ? 'is-soon' : 'is-now' }}"{!! pzfilm_poster_glow_style($f['id'], '--pzprem-tint') !!}>
           @if ($f_bg)
             <img class="pzprem-ticket-bg" src="{{ esc_url($f_bg['src']) }}" srcset="{{ esc_attr($f_bg['srcset']) }}"
               sizes="(max-width: 900px) 100vw, 1280px" alt="" width="1280" height="720" loading="lazy" decoding="async" aria-hidden="true">
@@ -121,54 +125,53 @@
             <span class="pzprem-stub-code" aria-hidden="true"></span>
           </div>
         </article>
-      @else
-        {{-- 2–5 filmova: red kartica --}}
-        <div class="pzprem-row pzfx-group">
-          @foreach ($pz_prem as $m)
-            @php $m_poster = pzfilm_premiere_poster_attrs($m['poster'], '(max-width: 600px) 150px, (max-width: 900px) 170px, 240px'); @endphp
-            {{-- v4.13 (Pavle): bez dugmeta ispod filma - cela kartica je link (hover animacija u pz-v413.css).
-            <article class="pzprem-card{{ $m['featured'] ? ' is-first-soon' : '' }}">
-              <a class="pzprem-card-link" href="{{ esc_url($m['url']) }}" data-cta-click data-cta-type="kartica">
-                <span class="pzprem-card-poster">
-                  <img ...>
-                  <span class="pzprem-badge ...">{{ $m['badge'] }}</span>
-                </span>
-                <h3 class="pzprem-card-title">{{ $m['title'] }}</h3>
+      @endif
+
+      @if (!empty($pz_minis))
+        {{-- v4.14.4: "repertoar" - manje ulaznice (poster, naslov, odsečak sa datumom). Cela kartica je link (Link ka tekstu),
+             kao u starom redu kartica (arhiva: home-premijere-red-arhiva.blade.php). Bez karusela: svi filmovi su vidljivi. --}}
+        @if ($pz_lead)
+          <p class="pzprem-rep-label"><span>Takođe na repertoaru</span></p>
+        @endif
+        <ul class="pzprem-rep pzprem-rep--n{{ count($pz_minis) }}{{ $pz_lead ? '' : ' is-pair' }}" role="list">
+          @foreach ($pz_minis as $m)
+            @php
+              $m_poster = pzfilm_premiere_poster_attrs($m['poster'], $pz_lead ? '(max-width: 600px) 92px, 110px' : '(max-width: 600px) 92px, 160px');
+              $m_ticket = pzfilm_premiere_ticket($m);
+              $m_bg = pzfilm_premiere_backdrop_attrs($m['id']);
+            @endphp
+            <li class="pzprem-mini {{ $m['upcoming'] ? 'is-soon' : 'is-now' }}"{!! pzfilm_poster_glow_style($m['id'], '--pzprem-tint') !!}>
+              <a class="pzprem-mini-link" href="{{ esc_url($m['url']) }}" data-cta-click data-cta-type="kartica">
+                <div class="pzprem-mini-main">
+                  @if ($m_bg)
+                    <img class="pzprem-mini-bg" src="{{ esc_url(str_replace('/w780/', '/w300/', $m_bg['src'])) }}"
+                      srcset="{{ esc_attr(str_replace('/w780/', '/w300/', $m_bg['src'])) }} 300w, {{ esc_attr($m_bg['src']) }} 780w"
+                      sizes="(max-width: 600px) 300px, 640px" alt="" width="780" height="439" loading="lazy" decoding="async" aria-hidden="true">
+                  @endif
+                  <span class="pzprem-mini-poster">
+                    <img src="{{ esc_url($m_poster['src']) }}"
+                      @if ($m_poster['srcset']) srcset="{{ esc_attr($m_poster['srcset']) }}" sizes="{{ esc_attr($m_poster['sizes']) }}" @endif
+                      alt="{{ $m['title'] }} poster" width="342" height="513" loading="lazy" decoding="async">
+                  </span>
+                  <div class="pzprem-mini-body">
+                    <span class="pzprem-mini-eyebrow">{{ $m['upcoming'] ? 'Uskoro u bioskopima' : 'Sada u bioskopima' }}</span>
+                    <h3 class="pzprem-mini-title">{{ $m['title'] }}</h3>
+                    <span class="pzprem-mini-meta">{{ $m['genre'] }}@if ($m['distributor'] !== '')<span class="pzprem-mini-dist">, {{ $m['distributor'] }}</span>@endif</span>
+                    <span class="pzprem-mini-more" aria-hidden="true">{{ $m['label'] }} <span class="pzprem-mini-arrow">→</span></span>
+                  </div>
+                </div>
+                <div class="pzprem-mini-stub">
+                  <span class="pzprem-mini-kicker">{{ $m_ticket['kicker'] }}</span>
+                  <time class="pzprem-mini-date" datetime="{{ $m_ticket['datetime'] }}">
+                    <span class="pzprem-mini-day">{{ $m_ticket['day'] }}</span>
+                    <span class="pzprem-mini-month">{{ $m_ticket['month'] }}</span>
+                  </time>
+                  <span class="pzprem-mini-count">{{ $m_ticket['count'] }}</span>
+                </div>
               </a>
-              <p class="pzprem-card-meta">{{ $m['genre'] }}, {{ $m['distributor'] }}</p>
-              <a class="pzprem-card-more" href="{{ esc_url($m['url']) }}" data-cta-click data-cta-type="procitaj">{{ $m['label'] }} →</a>
-            </article>
-            --}}
-            {{-- v4.13: prva verzija hover-a (pilula "O filmu" na plakatu, klase pzprem-card-cta*) zamenjena zajedničkim efektom pz-card-fx.css
-            <article class="pzprem-card{ { $m['featured'] ? ' is-first-soon' : '' } }">
-              <a class="pzprem-card-link" href="{ { esc_url($m['url']) } }" data-cta-click data-cta-type="kartica">
-                <span class="pzprem-card-poster">
-                  <img src="{ { esc_url($m_poster['src']) } }"
-                    @if ($m_poster['srcset']) srcset="{ { esc_attr($m_poster['srcset']) } }" sizes="{ { esc_attr($m_poster['sizes']) } }" @endif
-                    alt="{ { $m['title'] } } poster" width="342" height="513" loading="lazy" decoding="async">
-                  <span class="pzprem-badge { { $m['upcoming'] ? 'is-soon' : 'is-now' } }">{ { $m['badge'] } }</span>
-                  <span class="pzprem-card-cta" aria-hidden="true"><span class="pzprem-card-cta-pill">{ { $m['label'] } } <span class="pzprem-card-cta-arrow">→</span></span></span>
-                </span>
-                <h3 class="pzprem-card-title">{ { $m['title'] } }</h3>
-                <span class="pzprem-card-meta">{ { $m['genre'] } }@if ($m['distributor'] !== ''), { { $m['distributor'] } }@endif</span>
-              </a>
-            </article>
-            --}}
-            <article class="pzprem-card pzfx{{ $m['featured'] ? ' is-first-soon pzfx--soon' : '' }}"{!! pzfilm_poster_glow_style($m['id']) !!}>
-              <a class="pzprem-card-link pzfx-link" href="{{ esc_url($m['url']) }}" data-cta-click data-cta-type="kartica">
-                <span class="pzprem-card-poster pzfx-poster">
-                  <img src="{{ esc_url($m_poster['src']) }}"
-                    @if ($m_poster['srcset']) srcset="{{ esc_attr($m_poster['srcset']) }}" sizes="{{ esc_attr($m_poster['sizes']) }}" @endif
-                    alt="{{ $m['title'] }} poster" width="342" height="513" loading="lazy" decoding="async">
-                  <span class="pzprem-badge {{ $m['upcoming'] ? 'is-soon' : 'is-now' }}">{{ $m['badge'] }}</span>
-                  <span class="pzfx-cta" aria-hidden="true">{{ $m['label'] }} <span class="pzfx-cta-arrow">→</span></span>
-                </span>
-                <h3 class="pzprem-card-title pzfx-title">{{ $m['title'] }}</h3>
-                <span class="pzprem-card-meta">{{ $m['genre'] }}@if ($m['distributor'] !== ''), {{ $m['distributor'] }}@endif</span>
-              </a>
-            </article>
+            </li>
           @endforeach
-        </div>
+        </ul>
       @endif
 
       @if ($pz_tv)

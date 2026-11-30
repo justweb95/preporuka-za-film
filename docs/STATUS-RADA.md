@@ -7,8 +7,8 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 | | |
 |---|---|
-| Poslednja završena runda | **v4.14.3** (kampanja Viasat Kino: nov izgled, sneg, dva banera u rotaciji; grana `feature/seo-v4.14`, tag `release-v4.14.3`; ranije `release-v4.14.2`, `release-v4.14.1`, pre toga `release-v4.14`, `release-v4.14-ulaznica`) – čeka Pavlovo odobrenje izgleda |
-| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14.3-full.zip` (ulaznica + kampanja, dva banera) |
+| Poslednja završena runda | **v4.14.4** (Filmske premijere za 2+ filmova: „repertoar“ ulaznica; grana `feature/seo-v4.14`, tag `release-v4.14.4`; ranije `release-v4.14.3`, `release-v4.14.2`, `release-v4.14.1`, pre toga `release-v4.14`, `release-v4.14-ulaznica`) – čeka Pavlovo odobrenje izgleda |
+| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14.4-full.zip` (sve od v4.13: ulaznica, repertoar, kampanja, dva banera) – Pavle objavljuje 30.11.2026 uveče |
 | Na live-u | **v4.13-full** + plugin „PZ Dodaj film“; Fokerovi dodati |
 | Push na GitHub | **nije rađen** ni za jednu rundu |
 | Sledeći korak | Snimci za klijenta `C:\Users\Pavle\Downloads\Viasat Kino\` (stari u `stara-verzija\`); posle odobrenja deploy po `DEPLOY.md` (odeljak „Kampanja Viasat Kino“) **pre 1.12.2026**, GA4 dimenzija `campaign` |
@@ -17,6 +17,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 | Runda | Tag | Ukratko |
 |---|---|---|
+| v4.14.4 | `release-v4.14.4` | „Filmske premijere“ za 2+ filmova bez karusela: 2 filma = dve manje ulaznice; 3–5 = ulaznica za prvi film + „Takođe na repertoaru“ (manje ulaznice sa odsečkom, raspored po širini kartice – container query); telefon jedno ispod drugog. 1 film bez izmena. Stari red kartica: `home-premijere-red-arhiva.blade.php` (ne učitava se). CSS `pz-v414-repertoar.css` |
 | v4.14.3 | `release-v4.14.3` | Dva banera Viasat Kina (v1, v2) u nasumičnoj rotaciji, nikad svi isti na strani; GA4 `creative` v1/v2 i `slot`, `cta_view` po mestu |
 | v4.14.2 | `release-v4.14.2` | Sekcija Viasat Kino: sitne pahuljice uz tačkice, nanos snega na dnu (najviše 26 px) |
 | v4.14.1 | `release-v4.14.1` | Kampanja: sekcija Viasat Kino zasebno na mestu 2 naslovne (TV vodič, sneg, pulsiranje, hover, dugme sponzora), baner na kategoriji sa zlatnim okvirom, sjajem koji pulsira i dugmetom; animacije tek kad blok uđe u ekran |

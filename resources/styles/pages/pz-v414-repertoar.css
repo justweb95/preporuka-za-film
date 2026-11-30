@@ -1,0 +1,369 @@
+/* v4.14.4: "Filmske premijere" za 2+ filmova – "repertoar" manjih ulaznica (umesto reda kartica iz v4.13).
+   Markup: pages/home/home-premijere.blade.php (.pzprem-rep, .pzprem-mini). 1 film: ulaznica (pz-v414.css), bez izmena.
+   2 filma: dve ulaznice jedna pored druge (.is-pair). 3–5: ulaznica za prvi film + repertoar ispod.
+   Bez karusela i bez JavaScript-a. Raspored mini ulaznice zavisi od njene širine (container query):
+   uska (< 440 px) – odsečak sa datumom ispod; šira – odsečak desno; široka (>= 560 px) – veći plakat i naslov. */
+
+.home-premijere {
+  /* "Takođe na repertoaru" – natpis sa linijama, između ulaznice i repertoara */
+  .pzprem-rep-label {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 44px 0 20px;
+    color: var(--pzprem-muted);
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1 1 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #22374A 30%, #22374A 70%, transparent);
+    }
+  }
+
+  .pzprem-rep {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &.pzprem-rep--n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  /* ---------- mini ulaznica ---------- */
+  .pzprem-mini {
+    --pzprem-tint: #0C6270;
+    --pzprem-accent: var(--pzprem-soon);
+    --pzprem-accent-dark: #B5481A;
+    --pzmini-stub: 116px;
+    --pzmini-poster: 96px;
+    container: pzmini / inline-size;
+    min-width: 0;
+
+    &.is-now {
+      --pzprem-accent: var(--pzprem-now);
+      --pzprem-accent-dark: #0B6B47;
+    }
+  }
+
+  .pzprem-mini-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--pzmini-stub);
+    height: 100%;
+    border-radius: 16px;
+    background: #0B1A26;
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow:
+      0 24px 48px -28px rgba(0, 0, 0, .85),
+      0 0 0 1px rgba(255, 255, 255, .06);
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease;
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-4px);
+      box-shadow:
+        0 30px 60px -26px color-mix(in srgb, var(--pzprem-tint) 75%, #000),
+        0 0 0 1px color-mix(in srgb, var(--pzprem-tint) 55%, rgba(255, 255, 255, .12));
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--Green, #18BF7C);
+      outline-offset: 3px;
+    }
+  }
+
+  .pzprem-mini-main {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+    padding: 18px 18px 18px 20px;
+    isolation: isolate;
+
+    /* zatamnjenje preko pozadine filma + odsjaj u boji postera (kao velika ulaznica) */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(260px 200px at 14% 50%, color-mix(in srgb, var(--pzprem-tint) 48%, transparent), transparent 72%),
+        linear-gradient(90deg, rgba(11, 26, 38, .7) 0%, rgba(11, 26, 38, .9) 45%, rgba(11, 26, 38, .8) 100%);
+      pointer-events: none;
+    }
+  }
+
+  .pzprem-mini-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    opacity: .42;
+  }
+
+  .pzprem-mini-poster {
+    flex: 0 0 var(--pzmini-poster);
+    display: block;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    background: #0E1E2B;
+    overflow: hidden;
+    transform: rotate(-2.5deg);
+    box-shadow:
+      0 14px 28px rgba(0, 0, 0, .5),
+      0 0 0 1px rgba(255, 255, 255, .1),
+      0 0 40px -6px color-mix(in srgb, var(--pzprem-tint) 70%, transparent);
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  .pzprem-mini-link:hover .pzprem-mini-poster,
+  .pzprem-mini-link:focus-visible .pzprem-mini-poster { transform: rotate(0deg) scale(1.04); }
+
+  .pzprem-mini-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .pzprem-mini-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--pzprem-accent);
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1.3;
+    text-transform: uppercase;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+
+  .pzprem-mini-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    color: #FFF;
+    font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, .45);
+  }
+
+  .pzprem-mini-meta {
+    color: #B9CAD5;
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .pzprem-mini-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    color: var(--Green, #18BF7C);
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .pzprem-mini-arrow { transition: transform .25s ease; }
+  .pzprem-mini-link:hover .pzprem-mini-arrow { transform: translateX(4px); }
+
+  /* ---------- odsečak (krem papir, perforacija levo, zarezi gore i dole) ---------- */
+  .pzprem-mini-stub {
+    --pzmini-notch: 10px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 16px 8px;
+    color: var(--pzprem-paper-ink);
+    text-align: center;
+    background:
+      repeating-linear-gradient(to bottom, rgba(11, 22, 32, .32) 0 6px, transparent 6px 12px) left top / 2px 100% no-repeat,
+      radial-gradient(120% 80% at 50% 0%, #FBF5EA 0%, transparent 60%),
+      var(--pzprem-paper);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: calc(-1 * var(--pzmini-notch));
+      width: calc(2 * var(--pzmini-notch));
+      height: calc(2 * var(--pzmini-notch));
+      border-radius: 50%;
+      background: var(--Background, #06131E);
+    }
+    &::before { top: calc(-1 * var(--pzmini-notch)); }
+    &::after { bottom: calc(-1 * var(--pzmini-notch)); }
+  }
+
+  .pzprem-mini-kicker {
+    max-width: 100%;
+    color: var(--pzprem-accent-dark);
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .pzprem-mini-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 2px;
+    font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
+    line-height: 1;
+  }
+
+  .pzprem-mini-day {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -.03em;
+  }
+
+  .pzprem-mini-month {
+    margin-top: 3px;
+    padding-left: .2em;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .2em;
+  }
+
+  .pzprem-mini-count {
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pzprem-accent-dark);
+    color: #FFF;
+    font-family: "Red Hat Display", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* ---------- široka mini ulaznica (2 filma jedan pored drugog, repertoar 2 × 2, tablet u jednoj koloni) ---------- */
+  @container pzmini (min-width: 560px) {
+    .pzprem-mini-link { --pzmini-stub: 150px; }
+    .pzprem-mini-main { gap: 24px; padding: 22px 24px 22px 26px; }
+    .pzprem-mini-main::before {
+      background:
+        radial-gradient(360px 260px at 14% 50%, color-mix(in srgb, var(--pzprem-tint) 48%, transparent), transparent 72%),
+        linear-gradient(90deg, rgba(11, 26, 38, .66) 0%, rgba(11, 26, 38, .88) 45%, rgba(11, 26, 38, .72) 100%);
+    }
+    .pzprem-mini-poster { flex-basis: 112px; }
+    .pzprem-mini-title { font-size: 20px; }
+    .pzprem-mini-day { font-size: 50px; }
+    .pzprem-mini-month { font-size: 15px; }
+    .pzprem-mini-kicker { font-size: 11px; }
+    .pzprem-mini-count { font-size: 13px; }
+
+    /* 2 filma bez velike ulaznice: plakat i naslov još veći */
+    .is-pair .pzprem-mini-main { padding: 30px 28px 30px 32px; gap: 28px; }
+    .is-pair .pzprem-mini-poster { flex-basis: 150px; }
+    .is-pair .pzprem-mini-title { font-size: clamp(20px, 1vw + 12px, 26px); }
+    .is-pair .pzprem-mini-eyebrow { font-size: 12px; }
+    .is-pair .pzprem-mini-meta { font-size: 15px; }
+    .is-pair .pzprem-mini-more { font-size: 15px; margin-top: 8px; }
+    .is-pair .pzprem-mini-link { --pzmini-stub: 170px; }
+    .is-pair .pzprem-mini-day { font-size: 60px; }
+  }
+
+  /* ---------- uska mini ulaznica (3 u redu, telefon): odsečak ispod, vodoravno ---------- */
+  @container pzmini (max-width: 439px) {
+    .pzprem-mini-link { grid-template-columns: 1fr; }
+    .pzprem-mini-main { gap: 16px; padding: 18px 16px 20px 18px; }
+    .pzprem-mini-poster { flex-basis: 88px; }
+    .pzprem-mini-title { font-size: 16px; }
+    .pzprem-mini-meta { font-size: 13px; }
+
+    .pzprem-mini-stub {
+      flex-direction: row;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding: 12px 14px;
+      background:
+        repeating-linear-gradient(to right, rgba(11, 22, 32, .32) 0 6px, transparent 6px 12px) left top / 100% 2px no-repeat,
+        radial-gradient(80% 140% at 0% 50%, #FBF5EA 0%, transparent 60%),
+        var(--pzprem-paper);
+
+      &::before,
+      &::after { top: calc(-1 * var(--pzmini-notch)); bottom: auto; }
+      &::after { left: auto; right: calc(-1 * var(--pzmini-notch)); }
+    }
+
+    .pzprem-mini-date {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 6px;
+      margin: 0;
+    }
+    .pzprem-mini-day { font-size: 26px; }
+    .pzprem-mini-month { margin: 0; font-size: 13px; }
+    .pzprem-mini-count { margin: 0; }
+  }
+
+  /* ---------- tablet i telefon: grid ---------- */
+  @media (max-width: 1100px) {
+    .pzprem-rep.pzprem-rep--n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pzprem-rep.pzprem-rep--n3 > :last-child { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 760px) {
+    .pzprem-rep,
+    .pzprem-rep.pzprem-rep--n3 { grid-template-columns: 1fr; gap: 16px; }
+  }
+
+  @media (max-width: 600px) {
+    .pzprem-rep-label { margin: 32px 0 16px; font-size: 12px; gap: 12px; }
+    .pzprem-rep { gap: 14px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-premijere .pzprem-mini-link,
+  .home-premijere .pzprem-mini-poster,
+  .home-premijere .pzprem-mini-arrow { transition: none; }
+  .home-premijere .pzprem-mini-link:hover,
+  .home-premijere .pzprem-mini-link:focus-visible { transform: none; }
+  .home-premijere .pzprem-mini-link:hover .pzprem-mini-poster { transform: rotate(-2.5deg); }
+}
