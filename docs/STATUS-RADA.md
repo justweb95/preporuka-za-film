@@ -10,8 +10,8 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 | Poslednja završena runda | **v4.14.6** (linkovi klijenta po mestima bez našeg UTM-a, „Ceo praznični program“ u sekciji na naslovnoj, „Naziv na kanalu“, potvrđeni termini; grana `feature/seo-v4.14`, tag `release-v4.14.6`) – čeka Pavlovo odobrenje, pa odmah na live (kampanja traje) |
 | Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14.7-full.zip` (v4.14.5 + v4.14.6 + v4.14.7); posle postavljanja tri linka u Prilagodi, ponovni uvoz termina, keš (`DEPLOY.md`, vrh) |
 | Na live-u | **v4.14.5-full** (1.12.2026): kampanja Viasat Kino aktivna (Prilagodi popunjen, termini uvezeni, baneri v1/v2) + plugin „PZ Dodaj film“ |
-| Push na GitHub | **nije rađen** ni za jednu rundu |
-| Sledeći korak | Pavle odobrava v4.14.6 → deploy po `DEPLOY.md` (vrh); izveštaj za klijenta po `kampanja-viasatkino-dec2026.md` (odeljak „Izveštaj za klijenta“) |
+| Push na GitHub | grana `feature/seo-v4.14` i tagovi `release-v4.14.6`, `release-v4.14.7` na `origin` (2.12.2026); `main` nije diran |
+| Sledeći korak | v4.14.6 je postavljen na live (2.12.2026); postaviti v4.14.7 (naslov u jednom redu), upisati tri linka u Prilagodi (polja su na live-u, 13:24 bila prazna) i proveriti live; izveštaj za klijenta po `kampanja-viasatkino-dec2026.md` (odeljak „Izveštaj za klijenta“) |
 
 ## Runde (najnovija na vrhu)
 
