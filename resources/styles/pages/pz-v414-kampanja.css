@@ -353,7 +353,8 @@ a.home-tvk-brand:hover .home-tvk-brand-name { text-decoration: underline; }
 
 .home-tvk-title {
   margin: 14px 0 0;
-  max-width: 820px;
+  /* max-width: 820px; */
+  max-width: 900px; /* v4.14.7: naslov u jednom redu na desktopu */
   font-family: 'Unbounded', 'Unbounded Fallback', 'Unbounded Fallback R', sans-serif;
   font-size: clamp(24px, 2.2vw + 10px, 38px);
   font-weight: 500;

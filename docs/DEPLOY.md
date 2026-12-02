@@ -1,3 +1,8 @@
+# Deploy – paket v4.14.7 (samo CSS: naslov sekcije Viasat Kino u jednom redu)
+
+**Koristi se `preporuka-za-film.v4.14.7-full.zip`** (Desktop, 2.12.2026), tag `release-v4.14.7` = v4.14.6 + `max-width: 900px` za naslov sekcije
+Viasat Kino. Postavljanje isto (Extract + Overwrite), pa WP Rocket → Očisti keš i LiteSpeed → Purge All. Podešavanja i termini se ne diraju.
+
 # Deploy – paket v4.14.6 (kampanja Viasat Kino: linkovi klijenta po mestima, potvrđeni termini)
 
 **Koristi se SAMO `preporuka-za-film.v4.14.6-full.zip`** (Desktop, 2.12.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.6`

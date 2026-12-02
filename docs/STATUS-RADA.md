@@ -8,7 +8,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 | | |
 |---|---|
 | Poslednja završena runda | **v4.14.6** (linkovi klijenta po mestima bez našeg UTM-a, „Ceo praznični program“ u sekciji na naslovnoj, „Naziv na kanalu“, potvrđeni termini; grana `feature/seo-v4.14`, tag `release-v4.14.6`) – čeka Pavlovo odobrenje, pa odmah na live (kampanja traje) |
-| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14.6-full.zip` (v4.14.5 + v4.14.6); posle postavljanja tri linka u Prilagodi, ponovni uvoz termina, keš (`DEPLOY.md`, vrh) |
+| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14.7-full.zip` (v4.14.5 + v4.14.6 + v4.14.7); posle postavljanja tri linka u Prilagodi, ponovni uvoz termina, keš (`DEPLOY.md`, vrh) |
 | Na live-u | **v4.14.5-full** (1.12.2026): kampanja Viasat Kino aktivna (Prilagodi popunjen, termini uvezeni, baneri v1/v2) + plugin „PZ Dodaj film“ |
 | Push na GitHub | **nije rađen** ni za jednu rundu |
 | Sledeći korak | Pavle odobrava v4.14.6 → deploy po `DEPLOY.md` (vrh); izveštaj za klijenta po `kampanja-viasatkino-dec2026.md` (odeljak „Izveštaj za klijenta“) |
@@ -17,6 +17,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 | Runda | Tag | Ukratko |
 |---|---|---|
+| v4.14.7 | `release-v4.14.7` | Naslov sekcije Viasat Kino `max-width` 820 → 900 px (jedan red na desktopu) |
 | v4.14.6 | `release-v4.14.6` | Kampanja: linkovi klijenta po mestima (naslovna, baner, Gde gledati) tačno kako su poslati, bez našeg UTM-a; tekstualni link „Ceo praznični program“ (GA4 `program`); polje „Naziv na kanalu“ (Istrebljivač 2); potvrđeni termini (Krampus i 7.1., Elizijum 23:50). U zadatku nazvano „v4.14.3“ (tag već postojao) |
 | v4.14.5 | `release-v4.14.5` | Kampanja: „Na TV-u“ (Viasat Kino, termini, „Sponzorisano“, dugme) u prozoru „Gde gledati“ na filmu, GA4 `film_tv`; sekcija na naslovnoj bez crvene tačke i nanosa snega, veći naziv/logo sponzora |
 | v4.14.4 | `release-v4.14.4` | „Filmske premijere“ za 2+ filmova bez karusela: 2 filma = dve manje ulaznice; 3–5 = ulaznica za prvi film + „Takođe na repertoaru“ (manje ulaznice sa odsečkom, raspored po širini kartice – container query); telefon jedno ispod drugog. 1 film bez izmena. Stari red kartica: `home-premijere-red-arhiva.blade.php` (ne učitava se). CSS `pz-v414-repertoar.css` |
