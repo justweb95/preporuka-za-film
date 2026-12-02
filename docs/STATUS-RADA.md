@@ -1,22 +1,23 @@
 # Status rada – dokle smo stigli
 
-Poslednje ažuriranje: 25. novembar 2026. Detalji po izmenama su u `DNEVNIK-IZMENA.md`, deploy u `DEPLOY.md`,
+Poslednje ažuriranje: 2. decembar 2026. Detalji po izmenama su u `DNEVNIK-IZMENA.md`, deploy u `DEPLOY.md`,
 tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 ## Gde smo sada
 
 | | |
 |---|---|
-| Poslednja završena runda | **v4.14.4** (Filmske premijere za 2+ filmova: „repertoar“ ulaznica; grana `feature/seo-v4.14`, tag `release-v4.14.4`; ranije `release-v4.14.3`, `release-v4.14.2`, `release-v4.14.1`, pre toga `release-v4.14`, `release-v4.14-ulaznica`) – čeka Pavlovo odobrenje izgleda |
-| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14.4-full.zip` (sve od v4.13: ulaznica, repertoar, kampanja, dva banera) – Pavle objavljuje 30.11.2026 uveče |
+| Poslednja završena runda | **v4.14.6** (linkovi klijenta po mestima bez našeg UTM-a, „Ceo praznični program“ u sekciji na naslovnoj, „Naziv na kanalu“, potvrđeni termini; grana `feature/seo-v4.14`, tag `release-v4.14.6`) – čeka Pavlovo odobrenje, pa odmah na live (kampanja traje) |
+| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.14.6-full.zip` (v4.14.5 + v4.14.6); posle postavljanja tri linka u Prilagodi, ponovni uvoz termina, keš (`DEPLOY.md`, vrh) |
 | Na live-u | **v4.14.5-full** (1.12.2026): kampanja Viasat Kino aktivna (Prilagodi popunjen, termini uvezeni, baneri v1/v2) + plugin „PZ Dodaj film“ |
 | Push na GitHub | **nije rađen** ni za jednu rundu |
-| Sledeći korak | Snimci za klijenta `C:\Users\Pavle\Downloads\Viasat Kino\` (stari u `stara-verzija\`); posle odobrenja deploy po `DEPLOY.md` (odeljak „Kampanja Viasat Kino“) **pre 1.12.2026**, GA4 dimenzija `campaign` |
+| Sledeći korak | Pavle odobrava v4.14.6 → deploy po `DEPLOY.md` (vrh); izveštaj za klijenta po `kampanja-viasatkino-dec2026.md` (odeljak „Izveštaj za klijenta“) |
 
 ## Runde (najnovija na vrhu)
 
 | Runda | Tag | Ukratko |
 |---|---|---|
+| v4.14.6 | `release-v4.14.6` | Kampanja: linkovi klijenta po mestima (naslovna, baner, Gde gledati) tačno kako su poslati, bez našeg UTM-a; tekstualni link „Ceo praznični program“ (GA4 `program`); polje „Naziv na kanalu“ (Istrebljivač 2); potvrđeni termini (Krampus i 7.1., Elizijum 23:50). U zadatku nazvano „v4.14.3“ (tag već postojao) |
 | v4.14.5 | `release-v4.14.5` | Kampanja: „Na TV-u“ (Viasat Kino, termini, „Sponzorisano“, dugme) u prozoru „Gde gledati“ na filmu, GA4 `film_tv`; sekcija na naslovnoj bez crvene tačke i nanosa snega, veći naziv/logo sponzora |
 | v4.14.4 | `release-v4.14.4` | „Filmske premijere“ za 2+ filmova bez karusela: 2 filma = dve manje ulaznice; 3–5 = ulaznica za prvi film + „Takođe na repertoaru“ (manje ulaznice sa odsečkom, raspored po širini kartice – container query); telefon jedno ispod drugog. 1 film bez izmena. Stari red kartica: `home-premijere-red-arhiva.blade.php` (ne učitava se). CSS `pz-v414-repertoar.css` |
 | v4.14.3 | `release-v4.14.3` | Dva banera Viasat Kina (v1, v2) u nasumičnoj rotaciji, nikad svi isti na strani; GA4 `creative` v1/v2 i `slot`, `cta_view` po mestu |
@@ -51,8 +52,11 @@ v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 
 ## Čeka odluku / otvoreno
 
-- Kampanja: klijent šalje link (URL sponzora u oba odeljka Prilagodi), logo `logo-viasat-kino.png` (do tada naziv kao tekst), Instagram nalog;
-  potvrda termina Elysium (23:50 ili 23:00) i Blade Runner 2049 1.1. Varijante banera 1–4 nisu stigle (snimak „četiri različita“ preskočen; rotacija proverena).
+- Kampanja: linkovi i termini stigli 2.12.2026 (v4.14.6). I dalje fale logo `logo-viasat-kino.png` (do tada naziv kao tekst) i Instagram nalog.
+  Varijante banera 1–4 nisu stigle (rotacija v1/v2 radi).
+- Kampanja (v4.14.6, Pavlova odluka): termin Krampusa 7.1.2027 se vidi i na sajtu dok traje TV period (do 4.1.): u „Gde gledati“ kao drugi termin
+  (do 23.12.), pa kao jedini (24.12.–4.1.); na naslovnoj se Krampus vraća u TV red oko 3.1. sa „Čet 7. jan. u 23:35“.
+  Ako treba da se vidi samo u sponzorisanom tekstu: termini posle „Datum do“ se ne prikazuju (mala izmena u `pzfilm_tv_item()` i `pzfilm_tv_watch_block()`).
 - Kampanja: American Pie je na sajtu „Mangupi overavaju maturu“ (TMDb srpski naslov), klijent piše „Američka pita“ – promena naslova filma u adminu je Pavlova odluka (URL ostaje).
 - Kampanja: plakati iz materijala se ne koriste u kartici (kartice koriste TMDb poster kao bioskopski red: 2:3, srcset); mogu u sponzorisani tekst.
 - Lokalno: sponzorisani post „Šta gledati na Viasat Kinu za praznike“ (ID 31531, samo za lokalni pregled; obrisati posle odobrenja). Kategorija akcioni ima dva filma sa kineskim naslovom („功夫“, „醉拳二“) – vidi se na snimcima za klijenta; `tools/pz-nonlatin-titles.php`.

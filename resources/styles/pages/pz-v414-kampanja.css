@@ -316,6 +316,41 @@ a.home-tvk-brand:hover .home-tvk-brand-name { text-decoration: underline; }
   letter-spacing: .01em;
 }
 
+/* v4.14.6: tekstualni link "Ceo praznični program" desno od oznake i loga (isti red);
+   telefon: ispod naslova i podnaslova (grid + order, mesto je u HTML-u od početka, CLS 0) */
+.home-tvk-intro.has-program {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 18px;
+
+  > * { grid-column: 1 / -1; }
+  > .home-tvk-eyebrow { grid-column: 1; }
+  > .home-tvk-program { grid-column: 2; justify-self: start; }
+}
+
+.home-tvk-program {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  color: var(--tvk-gold);
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  transition: text-decoration-color .2s ease;
+
+  &:hover,
+  &:focus-visible { text-decoration-color: currentColor; }
+}
+.home-tvk-program-arrow { display: inline-block; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.home-tvk-program:hover .home-tvk-program-arrow { transform: translateX(3px); }
+
 .home-tvk-title {
   margin: 14px 0 0;
   max-width: 820px;
@@ -585,6 +620,10 @@ a.home-tvk-brand:hover .home-tvk-brand-name { text-decoration: underline; }
   .home-tvk { padding: 52px 0 60px; }
   .home-tvk-head { margin-bottom: 28px; }
   .home-tvk-cta { width: 100%; min-height: 50px; font-size: 15px; }
+  /* v4.14.6: "Ceo praznični program" ispod naslova i podnaslova, da zaglavlje ne pređe u treći red */
+  .home-tvk-intro.has-program > .home-tvk-eyebrow,
+  .home-tvk-intro.has-program > .home-tvk-program { grid-column: 1 / -1; }
+  .home-tvk-intro.has-program > .home-tvk-program { order: 1; margin-top: 10px; }
   .tvk-card { flex-basis: 150px; }
   .tvk-title { font-size: 16px; }
   .tvk-time { font-size: 19px; }

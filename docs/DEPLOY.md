@@ -1,3 +1,35 @@
+# Deploy – paket v4.14.6 (kampanja Viasat Kino: linkovi klijenta po mestima, potvrđeni termini)
+
+**Koristi se SAMO `preporuka-za-film.v4.14.6-full.zip`** (Desktop, 2.12.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.6`
+(v4.14.5 koji je na live-u + linkovi klijenta tačno kako su poslati, bez našeg UTM-a, tekstualni link „Ceo praznični program“ u sekciji
+na naslovnoj, polje „Naziv na kanalu“ za TV red). Postavljanje isto kao ispod (cPanel → Extract + Overwrite u folder teme).
+U zadatku je ova dopuna nazvana „v4.14.3“, ali tag `release-v4.14.3` već postoji (rotacija banera), pa je runda **v4.14.6**.
+
+## Posle postavljanja (redom)
+
+1. **Tri linka u podešavanja** (Izgled → Prilagodi). Lepi se ceo link, tačno kako je ispod (bez razmaka na kraju); stara polja „URL sponzora“ više ne postoje.
+   - „Filmske premijere – TV red“ → **Link za sekciju na naslovnoj**:
+     `https://viasatkino.rs/filmski-odabiri?utm_source=preporukazafilm&utm_medium=display&utm_campaign=viasatkino_praznici_dec2026&utm_content=naslovna_sekcija`
+   - „Filmske premijere – TV red“ → **Link za prozor Gde gledati**:
+     `https://viasatkino.rs/filmski-odabiri?utm_source=preporukazafilm&utm_medium=display&utm_campaign=viasatkino_praznici_dec2026&utm_content=gde_gledati`
+   - „Sponzor žanra“ → **Link za baner**:
+     `https://viasatkino.rs/filmski-odabiri?utm_source=preporukazafilm&utm_medium=display&utm_campaign=viasatkino_praznici_dec2026&utm_content=baner_akcija`
+   - → Objavi (čuva i čisti ceo keš). Prazno polje = kao do sada (logo bez linka, dugmad na naš sponzorisani tekst).
+2. **Sponzorisani tekst** (ručno, u tekstu posta): linkovi ka Viasat Kinu idu na
+   `https://viasatkino.rs/filmski-odabiri?utm_source=preporukazafilm&utm_medium=sponsored&utm_campaign=viasatkino_praznici_dec2026&utm_content=sponzorisani_tekst`
+   Meta box „Sponzorisano“ → Domen sponzora `viasatkino.rs` (link dobija `rel="sponsored noopener"`, adresa se ne menja).
+3. **Ponovni uvoz termina.** Alati → PZ SEO alati → „5. Uvoz TV termina“ → `docs/viasatkino-dec2026-termini.json` iz ovog paketa →
+   „Pregled (dry-run)“: 11 × „spremno“; kod Blade Runnera piše „naziv na kanalu „Istrebljivač 2“, 01.01.2027. 21:00“, kod Krampusa
+   „23.12.2026. 21:00 (premijera), 07.01.2027. 23:35“ → „Upiši poslednji pregledani fajl“.
+4. **Keš.** WP Rocket → Očisti keš, pa LiteSpeed → Purge All. Ako se čisti pojedinačno: naslovna, `/category/akcioni/` (sve strane)
+   i stranice 11 filmova iz kampanje (2 pištolja, Mangupi overavaju maturu, Dobrodošli u džunglu, Krampus, Ana Karenjina, U stvari ljubav,
+   Zaljubljeni Šekspir, Van Helsing, Deveruše, Blejd Raner 2049, Elizijum).
+5. **Provera.** U privatnom prozoru: na naslovnoj klik na „Ceo praznični program“, na `/category/akcioni/` klik na baner, na stranici Krampusa
+   „Gde gledati“ → „Poseti Viasat Kino“. Adresa u novom tabu mora da bude ista kao link iz tačke 1, znak po znak.
+   Izvor stranice (Ctrl+U): `&` se vidi kao `&#038;`, to je u redu (pregledač ga vraća u `&`).
+
+---
+
 # Deploy – paket v4.14.5 (kampanja Viasat Kino: „Na TV-u“ u „Gde gledati“)
 
 **Koristi se SAMO `preporuka-za-film.v4.14.5-full.zip`** (Desktop, 1.12.2026) – grana `feature/seo-v4.14`, tag `release-v4.14.5`

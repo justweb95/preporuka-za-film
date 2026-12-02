@@ -9,9 +9,36 @@ Prvi plaćeni klijent sajta. Kod je u v4.14 (`kampanje.php`), deploy koraci u `D
 | 3 | Sponzorisani tekst „Šta gledati na Viasat Kinu za praznike“ (bonus), trajno | Novi post, meta box „Sponzorisano“ | od objave, trajno |
 | 4 | Instagram karusel, reel, story | Instagram | van sajta |
 
-Termini: `docs/viasatkino-dec2026-termini.json` (uvoz: Alati → PZ SEO alati → 5). Sporno (čeka klijenta): Elysium 2.1. 23:50 (tabela) ili 23:00 (tekst);
-Blade Runner 2049 („Istrebljivač 2“) 1.1. u 21:00 postoji samo u tekstu. Link ka stranici Viasat Kina i Instagram nalog klijent šalje naknadno;
-dok link ne stigne, baner vodi na naš sponzorisani tekst (bez UTM-a), a logo u TV redu nije link.
+Termini: `docs/viasatkino-dec2026-termini.json` (uvoz: Alati → PZ SEO alati → 5). Klijent je 2.12.2026 potvrdio ceo raspored:
+Istrebljivač 2 (na kanalu se zove tako, ne „Istrebljivač 2049“; polje „Naziv na kanalu“, ispisuje se u TV redu, naslov i URL stranice filma ostaju)
+1.1.2027 u 21:00; Krampus – ukleti Božić 23.12. u 21:00 (premijera) i 7.1.2027 u 23:35; Elizijum 2.1.2027 u 23:50; reprize 1.1., 3.1. i 4.1. ostaju.
+
+## Linkovi klijenta po mestima (od v4.14.6, klijent poslao 2.12.2026)
+
+Klijent prati rezultate u svom GA4 po `utm_content`. Linkovi se koriste **tačno ovako**: bez skraćivača, bez dodavanja ili brisanja parametara.
+Od v4.14.6 naš kod ne dodaje UTM (stari `add_query_arg` u `kampanje.php` je zakomentarisan); link ide u HTML kroz `esc_url()`, koji `&` piše
+kao `&#038;`, a pregledač ga vraća u isti link.
+
+| Mesto | Podešavanje (Prilagodi) | Link |
+| --- | --- | --- |
+| Sekcija na naslovnoj (logo, „Ceo praznični program“, dugme „Poseti Viasat Kino“) | TV red → Link za sekciju na naslovnoj | `https://viasatkino.rs/filmski-odabiri?utm_source=preporukazafilm&utm_medium=display&utm_campaign=viasatkino_praznici_dec2026&utm_content=naslovna_sekcija` |
+| Baner na stranama akcionih filmova (baner i dugme ispod njega) | Sponzor žanra → Link za baner | `https://viasatkino.rs/filmski-odabiri?utm_source=preporukazafilm&utm_medium=display&utm_campaign=viasatkino_praznici_dec2026&utm_content=baner_akcija` |
+| Prozor „Gde gledati“ na stranicama filmova (dugme) | TV red → Link za prozor Gde gledati | `https://viasatkino.rs/filmski-odabiri?utm_source=preporukazafilm&utm_medium=display&utm_campaign=viasatkino_praznici_dec2026&utm_content=gde_gledati` |
+| Sponzorisani tekst | tekst posta, Pavle upisuje ručno | `https://viasatkino.rs/filmski-odabiri?utm_source=preporukazafilm&utm_medium=sponsored&utm_campaign=viasatkino_praznici_dec2026&utm_content=sponzorisani_tekst` |
+
+Klijentov `utm_campaign` je `viasatkino_praznici_dec2026`; naš GA4 parametar `campaign` ostaje `viasatkino_dec2026` (podaci od 1.12. idu pod njim).
+Kartice filmova u sekciji na naslovnoj i dalje vode na naše stranice filmova.
+
+Provera 2.12.2026 (lokalno, klik u pregledaču, adresa novog taba upoređena znak po znak): naslovna „Ceo praznični program“, logo i dugme =
+`naslovna_sekcija` ✓; akcioni baner i dugme ispod banera = `baner_akcija` ✓; Krampus „Gde gledati“ = `gde_gledati` ✓. U HTML-u nema drugih
+`utm_` parametara ka Viasat Kinu (ostali `utm_` u HTML-u su naši postojeći interni oglasi, `utm_campaign=adsense`).
+
+### Odlazni klikovi (GA4 Enhanced measurement)
+
+Uključeni: gtag.js sajta (`G-LVKSE9X06E`) sadrži `__ogt_auto_events` sa `vtp_enableOutboundClick: true` (provereno 2.12.2026).
+Svaki klik na link ka drugom domenu GA4 beleži kao događaj `click` sa `link_url` (ceo link, sa `utm_content`), `link_domain`, `outbound: true`.
+Zato klikovi u sponzorisanom tekstu nemaju poseban `cta_click`; broje se preko `click` / `link_url`.
+Klikovi na naše tri pozicije šalju i `cta_click` i `click` (dva različita događaja, ne sabirati ih).
 
 ## GA4 događaji
 
@@ -25,13 +52,47 @@ Isti događaji kao ostala CTA mesta na sajtu (`brza-strip.js`, bez nove skripte)
 | `cta_click` | `home_tv` | `kartica` | `campaign`, `link` | Klik na karticu filma koja vodi na stranicu filma |
 | `cta_click` | `home_tv` | `procitaj` | `campaign`, `link` | Klik na karticu filma koja vodi na naš tekst (polje „Link ka tekstu“ upisano: „Pročitaj više“ / „Pročitaj recenziju“) |
 | `cta_click` | `home_tv` | `logo` | `campaign`, `link` | Klik na logo/naziv sponzora (samo kad je URL sponzora upisan) |
-| `cta_click` | `home_tv` | `dugme` | `campaign`, `link` | Dugme sekcije („Ceo praznični program“ / „Poseti Viasat Kino“, UTM `utm_content=naslovna_dugme`) |
-| `cta_click` | `zanr_sponzor` | `dugme` | `campaign`, `creative`, `link` | Dugme ispod banera („Pogledaj program“ / „Poseti Viasat Kino“, UTM `utm_content=akcioni_dugme`) |
+| `cta_click` | `home_tv` | `dugme` | `campaign`, `link` | Dugme sekcije („Ceo praznični program“ na naš tekst / „Poseti Viasat Kino“ na link klijenta `naslovna_sekcija`) |
+| `cta_click` | `home_tv` | `program` | `campaign`, `link` | Tekstualni link „Ceo praznični program“ u zaglavlju sekcije, desno od loga (od v4.14.6, samo kad je link upisan) |
+| `cta_click` | `zanr_sponzor` | `dugme` | `campaign`, `creative`, `link` | Dugme ispod banera („Pogledaj program“ / „Poseti Viasat Kino“, link klijenta `baner_akcija`) |
 | `cta_view` | `film_tv` | `dugme` | `campaign` | Prozor „Gde gledati“ na filmu sa terminom na TV-u: blok „Na TV-u“ uđe u ekran (od v4.14.5) |
-| `cta_click` | `film_tv` | `dugme` | `campaign`, `link` | Dugme „Ceo praznični program“ / „Poseti Viasat Kino“ u „Gde gledati“ (UTM `utm_content=film_gde_gledati`) |
+| `cta_click` | `film_tv` | `dugme` | `campaign`, `link` | Dugme „Ceo praznični program“ / „Poseti Viasat Kino“ u „Gde gledati“ (link klijenta `gde_gledati`) |
 
 Bioskopski red i dalje šalje `home_premijere` (bez `campaign`); klik u TV redu se ne broji i kao `home_premijere`.
-Spoljni link banera (kad se upiše URL sponzora): `utm_source=preporukazafilm&utm_medium=display&utm_campaign=viasatkino_dec2026&utm_content=akcioni_kartica`.
+Do v4.14.5 naš kod je dodavao svoj UTM (`utm_campaign=viasatkino_dec2026`, `utm_content=akcioni_kartica` / `akcioni_dugme` / `naslovna_dugme` / `film_gde_gledati`); od v4.14.6 se koristi samo link klijenta.
+
+## Izveštaj za klijenta (traži: klikovi po pozicijama, page views, Instagram)
+
+Veza našeg `placement` i klijentovog `utm_content` (isti klik se vidi kod nas kao `placement`, kod klijenta kao `utm_content`):
+
+| Naš `placement` | Klijentov `utm_content` | Gde je u kodu |
+| --- | --- | --- |
+| `home_tv` | `naslovna_sekcija` | `home-tv-kampanja.blade.php` (logo, „Ceo praznični program“, dugme; kartice filmova vode na naše stranice) |
+| `zanr_sponzor` | `baner_akcija` | `placements/zanr-sponzor.blade.php` (baner i dugme ispod) |
+| `film_tv` | `gde_gledati` | `pages/single-movie/sm-where-to-watch.blade.php` (dugme u bloku „Na TV-u“) |
+| odlazni klik `click` sa `link_url` koji sadrži `sponzorisani_tekst` | `sponzorisani_tekst` | tekst posta (ručno) |
+
+Šta klijent traži i kako se dobija (GA4 → Explore → Free form; period 1.12.2026 – 4.1.2027, baner do 31.12.2026):
+
+1. **Klikovi po pozicijama (`utm_content`).**
+   - Naslovna, baner, Gde gledati: Rows `Placement`, Columns `CTA type`, Values `Event count`, `Total users`.
+     Filteri: `Event name` exactly matches `cta_click`, `Kampanja` exactly matches `viasatkino_dec2026`.
+     Spoljni klikovi ka Viasat Kinu su `CTA type` = `logo`, `program`, `dugme` (`home_tv`); `baner`, `dugme` (`zanr_sponzor`); `dugme` (`film_tv`).
+     Klikovi na kartice filmova (`kartica`, `procitaj`) vode na naše stranice i ne idu u broj klikova ka klijentu.
+     Napomena: dok link nije upisan (do v4.14.6 na live-u), `dugme` je vodilo na naš sponzorisani tekst; deli se po datumu (kolona `Date`).
+   - Sponzorisani tekst: Rows `Link URL`, Values `Event count`, `Total users`; filteri `Event name` exactly matches `click`,
+     `Link URL` contains `sponzorisani_tekst`. (Dimenzija `Link URL` postoji u GA4 bez podešavanja, jer je deo Enhanced measurement-a.)
+   - Provera sa druge strane: isti filter `Link URL` contains `naslovna_sekcija` / `baner_akcija` / `gde_gledati` daje odlazne klikove po
+     poziciji i iz `click` događaja; broj treba da bude blizu `cta_click` (razlika = blokatori, otvaranje u novom tabu srednjim klikom).
+2. **Page views stranica na kojima je oglas i sponzorisanog posta.** Rows `Page path and screen class`, Values `Views`, `Total users`;
+   filter `Event name` exactly matches `page_view` i jedan od:
+   - naslovna: `Page path` exactly matches `/` (sekcija je na naslovnoj 1.12.2026 – 4.1.2027);
+   - baner: `Page path` begins with `/category/akcioni/` (1.–31.12.2026);
+   - Gde gledati: `Page path` contains jedan od slugova 11 filmova iz kampanje (`/single-movie/krampus/` …), period dok film ima termin;
+     viđeni prikazi samog bloka: `cta_view`, `Placement` = `film_tv`;
+   - sponzorisani post: `Page path` exactly matches putanji posta; dodati `Average engagement time per active user`.
+3. **Instagram insights** za svaku objavu (karusel, reel, story): doseg, prikazi, interakcije, klikovi na link (story link sticker, link u bio-u).
+   Iz Instagram aplikacije ili Meta Business Suite → Insights → Sadržaj; van GA4, prepisuje se u izveštaj po objavi.
 
 ## Custom dimenzije (GA4 Admin → Custom definitions)
 

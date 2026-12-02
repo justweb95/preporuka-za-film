@@ -4,7 +4,7 @@
   Podaci: pzfilm_tv_row() (kampanje.php). Ništa se ne ispisuje van perioda iz podešavanja ili bez filmova sa terminom.
   Izgled kao TV vodič: plakat (2:3, contain) sa hover efektom kao "Najgledanije kategorije" (pz-card-fx.css), ispod red programa
   (vreme, dan, linija sa tačkom; "Danas"/"Noćas" sa tačkom koja pulsira), naslov, žanr, kanal. Samo CSS, bez nove skripte.
-  GA4: cta_view/cta_click kroz [data-pz-cta] (brza-strip.js): placement home_tv, cta_type kartica | procitaj | logo | dugme, campaign.
+  GA4: cta_view/cta_click kroz [data-pz-cta] (brza-strip.js): placement home_tv, cta_type kartica | procitaj | logo | dugme | program (v4.14.6), campaign.
 --}}
 @php
   $tvk = function_exists('pzfilm_tv_row') ? pzfilm_tv_row() : null;
@@ -24,7 +24,9 @@
     {{-- <div class="home-tvk-drift" aria-hidden="true"></div> --}}
     <div class="container home-tvk-holder">
       <header class="home-tvk-head">
-        <div class="home-tvk-intro">
+        {{-- v4.14.6: tekstualni link "Ceo praznični program" (link za sekciju na naslovnoj) desno od oznake i loga;
+             na telefonu ispod naslova i podnaslova (raspored u CSS-u, bez skripte, mesto je u HTML-u od početka = CLS 0) --}}
+        <div class="home-tvk-intro{{ $tvk['program'] !== '' ? ' has-program' : '' }}">
           <div class="home-tvk-eyebrow">
             @if ($tvk['sponsored'])
               <span class="home-tvk-label">Sponzorisano</span>
@@ -49,6 +51,9 @@
               @endif
             @endif
           </div>
+          @if ($tvk['program'] !== '')
+            <a class="home-tvk-program" href="{!! esc_url($tvk['program']) !!}" target="_blank" rel="sponsored noopener" data-cta-click data-cta-type="program">Ceo praznični program <span class="home-tvk-program-arrow" aria-hidden="true">→</span></a>
+          @endif
           <h2 id="home-tvk-title" class="home-tvk-title">{{ $tvk['title'] }}</h2>
           @if ($tvk['subtitle'] !== '')
             <p class="home-tvk-sub">{{ $tvk['subtitle'] }}</p>

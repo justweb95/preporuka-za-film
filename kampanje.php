@@ -6,7 +6,9 @@
  *  A. TV red u sekciji "Filmske premijere" (naslovna)
  *     - Polja na filmu (meta box "TV premijera", REST kao pz_cinema_*):
  *       pz_tv_channel, pz_tv_airings (JSON [{"start":"2026-12-25T21:00:00+01:00","pz_tv_premiere":true}, …]),
- *       pz_tv_link, pz_tv_blurb (220), pz_tv_sponsored ("1" ili prazno).
+ *       pz_tv_link, pz_tv_blurb (220), pz_tv_sponsored ("1" ili prazno), pz_tv_title (v4.14.6, naziv na kanalu).
+ *     - v4.14.6: linkovi klijenta po mestima (pz_tv_row_link_home, pz_tv_row_link_watch, pz_gs_link_banner) idu u HTML
+ *       tačno kako su upisani, bez našeg UTM-a.
  *     - Podešavanje: Izgled → Prilagodi → "Filmske premijere – TV red" (theme_mod pz_tv_row_*).
  *     - Logika: pzfilm_tv_row() / pzfilm_tv_item(); partial pages/home/home-premijere-tv.blade.php.
  *     - Uvoz termina: Alati → PZ SEO alati → "Uvoz TV termina" i `wp pz import-tv` (pzfilm_tv_import()).
@@ -35,6 +37,7 @@ const PZFILM_TV_NIGHT_HOUR = 6; // termin pre 06:00 je "noć" prethodnog dana (2
 function pzfilm_tv_fields() {
     return array(
         'pz_tv_channel'   => 'text',
+        'pz_tv_title'     => 'text', // v4.14.6: naziv filma na kanalu (TV red), prazno = naslov stranice filma
         'pz_tv_airings'   => 'airings',
         'pz_tv_link'      => 'url',
         'pz_tv_blurb'     => 'blurb',
@@ -214,6 +217,11 @@ function pzfilm_tv_metabox( $post ) {
             <td><input type="text" id="pz_tv_channel" name="pz_tv_channel" class="regular-text" value="<?php echo esc_attr( $v['pz_tv_channel'] ); ?>" placeholder="npr. Viasat Kino"></td>
         </tr>
         <tr>
+            <th><label for="pz_tv_title">Naziv na kanalu</label></th>
+            <td><input type="text" id="pz_tv_title" name="pz_tv_title" class="regular-text" value="<?php echo esc_attr( $v['pz_tv_title'] ); ?>" placeholder="npr. Istrebljivač 2">
+                <p class="description">Opciono. Naziv pod kojim kanal emituje film, ispisuje se u TV redu na naslovnoj. Prazno = naslov stranice filma. Naslov i URL stranice filma se ne menjaju.</p></td>
+        </tr>
+        <tr>
             <th><label for="pz_tv_airings">Termini emitovanja</label></th>
             <td><textarea id="pz_tv_airings" name="pz_tv_airings" class="large-text code" rows="4" placeholder="2026-12-25 21:00 premijera&#10;2026-12-28 23:40"><?php echo esc_textarea( pzfilm_tv_airings_to_lines( $v['pz_tv_airings'] ) ); ?></textarea>
                 <p class="description">Jedan termin po redu, „GGGG-MM-DD SS:MM“ (može i „25.12.2026. 21:00“). Reč „premijera“ na kraju reda označava premijerni termin. Termin pre 06:00 se računa kao noć prethodnog dana („Noćas u 02:45“).</p></td>
@@ -296,7 +304,10 @@ add_action(
             'pz_tv_row_title'        => array( 'Naslov reda', 'text', 'sanitize_text_field' ),
             'pz_tv_row_subtitle'     => array( 'Podnaslov (opciono, jedna rečenica)', 'text', 'sanitize_text_field' ), // v4.14.1
             'pz_tv_row_sponsor_name' => array( 'Naziv sponzora', 'text', 'sanitize_text_field' ),
-            'pz_tv_row_sponsor_url'  => array( 'URL sponzora (opciono; prazno = logo bez linka)', 'url', 'esc_url_raw' ),
+            // 'pz_tv_row_sponsor_url'  => array( 'URL sponzora (opciono; prazno = logo bez linka)', 'url', 'esc_url_raw' ),
+            // v4.14.6: poseban link klijenta za svako mesto, ispisuje se tačno kako je upisan (bez našeg UTM-a).
+            'pz_tv_row_link_home'    => array( 'Link za sekciju na naslovnoj (logo, „Ceo praznični program“ i dugme; tačno kako ga je klijent poslao, prazno = logo bez linka, dugme na sponzorisani tekst)', 'url', 'esc_url_raw' ),
+            'pz_tv_row_link_watch'   => array( 'Link za prozor Gde gledati (dugme na stranici filma; tačno kako ga je klijent poslao, prazno = sponzorisani tekst)', 'url', 'esc_url_raw' ),
             'pz_tv_row_from'         => array( 'Datum od', 'date', $date ),
             'pz_tv_row_to'           => array( 'Datum do', 'date', $date ),
             'pz_tv_row_campaign'     => array( 'Oznaka kampanje za GA4 (parametar campaign)', 'text', 'sanitize_key' ),
@@ -319,7 +330,7 @@ add_action(
             'pzfilm_genre_sponsor',
             array(
                 'title'       => 'Sponzor žanra',
-                'description' => 'Baner 226×338 na svim mestima za karticu među filmovima na izabranoj kategoriji (sve strane i sortiranja), umesto AdSense-a, od datuma „od“ do datuma „do“ (uključivo). Jedna slika = ista na svim mestima; više slika = mesta ih prikazuju redom. Slika 2x (452×676) je opciona, za oštriji prikaz. Ako je URL prazan, baner vodi na sponzorisani tekst (interni link, bez UTM-a).',
+                'description' => 'Baner 226×338 na svim mestima za karticu među filmovima na izabranoj kategoriji (sve strane i sortiranja), umesto AdSense-a, od datuma „od“ do datuma „do“ (uključivo). Jedna slika = ista na svim mestima; više slika = mesta ih prikazuju redom. Slika 2x (452×676) je opciona, za oštriji prikaz. Link za baner se ispisuje tačno kako je upisan; ako je prazan, baner vodi na sponzorisani tekst (interni link).',
                 'priority'    => 162,
             )
         );
@@ -344,12 +355,14 @@ add_action(
         }
         $gs = array(
             'pz_gs_name'         => array( 'Naziv sponzora (dugme „Poseti …“ ispod banera)', 'text', 'sanitize_text_field' ), // v4.14.1
-            'pz_gs_url'          => array( 'URL sponzora (prazno = sponzorisani tekst)', 'url', 'esc_url_raw' ),
+            // 'pz_gs_url'          => array( 'URL sponzora (prazno = sponzorisani tekst)', 'url', 'esc_url_raw' ),
+            'pz_gs_link_banner'  => array( 'Link za baner (baner i dugme ispod njega; tačno kako ga je klijent poslao, prazno = sponzorisani tekst)', 'url', 'esc_url_raw' ), // v4.14.6
             'pz_gs_internal_url' => array( 'Sponzorisani tekst (interni link; prazno = najnoviji post označen kao sponzorisan)', 'url', 'esc_url_raw' ),
             'pz_gs_alt'          => array( 'Alt tekst', 'text', 'sanitize_text_field' ),
             'pz_gs_from'         => array( 'Datum od', 'date', $date ),
             'pz_gs_to'           => array( 'Datum do', 'date', $date ),
-            'pz_gs_campaign'     => array( 'Oznaka kampanje (GA4 campaign i utm_campaign)', 'text', 'sanitize_key' ),
+            // 'pz_gs_campaign'     => array( 'Oznaka kampanje (GA4 campaign i utm_campaign)', 'text', 'sanitize_key' ),
+            'pz_gs_campaign'     => array( 'Oznaka kampanje za GA4 (parametar campaign)', 'text', 'sanitize_key' ), // v4.14.6: više ne ide u URL
         );
         foreach ( $gs as $id => $c ) {
             $wp_customize->add_setting( $id, array( 'type' => 'theme_mod', 'sanitize_callback' => $c[2], 'default' => '' ) );
@@ -377,7 +390,9 @@ function pzfilm_tv_row_settings( $today = null ) {
         'title'        => trim( (string) get_theme_mod( 'pz_tv_row_title', '' ) ),
         'subtitle'     => trim( (string) get_theme_mod( 'pz_tv_row_subtitle', '' ) ),
         'sponsor_name' => trim( (string) get_theme_mod( 'pz_tv_row_sponsor_name', '' ) ),
-        'sponsor_url'  => (string) get_theme_mod( 'pz_tv_row_sponsor_url', '' ),
+        // 'sponsor_url'  => (string) get_theme_mod( 'pz_tv_row_sponsor_url', '' ),
+        'sponsor_url'  => trim( (string) get_theme_mod( 'pz_tv_row_link_home', '' ) ),  // v4.14.6: link za sekciju na naslovnoj
+        'watch_url'    => trim( (string) get_theme_mod( 'pz_tv_row_link_watch', '' ) ), // v4.14.6: link za prozor Gde gledati
         'sponsor_logo' => absint( get_theme_mod( 'pz_tv_row_sponsor_logo', 0 ) ),
         'from'         => (string) get_theme_mod( 'pz_tv_row_from', '' ),
         'to'           => (string) get_theme_mod( 'pz_tv_row_to', '' ),
@@ -433,6 +448,12 @@ function pzfilm_tv_link( $post_id ) {
     return array( 'url' => $custom, 'label' => 'Pročitaj više', 'cta' => 'procitaj' );
 }
 
+/** v4.14.6: naziv filma u TV redu = "Naziv na kanalu" (pz_tv_title) ili naslov stranice filma. */
+function pzfilm_tv_title( $post_id ) {
+    $title = trim( (string) get_post_meta( $post_id, 'pz_tv_title', true ) );
+    return '' !== $title ? $title : pzfilm_plain_title( $post_id );
+}
+
 /**
  * Jedan film za TV red ili null (nema termina, prošao je dan poslednjeg termina, nije objavljen).
  * Sledeći termin = prvi termin čiji kalendarski dan nije prošao (film ostaje vidljiv do kraja tog dana).
@@ -456,7 +477,8 @@ function pzfilm_tv_item( $post_id, $today ) {
     $link  = pzfilm_tv_link( $post_id );
     return array(
         'id'        => (int) $post_id,
-        'title'     => pzfilm_plain_title( $post_id ),
+        // 'title'     => pzfilm_plain_title( $post_id ),
+        'title'     => pzfilm_tv_title( $post_id ), // v4.14.6: naziv na kanalu, ako je upisan
         'genre'     => pzfilm_premiere_genre( $post_id ),
         'channel'   => (string) get_post_meta( $post_id, 'pz_tv_channel', true ),
         'next'      => $next['dt']->format( 'Y-m-d\TH:i:sP' ),
@@ -513,6 +535,7 @@ function pzfilm_tv_row( $today = null ) {
     $name = '' !== $s['sponsor_name'] ? $s['sponsor_name'] : '';
     return array(
         'subtitle'  => $s['subtitle'], // v4.14.1
+        'program'   => $s['sponsor_url'], // v4.14.6: tekstualni link "Ceo praznični program" u zaglavlju (samo kad je link upisan)
         'cta'       => pzfilm_campaign_cta( $s['sponsor_url'], $name, $s['campaign'], 'naslovna_dugme', 'Ceo praznični program' ), // v4.14.1
         'title'     => '' !== $s['title'] ? $s['title'] : 'Filmovi na TV-u',
         'sponsor'   => '' !== $s['sponsor_name'] || $s['sponsor_logo'] ? array( 'name' => $s['sponsor_name'], 'url' => $s['sponsor_url'], 'logo_id' => $s['sponsor_logo'] ) : null,
@@ -560,7 +583,8 @@ function pzfilm_tv_watch_block( $post_id, $today = null ) {
         'channel'   => '' !== $channel ? $channel : ( '' !== $s['sponsor_name'] ? $s['sponsor_name'] : 'TV' ),
         'sponsored' => '1' === (string) get_post_meta( $post_id, 'pz_tv_sponsored', true ),
         'campaign'  => $s['campaign'],
-        'cta'       => pzfilm_campaign_cta( $s['sponsor_url'], $s['sponsor_name'], $s['campaign'], 'film_gde_gledati', 'Ceo praznični program' ),
+        // 'cta'       => pzfilm_campaign_cta( $s['sponsor_url'], $s['sponsor_name'], $s['campaign'], 'film_gde_gledati', 'Ceo praznični program' ),
+        'cta'       => pzfilm_campaign_cta( $s['watch_url'], $s['sponsor_name'], $s['campaign'], 'film_gde_gledati', 'Ceo praznični program' ), // v4.14.6
         'airings'   => $airings,
     );
 }
@@ -591,7 +615,8 @@ function pzfilm_genre_sponsor_settings() {
     return array(
         'category'     => (string) get_theme_mod( 'pz_gs_category', '' ),
         'images'       => $images,
-        'url'          => (string) get_theme_mod( 'pz_gs_url', '' ),
+        // 'url'          => (string) get_theme_mod( 'pz_gs_url', '' ),
+        'url'          => trim( (string) get_theme_mod( 'pz_gs_link_banner', '' ) ), // v4.14.6: link za baner
         'name'         => trim( (string) get_theme_mod( 'pz_gs_name', '' ) ),
         'internal_url' => (string) get_theme_mod( 'pz_gs_internal_url', '' ),
         'alt'          => trim( (string) get_theme_mod( 'pz_gs_alt', '' ) ),
@@ -617,14 +642,16 @@ function pzfilm_latest_sponsored_post_url() {
 }
 
 /**
- * v4.14.1: dugme kampanje. Upisan URL sponzora → "Poseti {naziv}" (UTM, novi prozor, rel=sponsored);
+ * v4.14.1: dugme kampanje. Upisan URL sponzora → "Poseti {naziv}" (novi prozor, rel=sponsored; od v4.14.6 link tačno kako je upisan, bez UTM-a);
  * inače → naš sponzorisani tekst sa natpisom $internal_label (bez UTM-a). null kad nema kuda.
  * ['href', 'label', 'external']
  */
 function pzfilm_campaign_cta( $url, $name, $campaign, $utm_content, $internal_label, $internal_url = '' ) {
     if ( '' !== (string) $url ) {
         return array(
-            'href'     => add_query_arg(
+            // v4.14.6: link klijenta se ispisuje tačno kako je upisan, bez našeg UTM-a ($campaign i $utm_content se više ne koriste).
+            'href'     => (string) $url,
+            /* 'href'     => add_query_arg(
                 array(
                     'utm_source'   => 'preporukazafilm',
                     'utm_medium'   => 'display',
@@ -632,7 +659,7 @@ function pzfilm_campaign_cta( $url, $name, $campaign, $utm_content, $internal_la
                     'utm_content'  => $utm_content,
                 ),
                 $url
-            ),
+            ), */
             'label'    => '' !== (string) $name ? 'Poseti ' . $name : 'Saznaj više',
             'external' => true,
         );
@@ -658,7 +685,8 @@ function pzfilm_genre_sponsor( $term, $today = null ) {
         return null;
     }
     if ( '' !== $s['url'] ) {
-        $href = add_query_arg(
+        $href = $s['url']; // v4.14.6: link za baner tačno kako je upisan, bez našeg UTM-a
+        /* $href = add_query_arg(
             array(
                 'utm_source'   => 'preporukazafilm',
                 'utm_medium'   => 'display',
@@ -666,7 +694,7 @@ function pzfilm_genre_sponsor( $term, $today = null ) {
                 'utm_content'  => $term->slug . '_kartica',
             ),
             $s['url']
-        );
+        ); */
         $external = true;
     } else {
         $href     = '' !== $s['internal_url'] ? $s['internal_url'] : pzfilm_latest_sponsored_post_url();
@@ -981,6 +1009,7 @@ function pzfilm_tv_import( $data, $dry_run = true ) {
         $blurb_raw = trim( (string) ( $f['opis'] ?? '' ) );
         $values    = array(
             'pz_tv_channel'   => pzfilm_tv_sanitize( $f['kanal'] ?? '', 'text' ),
+            'pz_tv_title'     => pzfilm_tv_sanitize( $f['naziv_na_kanalu'] ?? '', 'text' ), // v4.14.6
             'pz_tv_airings'   => pzfilm_tv_sanitize( $airings, 'airings' ),
             'pz_tv_link'      => pzfilm_tv_sanitize( $f['link'] ?? '', 'url' ),
             'pz_tv_blurb'     => pzfilm_tv_sanitize( $blurb_raw, 'blurb' ),
@@ -1013,7 +1042,7 @@ function pzfilm_tv_import( $data, $dry_run = true ) {
         foreach ( $airings as $a ) {
             $lines[] = pzfilm_tv_parse_time( $a['start'] )->format( 'd.m.Y. H:i' ) . ( $a['pz_tv_premiere'] ? ' (premijera)' : '' );
         }
-        $row['messages'][] = implode( ', ', $lines );
+        $row['messages'][] = ( '' !== $values['pz_tv_title'] ? 'naziv na kanalu „' . $values['pz_tv_title'] . '“, ' : '' ) . implode( ', ', $lines );
         if ( ! $dry_run ) {
             foreach ( $values as $key => $val ) {
                 if ( '' === $val ) {
