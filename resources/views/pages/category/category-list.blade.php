@@ -13,6 +13,7 @@
   $all_movie_ids = get_posts([
     'category_name' => $category->slug,
     'post_type' => 'movie',
+    'meta_query' => pzfilm_primary_genre_meta_query($category->term_id), // v4.15.1: samo filmovi kojima je ovo glavni žanr
     'posts_per_page' => -1,
     'fields' => 'ids',
     'no_found_rows' => true,

@@ -1,3 +1,9 @@
+# Deploy – paket v4.15.1 (lista kategorije samo po glavnom žanru)
+
+**Koristi se `preporuka-za-film.v4.15.1-full.zip`** (Desktop, 3.12.2026), tag `release-v4.15.1`. Postavljanje isto (Extract + Overwrite),
+pa WP Rocket → Očisti keš i LiteSpeed → Purge All. Prelaz žanrova se NE ponavlja (već je urađen). Provera: `/category/akcioni/` bez
+Gospodara prstenova, `/category/avanturisticki/` sa njim; na stranici filma i dalje „Avanturistički, Fantastika, Akcioni“.
+
 # Deploy – paket v4.15 (žanrovi filmova: do 3 kategorije + glavni žanr)
 
 **Koristi se `preporuka-za-film.v4.15-full.zip`** (Desktop, 3.12.2026), tag `release-v4.15` = v4.14.7 + žanrovi. Postavljanje isto

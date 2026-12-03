@@ -244,7 +244,7 @@ function pzfilm_genres_counts() {
     global $wpdb;
     $total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'movie' AND post_status = 'publish'" );
     $done = (int) $wpdb->get_var(
-        "SELECT COUNT(*) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} v ON v.post_id = p.ID AND v.meta_key = '_pz_genres_v'
+        "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} v ON v.post_id = p.ID AND v.meta_key = '_pz_genres_v'
          WHERE p.post_type = 'movie' AND p.post_status = 'publish'"
     );
     return array( 'total' => $total, 'done' => $done, 'pending' => $total - $done );
@@ -517,4 +517,17 @@ add_action(
         );
     }
 );
+
+/**
+ * v4.15.1 (Pavle): lista kategorije prikazuje film samo u njegovom GLAVNOM žanru (Gospodar prstenova samo u
+ * Avanturističkim, ne i u Akcionim). Sporedni žanrovi ostaju kategorije filma (stranica filma, schema, preporuke).
+ * Film bez upisanog glavnog žanra (npr. nije na TMDB-u) se prikazuje kao i ranije.
+ */
+function pzfilm_primary_genre_meta_query( $term_id ) {
+    return array(
+        'relation' => 'OR',
+        array( 'key' => '_yoast_wpseo_primary_category', 'value' => (string) (int) $term_id ),
+        array( 'key' => '_yoast_wpseo_primary_category', 'compare' => 'NOT EXISTS' ),
+    );
+}
 

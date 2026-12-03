@@ -8,7 +8,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 | | |
 |---|---|
 | Poslednja završena runda | **v4.15** (do 3 žanra po filmu + glavni žanr; alat PZ SEO alati → 6; lokalno svih 155 filmova obrađeno) – čeka postavljanje na live i prelaz filmova u paketima. Pre toga: **v4.14.6** (linkovi klijenta po mestima bez našeg UTM-a, „Ceo praznični program“ u sekciji na naslovnoj, „Naziv na kanalu“, potvrđeni termini; grana `feature/seo-v4.14`, tag `release-v4.14.6`) – čeka Pavlovo odobrenje, pa odmah na live (kampanja traje) |
-| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.15-full.zip` (v4.14.7 + v4.15 žanrovi; `DEPLOY.md`, vrh). Raniji: `preporuka-za-film.v4.14.7-full.zip` (v4.14.5 + v4.14.6 + v4.14.7); posle postavljanja tri linka u Prilagodi, ponovni uvoz termina, keš (`DEPLOY.md`, vrh) |
+| Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.15.1-full.zip` (v4.15 + lista kategorije samo po glavnom žanru; `DEPLOY.md`, vrh). Raniji: `preporuka-za-film.v4.14.7-full.zip` (v4.14.5 + v4.14.6 + v4.14.7); posle postavljanja tri linka u Prilagodi, ponovni uvoz termina, keš (`DEPLOY.md`, vrh) |
 | Na live-u | **v4.14.5-full** (1.12.2026): kampanja Viasat Kino aktivna (Prilagodi popunjen, termini uvezeni, baneri v1/v2) + plugin „PZ Dodaj film“ |
 | Push na GitHub | grana `feature/seo-v4.14` i tagovi `release-v4.14.6`, `release-v4.14.7` na `origin` (2.12.2026); `main` nije diran |
 | Sledeći korak | v4.14.6 je postavljen na live (2.12.2026); postaviti v4.14.7 (naslov u jednom redu), upisati tri linka u Prilagodi (polja su na live-u, 13:24 bila prazna) i proveriti live; izveštaj za klijenta po `kampanja-viasatkino-dec2026.md` (odeljak „Izveštaj za klijenta“) |
@@ -17,6 +17,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 
 | Runda | Tag | Ukratko |
 |---|---|---|
+| v4.15.1 | `release-v4.15.1` | Lista kategorije i Pogodi film po žanru: film samo u glavnom žanru (Pavlova odluka 3.12.: Gospodar prstenova samo u Avanturističkim); brojač „čeka“ |
 | v4.15 | `release-v4.15` | Žanrovi: do 3 kategorije po filmu sa TMDB-a + glavni žanr (pravilo u `movie-genres.php`), Yoast primarna kategorija; hero, schema, igre, anketa, premijere koriste glavni; alat za postojeće filmove (PZ SEO alati → 6 / `wp pz genres`) sa pregledom i vraćanjem paketa |
 | v4.14.7 | `release-v4.14.7` | Naslov sekcije Viasat Kino `max-width` 820 → 900 px (jedan red na desktopu) |
 | v4.14.6 | `release-v4.14.6` | Kampanja: linkovi klijenta po mestima (naslovna, baner, Gde gledati) tačno kako su poslati, bez našeg UTM-a; tekstualni link „Ceo praznični program“ (GA4 `program`); polje „Naziv na kanalu“ (Istrebljivač 2); potvrđeni termini (Krampus i 7.1., Elizijum 23:50). U zadatku nazvano „v4.14.3“ (tag već postojao) |
@@ -54,8 +55,8 @@ v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 
 ## Čeka odluku / otvoreno
 
-- v4.15 žanrovi na live-u (3.12.2026): prvi paket je bio postavljen, obrađeno samo ručnih 10 od 2560 (AS preko WP-Cron-a nije radio). Postaviti novi paket
-  (prelaz u pregledaču) i ostaviti PZ SEO alati → 6 otvoren dok ne piše „Završeno“; zatim keš. Pravilo glavnog žanra je
+- v4.15 žanrovi na live-u: prelaz završen 3.12.2026 19:30 (2560 filmova, 398 promena glavnog žanra, 2 filma nisu na TMDB-u, npr. #3141).
+  v4.15.1 (samo glavni žanr u listi kategorije) čeka postavljanje + keš. Pravilo glavnog žanra je
   namerno uzdržano; sporni lokalni primeri: Bekstvo iz Šošenka i Kum → Krimi (IMDb: Drama), Poslednji akcioni heroj → Fantastika (TMDB prvi).
   Glavni žanr pojedinačnog filma se menja ručno u editoru (Yoast „Primarna kategorija“). „Ona“ (2013) na live-u proveriti – možda uvezen pogrešan film.
 
