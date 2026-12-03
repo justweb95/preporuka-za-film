@@ -10,7 +10,7 @@ tehničke beleške u `PROJECT-OVERVIEW.md`, izvori slika u `IMAGE-CREDITS.md`.
 | Poslednja završena runda | **v4.15** (do 3 žanra po filmu + glavni žanr; alat PZ SEO alati → 6; lokalno svih 155 filmova obrađeno) – čeka postavljanje na live i prelaz filmova u paketima. Pre toga: **v4.14.6** (linkovi klijenta po mestima bez našeg UTM-a, „Ceo praznični program“ u sekciji na naslovnoj, „Naziv na kanalu“, potvrđeni termini; grana `feature/seo-v4.14`, tag `release-v4.14.6`) – čeka Pavlovo odobrenje, pa odmah na live (kampanja traje) |
 | Paket za sledeći deploy | `C:\Users\Pavle\Desktop\preporuka-za-film.v4.15.1-full.zip` (v4.15 + lista kategorije samo po glavnom žanru; `DEPLOY.md`, vrh). Raniji: `preporuka-za-film.v4.14.7-full.zip` (v4.14.5 + v4.14.6 + v4.14.7); posle postavljanja tri linka u Prilagodi, ponovni uvoz termina, keš (`DEPLOY.md`, vrh) |
 | Na live-u | **v4.14.5-full** (1.12.2026): kampanja Viasat Kino aktivna (Prilagodi popunjen, termini uvezeni, baneri v1/v2) + plugin „PZ Dodaj film“ |
-| Push na GitHub | grana `feature/seo-v4.14` i tagovi `release-v4.14.6`, `release-v4.14.7` na `origin` (2.12.2026); `main` nije diran |
+| Push na GitHub | grana `feature/seo-v4.15` i tagovi `release-v4.15`, `release-v4.15.1` na `origin` (3.12.2026); ranije `feature/seo-v4.14` sa `release-v4.14.6/7`; `main` nije diran |
 | Sledeći korak | v4.14.6 je postavljen na live (2.12.2026); postaviti v4.14.7 (naslov u jednom redu), upisati tri linka u Prilagodi (polja su na live-u, 13:24 bila prazna) i proveriti live; izveštaj za klijenta po `kampanja-viasatkino-dec2026.md` (odeljak „Izveštaj za klijenta“) |
 
 ## Runde (najnovija na vrhu)
@@ -56,7 +56,14 @@ v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 ## Čeka odluku / otvoreno
 
 - v4.15 žanrovi na live-u: prelaz završen 3.12.2026 19:30 (2560 filmova, 398 promena glavnog žanra, 2 filma nisu na TMDB-u, npr. #3141).
-  v4.15.1 (samo glavni žanr u listi kategorije) čeka postavljanje + keš. Pravilo glavnog žanra je
+  v4.15.1 (samo glavni žanr u listi kategorije) čeka postavljanje + keš.
+- Žanrovi – ČEKA ODLUKU (Pavle): v4.15.1 nije kao IMDb/TMDB/RT/Letterboxd (oni na listi žanra prikazuju SVE filmove sa tim žanrom, bez
+  „glavnog“ žanra). Prednost sada: čiste kategorije; mana: tanje kategorije (lokalno Avanturistički 31 → 6, Drama 59 → 21) = manje
+  sadržaja za „najbolji X filmovi“. Predlog (srednje rešenje): na listi kategorije prvo filmovi sa glavnim žanrom, ispod blok „Imaju i
+  elemente {žanra}“ sa sporednim (izmena u `category-list.blade.php`, uslov `pzfilm_primary_genre_meta_query()`). Posle odluke: 4–6 nedelja
+  pratiti GSC (impresije/pozicije stranica kategorija) od postavljanja v4.15.1.
+- Žanrovi – posle prelaza na live-u proći listu 398 promena glavnog žanra (PZ SEO alati → 6) i ručno ispraviti sporne (Yoast „Primarna
+  kategorija“); 2 filma nisu na TMDB-u (npr. #3141) – proveriti da li su ispravno uvezeni. Pravilo glavnog žanra je
   namerno uzdržano; sporni lokalni primeri: Bekstvo iz Šošenka i Kum → Krimi (IMDb: Drama), Poslednji akcioni heroj → Fantastika (TMDB prvi).
   Glavni žanr pojedinačnog filma se menja ručno u editoru (Yoast „Primarna kategorija“). „Ona“ (2013) na live-u proveriti – možda uvezen pogrešan film.
 
