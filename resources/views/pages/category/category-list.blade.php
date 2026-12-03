@@ -31,14 +31,23 @@
     $release_timestamp = strtotime((string) $release_raw);
     $year_sort = $release_timestamp ? (int) date('Y', $release_timestamp) : 0;
 
+    // v4.15.3: 1 = ovo je glavni žanr filma (ili film nema upisan glavni) - takvi idu prvi (Forest Gamp/Modern Times
+    // su TMDB „Komedija, Drama, Ljubavni“ i bili su 1. i 2. u „Ljubavni“ samo zbog ocene).
+    $pz_primary = (int) get_post_meta($movie_id, '_yoast_wpseo_primary_category', true);
+
     $movie_sort_data[] = [
       'id' => (int) $movie_id,
       'score' => $score,
       'year' => $year_sort,
+      'primary' => (!$pz_primary || $pz_primary === (int) $category->term_id) ? 1 : 0,
     ];
   }
 
   usort($movie_sort_data, function ($a, $b) use ($current_sort) {
+    // v4.15.3: film je u svim svojim žanrovima (kao TMDB), ali prvo oni kojima je ovo glavni žanr; sortiranje važi unutar grupe.
+    if ($a['primary'] !== $b['primary']) {
+      return $b['primary'] <=> $a['primary'];
+    }
     switch ($current_sort) {
       case 'year-asc':
         if ($a['year'] !== $b['year']) {

@@ -1,3 +1,9 @@
+# Deploy – paket v4.15.3 (lista kategorije: glavni žanr prvi)
+
+**Koristi se `preporuka-za-film.v4.15.3-full.zip`** (Desktop, 3.12.2026), tag `release-v4.15.3`. Extract + Overwrite, pa WP Rocket → Očisti keš
+i LiteSpeed → Purge All. Provera: `/category/ljubavni/` ne počinje Forest Gampom i Modern Times-om (oni su niže, posle filmova kojima je
+ljubavni glavni žanr); `/category/akcioni/` počinje akcionim filmovima. Prelaz žanrova se ne ponavlja.
+
 # Deploy – paket v4.15.2 (lista kategorije kao TMDB; v4.15.1 se NE postavlja)
 
 **Koristi se `preporuka-za-film.v4.15.2-full.zip`** (Desktop, 3.12.2026), tag `release-v4.15.2`. Na live-u se ponašanje ne menja (v4.15 već
