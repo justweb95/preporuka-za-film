@@ -622,7 +622,11 @@ function pzfilm_movie_seo( $post_id ) {
     if ( $release_date ) {
         $schema['datePublished'] = $release_date;
     }
-    if ( $genre && 'Nepoznato' !== $genre ) {
+    // v4.15: svi žanrovi filma (glavni prvi); schema.org dozvoljava niz.
+    $genre_list = array_values( array_filter( array_map( 'pzfilm_genre_term_name', pzfilm_movie_genre_terms( $post_id ) ), static fn( $g ) => 'Nepoznato' !== $g ) );
+    if ( count( $genre_list ) > 1 ) {
+        $schema['genre'] = $genre_list;
+    } elseif ( $genre && 'Nepoznato' !== $genre ) {
         $schema['genre'] = $genre;
     }
     $schema['description'] = $meta_description;

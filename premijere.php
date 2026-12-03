@@ -507,7 +507,7 @@ function pzfilm_premiere_genre( $post_id ) {
         'triler'            => 'Triler',
         'vestern'           => 'Vestern',
     );
-    foreach ( (array) get_the_category( $post_id ) as $c ) {
+    foreach ( (array) pzfilm_movie_genre_terms( $post_id ) as $c ) { // v4.15: glavni žanr prvi
         if ( 0 === (int) $c->parent && isset( $labels[ $c->slug ] ) ) {
             return $labels[ $c->slug ];
         }

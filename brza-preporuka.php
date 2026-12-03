@@ -73,6 +73,11 @@ function pzfilm_pf_day_number() {
 
 /** Glavni žanr filma (slug kategorije bez roditelja) ili ''. */
 function pzfilm_movie_main_genre( $post_id ) {
+    // v4.15: glavni žanr iz movie-genres.php (ranije prva kategorija po abecedi).
+    $primary = function_exists( 'pzfilm_movie_primary_genre' ) ? pzfilm_movie_primary_genre( $post_id ) : null;
+    if ( $primary && 'nepoznato' !== $primary->slug ) {
+        return $primary->slug;
+    }
     foreach ( (array) get_the_category( $post_id ) as $c ) {
         if ( 0 === (int) $c->parent && ! in_array( $c->slug, array( 'blog', 'uncategorized', 'nepoznato' ), true ) ) {
             return $c->slug;

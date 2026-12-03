@@ -332,9 +332,9 @@ function pzfilm_build_daily_guess_hints($post_id) {
         $hints[] = 'Godina izlaska ' . date('Y', strtotime($release_date));
     }
 
-    $categories = get_the_category($post_id);
-    if (!empty($categories)) {
-        $hints[] = 'Žanr ' . $categories[0]->name;
+    $genre_term = pzfilm_movie_primary_genre($post_id); // v4.15: glavni žanr, ne prvi po abecedi
+    if ($genre_term) {
+        $hints[] = 'Žanr ' . pzfilm_genre_term_name($genre_term);
     }
 
     $runtime = get_post_meta($post_id, 'runtime', true);
@@ -362,8 +362,8 @@ function pzfilm_build_daily_guess_hints($post_id) {
  * klijentu tako da tacan odgovor ne bude uvek na istoj poziciji.
  */
 function pzfilm_daily_guess_pick_options($answer_post_id, $count = 6) {
-    $categories = get_the_category($answer_post_id);
-    $genre_id = !empty($categories) ? (int) $categories[0]->term_id : 0;
+    $genre_term = pzfilm_movie_primary_genre($answer_post_id); // v4.15
+    $genre_id = $genre_term ? (int) $genre_term->term_id : 0;
 
     $distractor_ids = [];
 

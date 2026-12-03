@@ -204,7 +204,7 @@ function pzfilm_tmdb_movie_full( $tmdb_id ) {
 /**
  * Isti oblik objekta koji je frontend ranije sam sklapao u tmdbControler.js (da anketa i napredna
  * preporuka rade kao i pre): title/overview preslovljeni na latinicu, video_trailer, movie_watch_on (US),
- * single_movie_cast/director/writer, genres = naziv prvog žanra.
+ * single_movie_cast/director/writer, genres = naziv glavnog žanra (v4.15), genre_ids = svi TMDB žanrovi.
  */
 function pzfilm_tmdb_movie_payload( $tmdb_id ) {
     $full = pzfilm_tmdb_movie_full( $tmdb_id );
@@ -218,9 +218,16 @@ function pzfilm_tmdb_movie_payload( $tmdb_id ) {
     $video = pzfilm_pick_movie_video( $full['videos']['results'] ?? array() );
     $providers = $full['watch/providers']['results'] ?? array();
 
+    // v4.15: glavni žanr po pravilu iz movie-genres.php (ranije: uvek prvi TMDB žanr), plus svi ID-jevi za upis do 3 kategorije.
+    $genre_ids = array_map( static fn( $g ) => (int) ( $g['id'] ?? 0 ), (array) ( $full['genres'] ?? array() ) );
     $genre = 'Nepoznato';
-    if ( ! empty( $full['genres'][0]['name'] ) ) {
-        $genre = call_user_func( $to_lat, trim( (string) $full['genres'][0]['name'], '"' ) );
+    $picked = function_exists( 'pzfilm_pick_movie_genres' ) ? pzfilm_pick_movie_genres( $genre_ids, 1 ) : array();
+    foreach ( (array) ( $full['genres'] ?? array() ) as $g ) {
+        $map = function_exists( 'pzfilm_tmdb_genre_map' ) ? pzfilm_tmdb_genre_map() : array();
+        if ( $picked && isset( $map[ (int) $g['id'] ] ) && $map[ (int) $g['id'] ][0] === $picked[0] ) {
+            $genre = call_user_func( $to_lat, trim( (string) ( $g['name'] ?? '' ), '"' ) ) ?: 'Nepoznato';
+            break;
+        }
     }
 
     $person = static function ( $p ) {
@@ -264,6 +271,7 @@ function pzfilm_tmdb_movie_payload( $tmdb_id ) {
         'vote_average'          => (float) ( $full['vote_average'] ?? 0 ),
         'vote_count'            => (int) ( $full['vote_count'] ?? 0 ),
         'genres'                => $genre,
+        'genre_ids'             => $genre_ids,
         'video_trailer'         => $video['video'],
         'video_is_trailer'      => $video['is_trailer'],
         'movie_watch_on'        => ( is_array( $providers['US'] ?? null ) ? $providers['US'] : array( 'buy' => array() ) ),

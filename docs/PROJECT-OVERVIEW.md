@@ -675,3 +675,17 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - `pzfilm_campaign_cta($url, $name, $campaign, $utm_content, $internal_label, $internal_url)` – dugme sponzora (spoljni sa UTM-om ili naš sponzorisani tekst).
   Novi theme_mod: `pz_tv_row_subtitle`, `pz_gs_name`. `pzfilm_tv_badge()` vraća i `day`/`time`, item ima `premiere`.
 - Animacije kampanje (pz-v414-kampanja.css) su pauzirane dok blok nema klasu `is-in-view` (dodaje je posmatrač GA4 u brza-strip.js) – zbog TBT-a.
+
+## v4.15 – žanrovi filmova (3.12.2026.)
+
+- `movie-genres.php`: `pzfilm_tmdb_genre_map()` (TMDB ID → slug/naziv; 10770 „TV film“ se preskače), `pzfilm_pick_movie_genres()` (do 3, glavni prvi),
+  `pzfilm_movie_set_genres()` (kategorije + `_yoast_wpseo_primary_category` + `genres` + `genres_all`; nežanrovske kategorije filma ostaju),
+  `pzfilm_movie_genre_terms()` / `pzfilm_movie_primary_genre()` – **koristiti umesto `get_the_category($id)[0]` za film** (WP vraća kategorije po abecedi).
+- Pravilo glavnog žanra: Crtani/Dokumentarni uvek; prvi TMDB Ljubavni/Drama/Porodični + ima Horor/Naučna fantastika/Akcioni/Vestern/Triler/Krimi → taj; inače prvi TMDB.
+  Ratni namerno nije „jak“ (Openhajmer bi postao ratni).
+- Uvoz: `pzfilm_tmdb_movie_payload()` vraća `genres` (naziv glavnog) i `genre_ids`; `pzfilm_create_movie_from_tmdb()` zove `pzfilm_movie_set_genres()`.
+- Prelaz postojećih: `pzfilm_genres_run($n, $write)` (filmovi bez `_pz_genres_v`, po ID-ju), `pzfilm_genres_rollback()` (poslednji paket iz opcije
+  `pzfilm_genres_last_batch`; stare vrednosti u `_pz_cats_before`, `_pz_genres_before`, `_pz_primary_before`). Admin: PZ SEO alati → 6.
+  WP-CLI: `wp pz genres --limit=10 [--yes] [--undo] [--undo-all]`. `_pz_genres_v = skip` = nema TMDB ID-ja ili film nije na TMDB-u.
+- Lista kategorije se ne menja (film je u svim svojim žanrovima, sortiranje kao i ranije – kao liste po žanru na IMDb/TMDB).
+

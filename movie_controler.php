@@ -224,10 +224,6 @@ add_action( 'init', 'create_movie_post_type', 0 );
         $watch_link   = esc_url_raw( $data['movie_watch_on']['link'] ?? '' );
         $video        = $data['video_trailer'];
 
-        if ( ! function_exists( 'wp_create_category' ) ) {
-            require_once ABSPATH . 'wp-admin/includes/taxonomy.php';
-        }
-        $category_id = wp_create_category( $genres );
         $post_id = wp_insert_post( array(
             'post_title'     => $title,
             'post_content'   => $content,
@@ -241,7 +237,6 @@ add_action( 'init', 'create_movie_post_type', 0 );
             return new WP_Error( 'insert_failed', 'Film nije upisan u bazu.' );
         }
 
-        wp_set_post_categories( $post_id, array( $category_id ) );
         update_post_meta( $post_id, 'movie_id', $movie_id );
         update_post_meta( $post_id, 'adult', false );
         update_post_meta( $post_id, 'backdrop_path', sanitize_text_field( $data['backdrop_path'] ) );
@@ -265,6 +260,8 @@ add_action( 'init', 'create_movie_post_type', 0 );
         update_post_meta( $post_id, 'video_is_trailer', ! empty( $data['video_is_trailer'] ) ? '1' : '0' );
         update_post_meta( $post_id, 'original_title', sanitize_text_field( $data['original_title'] ) );
         update_post_meta( $post_id, 'our_recommendations', 'false' );
+        // v4.15: do 3 žanra (glavni prvi) umesto samo prvog TMDB žanra; upisuje i meta `genres` (glavni).
+        pzfilm_movie_set_genres( $post_id, pzfilm_pick_movie_genres( $data['genre_ids'] ?? array() ) );
 
         // B2: odmah i dostupnost (RS/HR/BA/ME/MK) - isti keširani TMDB odgovor, bez novog poziva.
         if ( function_exists( 'pzfilm_movie_backfill_one' ) ) {
@@ -1151,7 +1148,9 @@ function pzfilm_get_same_category_similar_movies( $post_id, $limit = 8 ) {
         return array();
     }
 
-    $category_ids = wp_get_post_categories( $post_id );
+    // v4.15: film ima do 3 žanra - dopuna ide iz glavnog žanra (Drakula: horori, ne ljubavni).
+    $primary = function_exists( 'pzfilm_movie_primary_genre' ) ? pzfilm_movie_primary_genre( $post_id ) : null;
+    $category_ids = $primary ? array( (int) $primary->term_id ) : wp_get_post_categories( $post_id );
 
     $args = array(
         'post_type'           => 'movie',

@@ -1,3 +1,18 @@
+# Deploy – paket v4.15 (žanrovi filmova: do 3 kategorije + glavni žanr)
+
+**Koristi se `preporuka-za-film.v4.15-full.zip`** (Desktop, 3.12.2026), tag `release-v4.15` = v4.14.7 + žanrovi. Postavljanje isto
+(cPanel → Extract + Overwrite u folder teme). Kampanja i podešavanja se ne diraju.
+
+Posle postavljanja novi filmovi (dugme na sajtu i „PZ Dodaj film“) odmah dobijaju do 3 žanra. Postojeći filmovi se prebacuju ručno, u paketima:
+
+1. Alati → PZ SEO alati → **6. Žanrovi filmova**. Izabrati **10 filmova** → „Pregled (dry-run)“. Tabela: Sada / TMDB / Novo; žuti red = menja se glavni žanr.
+2. „Upiši paket“ (isti 10 filmova). Otvoriti 2–3 filma iz tabele (link na ID): pored „Kategorije“ glavni žanr, u redu sa ikonicom svi žanrovi.
+   Ako nešto nije u redu: **„Vrati poslednji paket“** (vraća stare kategorije tačno kako su bile) i javiti Claude-u.
+3. Isto sa **50**, pa redom sa **100** dok „čeka“ ne bude 0. Ako se pojavi „TMDB limit“, sačekati minut i ponoviti (ništa se ne gubi).
+4. Na kraju WP Rocket → Očisti keš, pa LiteSpeed → Purge All. Proveriti `/category/ljubavni/`: Drakula i Klisura i dalje mogu biti tu
+   (TMDB ih vodi i kao ljubavne – isto kao IMDb/TMDB liste po žanru), ali im je glavni žanr Horor / Naučna fantastika.
+5. Pojedinačni film: glavni žanr se menja u editoru filma (Yoast „Primarna kategorija“), kategorije čekiranjem.
+
 # Deploy – paket v4.14.7 (samo CSS: naslov sekcije Viasat Kino u jednom redu)
 
 **Koristi se `preporuka-za-film.v4.14.7-full.zip`** (Desktop, 2.12.2026), tag `release-v4.14.7` = v4.14.6 + `max-width: 900px` za naslov sekcije

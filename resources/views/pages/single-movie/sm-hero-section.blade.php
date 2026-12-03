@@ -68,12 +68,14 @@
       $genres = html_entity_decode(trim($genres, '"'));
   }
 
-  // Get the category associated with the post
-  $categories = get_the_category($movie->ID);
-  
-  // Get the name of the first category if it exists
-  $category_name = !empty($categories) ? $categories[0]->name : '';
-  $category_link = !empty($categories) ? $categories[0]->slug : '';
+  // v4.15: do 3 žanra, glavni prvi (breadcrumb vodi na glavni, red sa žanrovima prikazuje sve).
+  $genre_terms = pzfilm_movie_genre_terms($movie->ID);
+  if (!$genre_terms) {
+      $genre_terms = get_the_category($movie->ID);
+  }
+  $category_name = !empty($genre_terms) ? pzfilm_genre_term_name($genre_terms[0]) : '';
+  $category_link = !empty($genre_terms) ? $genre_terms[0]->slug : '';
+  $genre_names_all = implode(', ', array_map('pzfilm_genre_term_name', $genre_terms));
 
   $comments = get_comments(array(
       'post_id' => get_the_ID(),
@@ -222,7 +224,7 @@
             <svg class="sm-info-genres-icon" width="18" height="19" viewBox="0 0 18 19" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M14.25 18.5H3.75C2.7558 18.4988 1.80267 18.1033 1.09966 17.4003C0.396661 16.6973 0.00119089 15.7442 0 14.75L0 4.25C0.00119089 3.2558 0.396661 2.30267 1.09966 1.59966C1.80267 0.89666 2.7558 0.50119 3.75 0.5H14.25C15.2442 0.50119 16.1973 0.89666 16.9003 1.59966C17.6033 2.30267 17.9988 3.2558 18 4.25V14.75C17.9988 15.7442 17.6033 16.6973 16.9003 17.4003C16.1973 18.1033 15.2442 18.4988 14.25 18.5ZM15 10.25H16.5V8.75H15V10.25ZM15 11.75V13.25H16.5V11.75H15ZM13.5 10.25H4.5V17H13.5V10.25ZM3 8.75H1.5V10.25H3V8.75ZM3 11.75H1.5V13.25H3V11.75ZM1.5 7.25H3V5.75H1.5V7.25ZM4.5 8.75H13.5V2H4.5V8.75ZM15 7.25H16.5V5.75H15V7.25ZM16.5 14.75H15V16.862C15.4372 16.7074 15.8159 16.4216 16.0844 16.0435C16.3529 15.6655 16.4981 15.2137 16.5 14.75ZM3 16.862V14.75H1.5C1.50192 15.2137 1.64706 15.6655 1.91557 16.0435C2.18407 16.4216 2.56282 16.7074 3 16.862ZM1.5 4.25H3V2.138C2.56282 2.29256 2.18407 2.57842 1.91557 2.95648C1.64706 3.33453 1.50192 3.7863 1.5 4.25ZM15 2.138V4.25H16.5C16.4981 3.7863 16.3529 3.33453 16.0844 2.95648C15.8159 2.57842 15.4372 2.29256 15 2.138Z" fill="#F57C36"/>
             </svg>
-            <p class="sm-info-genres-text" id="sm-info-genres-text">{{ $category_name }}</p>
+            <p class="sm-info-genres-text" id="sm-info-genres-text">{{ $genre_names_all }}</p>
           </span>
 
           <hr class="sm-info-hr">

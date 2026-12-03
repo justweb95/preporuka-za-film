@@ -91,6 +91,7 @@ add_action('init', function () {
 
 // Code for handle movie register custom post and saving
 require_once get_template_directory() . '/tmdb-service.php';
+require_once get_template_directory() . '/movie-genres.php'; // v4.15: do 3 žanra po filmu + glavni žanr
 require_once get_template_directory() . '/movie_controler.php';
 
 // SEO: jedan izvor za svaki head tag (tema + Yoast), vidi seo-controller.php
@@ -429,7 +430,10 @@ function auto_image_alt_text($attr, $attachment, $size) {
     $parent_post = get_post($attachment->post_parent);
     if ($parent_post) {
         $post_title = $parent_post->post_title;
-        $categories = get_the_category($parent_post->ID);
+        $categories = 'movie' === $parent_post->post_type ? pzfilm_movie_genre_terms($parent_post->ID) : []; // v4.15: glavni žanr
+        if (!$categories) {
+            $categories = get_the_category($parent_post->ID);
+        }
 
         if (!empty($categories)) {
             // v4.6: gramatički naziv žanra ("Get Hard - Komedije, preporuka") umesto "Komedija film preporuka".

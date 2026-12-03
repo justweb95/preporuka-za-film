@@ -9,6 +9,7 @@
  *  3. Uvoz srpskih tekstova za glumce (JSON) sa dry-run pregledom pre upisa.
  *  4. „Gde gledati“: automatsko nedeljno osvežavanje (ponavljajuća Action Scheduler akcija).
  *  5. Keš glumaca v3: unapred popunjavanje za glumce iz data/glumci-top100-gsc.csv.
+ *  6. v4.15: žanrovi filmova (do 3 + glavni) – paketno, sa pregledom i vraćanjem (movie-genres.php).
  *
  * Na live-u nema SSH-a, zato sve ide i kroz admin; WP-CLI komande su za lokalni rad.
  */
@@ -587,6 +588,21 @@ add_action(
             case 'sr_import':
                 $msg = pzfilm_tools_handle_sr_import( 'sr_import' === $do );
                 break;
+            case 'genres_preview': // v4.15: žanrovi filmova
+            case 'genres_write':
+                $n = isset( $_POST['genres_n'] ) ? (int) $_POST['genres_n'] : 10;
+                $n = in_array( $n, array( 10, 50, 100 ), true ) ? $n : 10;
+                if ( function_exists( 'set_time_limit' ) ) {
+                    @set_time_limit( 300 );
+                }
+                $res = pzfilm_genres_run( $n, 'genres_write' === $do );
+                set_transient( 'pzfilm_genres_report_' . get_current_user_id(), $res + array( 'write' => 'genres_write' === $do ), HOUR_IN_SECONDS );
+                $msg = ( 'genres_write' === $do ? 'Upisano: ' . count( $res['ids'] ) . ' filmova.' : 'Pregled ' . count( $res['rows'] ) . ' filmova (ništa nije upisano).' ) . ( $res['stopped'] ? ' ' . $res['stopped'] : '' );
+                break;
+            case 'genres_undo':
+                $msg = 'Vraćeno na staro stanje: ' . pzfilm_genres_rollback() . ' filmova (poslednji paket).';
+                delete_transient( 'pzfilm_genres_report_' . get_current_user_id() );
+                break;
             case 'tv_preview': // v4.14 (kampanja): uvoz TV termina
             case 'tv_import':
                 $msg = pzfilm_tools_handle_tv_import( 'tv_import' === $do );
@@ -731,7 +747,44 @@ function pzfilm_render_tools_page() {
         if ( is_array( $tv_report ) ) {
             pzfilm_render_tv_report( $tv_report );
         }
+        $gc = pzfilm_genres_counts();
+        $last = (array) get_option( 'pzfilm_genres_last_batch', array() );
         ?>
+
+        <?php // v4.15: žanrovi filmova ?>
+        <h2 style="margin-top:32px">6. Žanrovi filmova (do 3 + glavni)</h2>
+        <p>Za svaki film povlači sve žanrove sa TMDB-a i upisuje do 3 kategorije. Glavni žanr (breadcrumb, oznaka, igre): Crtani/Dokumentarni uvek; ako je prvi TMDB žanr Ljubavni, Drama ili Porodični, a film ima i Horor, Naučnu fantastiku, Akcioni, Vestern, Triler ili Krimi – taj; inače prvi TMDB žanr. Žuti redovi = menja se glavni žanr. Ide redom po ID-ju, samo filmovi koji još nisu obrađeni. Stare kategorije se čuvaju – „Vrati poslednji paket“ ih vraća.</p>
+        <p>Obrađeno <strong><?php echo (int) $gc['done']; ?></strong> od <?php echo (int) $gc['total']; ?>, čeka <strong><?php echo (int) $gc['pending']; ?></strong>.<?php echo $last ? ' Poslednji upisani paket: ' . count( $last ) . ' filmova.' : ''; ?></p>
+        <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+            <?php wp_nonce_field( 'pzfilm_tools' ); ?>
+            <input type="hidden" name="action" value="pzfilm_tools">
+            <select name="genres_n"><option value="10">10 filmova</option><option value="50">50 filmova</option><option value="100">100 filmova</option></select>
+            <button class="button" name="do" value="genres_preview">Pregled (dry-run)</button>
+            <button class="button button-primary" name="do" value="genres_write" onclick="return confirm('Upisati žanrove za sledeći paket filmova?')">Upiši paket</button>
+            <?php if ( $last ) : ?>
+                <button class="button" name="do" value="genres_undo" onclick="return confirm('Vratiti stare kategorije za poslednji paket?')">Vrati poslednji paket</button>
+            <?php endif; ?>
+        </form>
+        <?php
+        $g_report = get_transient( 'pzfilm_genres_report_' . get_current_user_id() );
+        if ( is_array( $g_report ) && ! empty( $g_report['rows'] ) ) :
+            ?>
+            <table class="widefat striped" style="margin-top:12px;max-width:1100px">
+                <thead><tr><th>ID</th><th>Film</th><th>Sada</th><th>TMDB</th><th>Novo (glavni prvi)</th><th>Status</th></tr></thead>
+                <tbody>
+                <?php foreach ( $g_report['rows'] as $r ) : ?>
+                    <tr<?php echo 0 === strpos( $r['status'], 'GLAVNI' ) ? ' style="background:#fff8e5"' : ''; ?>>
+                        <td><a href="<?php echo esc_url( get_permalink( $r['post_id'] ) ); ?>" target="_blank"><?php echo (int) $r['post_id']; ?></a></td>
+                        <td><?php echo esc_html( $r['title'] ); ?></td>
+                        <td><?php echo esc_html( $r['before'] ); ?></td>
+                        <td><?php echo esc_html( $r['tmdb'] ); ?></td>
+                        <td><strong><?php echo esc_html( $r['after'] ); ?></strong></td>
+                        <td><?php echo esc_html( $r['status'] ); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
     </div>
     <?php
 }
@@ -970,6 +1023,46 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
         }
     }
     WP_CLI::add_command( 'pz', 'PZFILM_CLI' );
+
+    /**
+     * v4.15: žanrovi filmova (do 3 + glavni). Podrazumevano dry-run.
+     *
+     * [--limit=<n>]
+     * : Koliko sledećih neobrađenih filmova (podrazumevano 10, najviše 500).
+     *
+     * [--yes]
+     * : Stvarno upiši.
+     *
+     * [--undo]
+     * : Vrati poslednji upisani paket.
+     *
+     * [--undo-all]
+     * : Vrati sve filmove koje je ovaj alat menjao.
+     */
+    WP_CLI::add_command(
+        'pz genres',
+        static function ( $args, $assoc ) {
+            if ( isset( $assoc['undo-all'] ) ) {
+                global $wpdb;
+                $ids = $wpdb->get_col( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_pz_genres_v'" );
+                WP_CLI::success( 'Vraćeno: ' . pzfilm_genres_rollback( $ids ) );
+                return;
+            }
+            if ( isset( $assoc['undo'] ) ) {
+                WP_CLI::success( 'Vraćeno: ' . pzfilm_genres_rollback() );
+                return;
+            }
+            $write = isset( $assoc['yes'] );
+            $res = pzfilm_genres_run( (int) ( $assoc['limit'] ?? 10 ), $write );
+            WP_CLI\Utils\format_items( 'table', $res['rows'], array( 'post_id', 'title', 'before', 'tmdb', 'after', 'status' ) );
+            if ( $res['stopped'] ) {
+                WP_CLI::warning( $res['stopped'] );
+            }
+            $c = pzfilm_genres_counts();
+            WP_CLI::log( sprintf( 'Obrađeno %d / %d, čeka %d.', $c['done'], $c['total'], $c['pending'] ) );
+            $write ? WP_CLI::success( 'Upisano: ' . count( $res['ids'] ) ) : WP_CLI::warning( 'Dry-run: ništa nije upisano. Za upis dodaj --yes.' );
+        }
+    );
 
     /**
      * v4.14 (kampanja): uvoz TV termina iz JSON ili CSV fajla (isti format kao PZ SEO alati → 5).
