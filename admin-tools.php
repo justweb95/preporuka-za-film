@@ -601,7 +601,7 @@ add_action(
                 break;
             case 'genres_auto_start':
                 pzfilm_genres_auto_start();
-                $msg = 'Automatski prelaz žanrova je pokrenut (u pozadini, po ' . PZFILM_GENRES_AUTO_BATCH . ' filmova).';
+                $msg = 'Automatski prelaz žanrova je pokrenut – ostavi ovu stranicu otvorenu dok ne piše „Završeno“.';
                 break;
             case 'genres_auto_stop':
                 pzfilm_genres_auto_stop();
@@ -790,7 +790,8 @@ function pzfilm_render_tools_page() {
         $g_log = (array) get_option( 'pzfilm_genres_log', array() );
         ?>
         <h3 style="margin-top:20px">Automatski (u pozadini)</h3>
-        <p>Obrađuje sve preostale filmove sam, po <?php echo (int) PZFILM_GENRES_AUTO_BATCH; ?> na svakih par sekundi; posle TMDB limita čeka minut. Može da se zatvori stranica. Preporuka: prvo ručno 10 i 50 (gore), pa automatski.</p>
+        <p>Obrađuje sve preostale filmove sam, po <?php echo (int) PZFILM_GENRES_AJAX_BATCH; ?> u jednom zahtevu, jedan za drugim, <strong>dok je ova stranica otvorena</strong> (posle TMDB limita čeka minut). Ako se stranica zatvori, posao staje i nastavlja se kad se ponovo otvori (status ostaje „radi“).</p>
+        <p id="pz-genres-live" style="font-size:14px;font-weight:600"></p>
         <table class="widefat striped" style="max-width:720px">
             <tbody>
                 <tr><th>Status</th><td><strong><?php echo esc_html( $ga_label[ $ga['status'] ] ?? $ga['status'] ); ?></strong><?php echo 'running' === $ga['status'] && ! $as_ok ? ' – Action Scheduler nije dostupan, koristi „Ručni korak“' : ''; ?></td></tr>
@@ -811,6 +812,36 @@ function pzfilm_render_tools_page() {
             <button class="button" name="do" value="genres_auto_step">Ručni korak (<?php echo (int) PZFILM_GENRES_AUTO_BATCH; ?> filmova odmah)</button>
             <button class="button" name="do" value="genres_undo_all" onclick="return confirm('Vratiti stare kategorije za SVE filmove koje je alat menjao?')">Vrati sve</button>
         </form>
+        <script>
+        (function () {
+            var running = <?php echo 'running' === $ga['status'] ? 'true' : 'false'; ?>;
+            var out = document.getElementById('pz-genres-live');
+            if (!running || !out) { return; }
+            var body = new URLSearchParams({ action: 'pzfilm_genres_step', _ajax_nonce: '<?php echo esc_js( wp_create_nonce( 'pzfilm_genres_step' ) ); ?>' });
+            var fails = 0;
+            function step() {
+                fetch(ajaxurl, { method: 'POST', credentials: 'same-origin', body: body })
+                    .then(function (r) { return r.json(); })
+                    .then(function (j) {
+                        if (!j || !j.success) { throw new Error('odgovor'); }
+                        var d = j.data; fails = 0;
+                        out.textContent = 'Radi: obrađeno ' + d.done + ' od ' + d.total + ', čeka ' + d.pending + ' · promena glavnog žanra ' + d.changed + ' · grešaka ' + d.errors + (d.error ? ' (' + d.error + ')' : '');
+                        if (d.status !== 'running') {
+                            out.textContent = (d.status === 'done' ? 'Završeno: ' : 'Zaustavljeno: ') + d.done + ' od ' + d.total + '. Osveži stranicu za listu promena.';
+                            return;
+                        }
+                        setTimeout(step, d.wait ? d.wait * 1000 : 500);
+                    })
+                    .catch(function () {
+                        fails++;
+                        out.textContent = 'Zahtev nije uspeo (' + fails + '), pokušavam ponovo za 20 s...';
+                        setTimeout(step, 20000);
+                    });
+            }
+            out.textContent = 'Pokrećem...';
+            step();
+        })();
+        </script>
         <?php if ( $g_log ) : ?>
             <details style="margin-top:12px;max-width:1100px"<?php echo count( $g_log ) <= 50 ? ' open' : ''; ?>>
                 <summary>Promene glavnog žanra i greške iz automatskog prelaza (<?php echo count( $g_log ); ?>)</summary>

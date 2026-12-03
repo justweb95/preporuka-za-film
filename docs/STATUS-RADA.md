@@ -54,7 +54,8 @@ v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 
 ## Čeka odluku / otvoreno
 
-- v4.15 žanrovi na live-u: posle postavljanja paketa prelaz filmova redom 10 → provera → 50 → provera → po 100 (`DEPLOY.md`). Pravilo glavnog žanra je
+- v4.15 žanrovi na live-u (3.12.2026): prvi paket je bio postavljen, obrađeno samo ručnih 10 od 2560 (AS preko WP-Cron-a nije radio). Postaviti novi paket
+  (prelaz u pregledaču) i ostaviti PZ SEO alati → 6 otvoren dok ne piše „Završeno“; zatim keš. Pravilo glavnog žanra je
   namerno uzdržano; sporni lokalni primeri: Bekstvo iz Šošenka i Kum → Krimi (IMDb: Drama), Poslednji akcioni heroj → Fantastika (TMDB prvi).
   Glavni žanr pojedinačnog filma se menja ručno u editoru (Yoast „Primarna kategorija“). „Ona“ (2013) na live-u proveriti – možda uvezen pogrešan film.
 

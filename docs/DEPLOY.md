@@ -8,8 +8,9 @@ Posle postavljanja novi filmovi (dugme na sajtu i „PZ Dodaj film“) odmah dob
 1. Alati → PZ SEO alati → **6. Žanrovi filmova**. Izabrati **10 filmova** → „Pregled (dry-run)“. Tabela: Sada / TMDB / Novo; žuti red = menja se glavni žanr.
 2. „Upiši paket“ (isti 10 filmova). Otvoriti 2–3 filma iz tabele (link na ID): pored „Kategorije“ glavni žanr, u redu sa ikonicom svi žanrovi.
    Ako nešto nije u redu: **„Vrati poslednji paket“** (vraća stare kategorije tačno kako su bile) i javiti Claude-u.
-3. Ostatak **automatski**: odeljak „Automatski (u pozadini)“ → „Pokreni automatski“. Ide sam po 100 filmova (Action Scheduler, kao dopuna
-   filmova), stranica može da se zatvori; posle TMDB limita čeka minut. Promene glavnog žanra i greške se skupljaju u listi ispod.
+3. Ostatak **automatski**: odeljak „Automatski (u pozadini)“ → „Pokreni automatski“ i **ostaviti stranicu otvorenu** – pregledač šalje
+   zahtev za zahtevom (po 50 filmova) dok ne piše „Završeno“; posle TMDB limita čeka minut. Zatvaranje stranice = pauza, ponovno otvaranje
+   nastavlja (status „radi“). Na live-u Action Scheduler preko WP-Cron-a nije pokrenuo nijedan paket (3.12.2026), zato pregledač. Promene glavnog žanra i greške se skupljaju u listi ispod.
    „Pauziraj“ zaustavlja, „Vrati sve“ vraća stare kategorije svim filmovima koje je alat menjao. Ako status stoji na „radi“, a broj se
    ne menja (WP-Cron ne radi), „Ručni korak“ obrađuje 100 odmah. Ručno se može i dalje po 10/50/100 (gornja forma).
 4. Na kraju WP Rocket → Očisti keš, pa LiteSpeed → Purge All. Proveriti `/category/ljubavni/`: Drakula i Klisura i dalje mogu biti tu

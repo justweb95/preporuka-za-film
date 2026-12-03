@@ -425,7 +425,7 @@ function pzfilm_genres_auto_stop( $status = 'paused' ) {
 }
 
 /** Jedan automatski paket. Vraća broj obrađenih filmova. */
-function pzfilm_genres_auto_batch( $schedule_next = true ) {
+function pzfilm_genres_auto_batch( $schedule_next = true, $size = PZFILM_GENRES_AUTO_BATCH ) {
     $s = pzfilm_genres_auto_state();
     if ( 'running' !== $s['status'] ) {
         return 0;
@@ -440,7 +440,16 @@ function pzfilm_genres_auto_batch( $schedule_next = true ) {
     if ( function_exists( 'set_time_limit' ) ) {
         @set_time_limit( 300 ); // 100 TMDB poziva može da potraje duže od podrazumevanih 30 s
     }
-    $res = pzfilm_genres_run( PZFILM_GENRES_AUTO_BATCH, true, false );
+    // Jedan paket u isto vreme (pregledač i Action Scheduler ne smeju da obrađuju iste filmove paralelno).
+    if ( get_transient( 'pzfilm_genres_lock' ) ) {
+        if ( $schedule_next ) {
+            pzfilm_genres_auto_schedule( 30 );
+        }
+        return 0;
+    }
+    set_transient( 'pzfilm_genres_lock', 1, 5 * MINUTE_IN_SECONDS );
+    $res = pzfilm_genres_run( $size, true, false );
+    delete_transient( 'pzfilm_genres_lock' );
     $log = (array) get_option( 'pzfilm_genres_log', array() );
     foreach ( $res['rows'] as $r ) {
         if ( 0 === strpos( $r['status'], 'GLAVNI' ) || 0 === strpos( $r['status'], 'TMDB' ) || 0 === strpos( $r['status'], 'nema' ) ) {
@@ -467,4 +476,45 @@ function pzfilm_genres_auto_batch( $schedule_next = true ) {
 add_action( PZFILM_GENRES_AUTO_HOOK, static function () {
     pzfilm_genres_auto_batch();
 } );
+
+/**
+ * Pokretanje iz pregledača: dok je stranica PZ SEO alati otvorena i status „radi“, JS šalje jedan zahtev za drugim
+ * (po PZFILM_GENRES_AJAX_BATCH filmova). Na live-u WP-Cron ne pokreće Action Scheduler pouzdano (3.12.2026: 0 paketa).
+ */
+const PZFILM_GENRES_AJAX_BATCH = 50;
+
+add_action(
+    'wp_ajax_pzfilm_genres_step',
+    static function () {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => 'Nemate dozvolu.' ), 403 );
+        }
+        check_ajax_referer( 'pzfilm_genres_step' );
+        $s = pzfilm_genres_auto_state();
+        $n = 0;
+        if ( 'running' === $s['status'] ) {
+            // Bez zakazivanja sledećeg AS paketa: pregledač je pokretač, da se isti filmovi ne obrađuju dvaput u isto vreme.
+            $n = pzfilm_genres_auto_batch( false, PZFILM_GENRES_AJAX_BATCH );
+            if ( ! pzfilm_genres_pending_ids( 1 ) ) {
+                pzfilm_genres_auto_batch( false ); // upisuje status „završen“
+            }
+        }
+        $s = pzfilm_genres_auto_state();
+        $c = pzfilm_genres_counts();
+        $log = (array) get_option( 'pzfilm_genres_log', array() );
+        wp_send_json_success(
+            array(
+                'status'   => $s['status'],
+                'n'        => $n,
+                'done'     => $c['done'],
+                'total'    => $c['total'],
+                'pending'  => $c['pending'],
+                'errors'   => (int) $s['errors'],
+                'error'    => (string) $s['last_error'],
+                'changed'  => count( array_filter( $log, static fn( $r ) => 0 === strpos( $r['status'], 'GLAVNI' ) ) ),
+                'wait'     => false !== strpos( (string) $s['last_error'], 'TMDB limit' ) && $n < 1 ? 65 : 0,
+            )
+        );
+    }
+);
 
