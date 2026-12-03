@@ -1,4 +1,9 @@
-# Deploy – paket v4.15.1 (lista kategorije samo po glavnom žanru)
+# Deploy – paket v4.15.2 (lista kategorije kao TMDB; v4.15.1 se NE postavlja)
+
+**Koristi se `preporuka-za-film.v4.15.2-full.zip`** (Desktop, 3.12.2026), tag `release-v4.15.2`. Na live-u se ponašanje ne menja (v4.15 već
+prikazuje film u svim žanrovima); jedina razlika je ispravan brojač „čeka“ u PZ SEO alati → 6. Nije hitno – može uz sledeći paket.
+
+# Deploy – paket v4.15.1 (POVUČEN – ne postavlja se; lista kategorije samo po glavnom žanru)
 
 **Koristi se `preporuka-za-film.v4.15.1-full.zip`** (Desktop, 3.12.2026), tag `release-v4.15.1`. Postavljanje isto (Extract + Overwrite),
 pa WP Rocket → Očisti keš i LiteSpeed → Purge All. Prelaz žanrova se NE ponavlja (već je urađen). Provera: `/category/akcioni/` bez

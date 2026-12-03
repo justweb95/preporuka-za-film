@@ -691,6 +691,6 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
   Glavni pokretač je pregledač: AJAX `pzfilm_genres_step` (50 filmova po zahtevu) dok je PZ SEO alati otvoren; zaključavanje `pzfilm_genres_lock`.
   Razlog: na live-u WP-Cron nije pokrenuo nijedan AS paket.
   WP-CLI: `wp pz genres --limit=10 [--yes] [--undo] [--undo-all]`. `_pz_genres_v = skip` = nema TMDB ID-ja ili film nije na TMDB-u.
-- v4.15.1 (Pavle): lista kategorije i Pogodi film po žanru prikazuju film **samo u glavnom žanru** (`pzfilm_primary_genre_meta_query($term_id)`);
-  sporedni žanrovi ostaju kategorije filma (stranica filma, schema, anketa/profil preporuke, „slični filmovi“ idu po glavnom).
+- Lista kategorije i Pogodi film po žanru: film u **svim** svojim žanrovima, kao TMDB/IMDb (v4.15.2, Pavlova odluka; v4.15.1 je kratko
+  imao samo glavni žanr preko `pzfilm_primary_genre_meta_query()` – funkcija ostaje, nigde se ne koristi).
 

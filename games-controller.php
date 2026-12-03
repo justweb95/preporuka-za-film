@@ -253,7 +253,7 @@ function pzfilm_guess_title_ok($title) {
  */
 function pzfilm_guess_pool($term_id = 0) {
     $term_id = (int) $term_id;
-    $key = 'pzfilm_guess_pool_v2_' . $term_id; // v4.15.1: novi ključ - skup po glavnom žanru
+    $key = 'pzfilm_guess_pool_v3_' . $term_id; // v4.15.2: novi ključ - opet svi žanrovi filma (kao TMDB)
     $cached = get_transient($key);
     if (is_array($cached)) {
         return $cached;
@@ -273,7 +273,6 @@ function pzfilm_guess_pool($term_id = 0) {
     ];
     if ($term_id) {
         $args['category__in'] = [$term_id];
-        $args['meta_query'] = ['relation' => 'AND', $args['meta_query'], pzfilm_primary_genre_meta_query($term_id)]; // v4.15.1: samo glavni žanr
     }
     $ids = array_values(array_filter(
         array_map('intval', get_posts($args)),

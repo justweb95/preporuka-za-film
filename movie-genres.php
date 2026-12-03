@@ -519,9 +519,9 @@ add_action(
 );
 
 /**
- * v4.15.1 (Pavle): lista kategorije prikazuje film samo u njegovom GLAVNOM žanru (Gospodar prstenova samo u
- * Avanturističkim, ne i u Akcionim). Sporedni žanrovi ostaju kategorije filma (stranica filma, schema, preporuke).
- * Film bez upisanog glavnog žanra (npr. nije na TMDB-u) se prikazuje kao i ranije.
+ * Upit „samo filmovi kojima je ovo glavni žanr“. v4.15.1 ga je koristio za listu kategorije i Pogodi film; v4.15.2 (Pavle)
+ * vraća princip TMDB-a/IMDb-a (film u svim svojim žanrovima), pa se trenutno nigde ne koristi – ostaje za eventualno
+ * „srednje rešenje“ (glavni žanr na vrhu liste kategorije).
  */
 function pzfilm_primary_genre_meta_query( $term_id ) {
     return array(
