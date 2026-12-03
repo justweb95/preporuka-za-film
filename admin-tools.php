@@ -599,6 +599,25 @@ add_action(
                 set_transient( 'pzfilm_genres_report_' . get_current_user_id(), $res + array( 'write' => 'genres_write' === $do ), HOUR_IN_SECONDS );
                 $msg = ( 'genres_write' === $do ? 'Upisano: ' . count( $res['ids'] ) . ' filmova.' : 'Pregled ' . count( $res['rows'] ) . ' filmova (ništa nije upisano).' ) . ( $res['stopped'] ? ' ' . $res['stopped'] : '' );
                 break;
+            case 'genres_auto_start':
+                pzfilm_genres_auto_start();
+                $msg = 'Automatski prelaz žanrova je pokrenut (u pozadini, po ' . PZFILM_GENRES_AUTO_BATCH . ' filmova).';
+                break;
+            case 'genres_auto_stop':
+                pzfilm_genres_auto_stop();
+                $msg = 'Automatski prelaz žanrova je pauziran. „Pokreni automatski“ nastavlja gde je stao.';
+                break;
+            case 'genres_auto_step':
+                $gs = pzfilm_genres_auto_state();
+                if ( 'running' !== $gs['status'] ) {
+                    pzfilm_genres_auto_start();
+                }
+                $msg = 'Ručni korak: obrađeno ' . pzfilm_genres_auto_batch( true ) . ' filmova.';
+                break;
+            case 'genres_undo_all':
+                $msg = 'Vraćeno na staro stanje: ' . pzfilm_genres_rollback_all() . ' filmova (svi koje je alat menjao).';
+                delete_transient( 'pzfilm_genres_report_' . get_current_user_id() );
+                break;
             case 'genres_undo':
                 $msg = 'Vraćeno na staro stanje: ' . pzfilm_genres_rollback() . ' filmova (poslednji paket).';
                 delete_transient( 'pzfilm_genres_report_' . get_current_user_id() );
@@ -765,6 +784,46 @@ function pzfilm_render_tools_page() {
                 <button class="button" name="do" value="genres_undo" onclick="return confirm('Vratiti stare kategorije za poslednji paket?')">Vrati poslednji paket</button>
             <?php endif; ?>
         </form>
+        <?php
+        $ga = pzfilm_genres_auto_state();
+        $ga_label = array( 'idle' => 'nije pokrenut', 'running' => 'radi', 'paused' => 'pauziran', 'done' => 'završen' );
+        $g_log = (array) get_option( 'pzfilm_genres_log', array() );
+        ?>
+        <h3 style="margin-top:20px">Automatski (u pozadini)</h3>
+        <p>Obrađuje sve preostale filmove sam, po <?php echo (int) PZFILM_GENRES_AUTO_BATCH; ?> na svakih par sekundi; posle TMDB limita čeka minut. Može da se zatvori stranica. Preporuka: prvo ručno 10 i 50 (gore), pa automatski.</p>
+        <table class="widefat striped" style="max-width:720px">
+            <tbody>
+                <tr><th>Status</th><td><strong><?php echo esc_html( $ga_label[ $ga['status'] ] ?? $ga['status'] ); ?></strong><?php echo 'running' === $ga['status'] && ! $as_ok ? ' – Action Scheduler nije dostupan, koristi „Ručni korak“' : ''; ?></td></tr>
+                <tr><th>Obrađeno u ovom prolazu</th><td><?php echo (int) $ga['processed']; ?> (čeka još <?php echo (int) $gc['pending']; ?>)</td></tr>
+                <tr><th>Promena glavnog žanra</th><td><?php echo count( array_filter( $g_log, static fn( $r ) => 0 === strpos( $r['status'], 'GLAVNI' ) ) ); ?> (lista ispod)</td></tr>
+                <tr><th>Greške</th><td><?php echo (int) $ga['errors']; ?><?php echo $ga['last_error'] ? ' – ' . esc_html( $ga['last_error'] ) : ''; ?></td></tr>
+                <tr><th>Poslednji paket</th><td><?php echo esc_html( $fmt( $ga['last_batch'] ) ); ?><?php echo $ga['finished'] ? ' · završeno ' . esc_html( $fmt( $ga['finished'] ) ) : ''; ?></td></tr>
+            </tbody>
+        </table>
+        <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:8px">
+            <?php wp_nonce_field( 'pzfilm_tools' ); ?>
+            <input type="hidden" name="action" value="pzfilm_tools">
+            <?php if ( 'running' === $ga['status'] ) : ?>
+                <button class="button" name="do" value="genres_auto_stop">Pauziraj</button>
+            <?php else : ?>
+                <button class="button button-primary" name="do" value="genres_auto_start" onclick="return confirm('Pokrenuti automatski prelaz žanrova za sve preostale filmove?')">Pokreni automatski</button>
+            <?php endif; ?>
+            <button class="button" name="do" value="genres_auto_step">Ručni korak (<?php echo (int) PZFILM_GENRES_AUTO_BATCH; ?> filmova odmah)</button>
+            <button class="button" name="do" value="genres_undo_all" onclick="return confirm('Vratiti stare kategorije za SVE filmove koje je alat menjao?')">Vrati sve</button>
+        </form>
+        <?php if ( $g_log ) : ?>
+            <details style="margin-top:12px;max-width:1100px"<?php echo count( $g_log ) <= 50 ? ' open' : ''; ?>>
+                <summary>Promene glavnog žanra i greške iz automatskog prelaza (<?php echo count( $g_log ); ?>)</summary>
+                <table class="widefat striped" style="margin-top:8px">
+                    <thead><tr><th>ID</th><th>Film</th><th>Sada</th><th>TMDB</th><th>Novo</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <?php foreach ( array_reverse( $g_log ) as $r ) : ?>
+                        <tr><td><a href="<?php echo esc_url( get_permalink( $r['post_id'] ) ); ?>" target="_blank"><?php echo (int) $r['post_id']; ?></a></td><td><?php echo esc_html( $r['title'] ); ?></td><td><?php echo esc_html( $r['before'] ); ?></td><td><?php echo esc_html( $r['tmdb'] ); ?></td><td><strong><?php echo esc_html( $r['after'] ); ?></strong></td><td><?php echo esc_html( $r['status'] ); ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </details>
+        <?php endif; ?>
         <?php
         $g_report = get_transient( 'pzfilm_genres_report_' . get_current_user_id() );
         if ( is_array( $g_report ) && ! empty( $g_report['rows'] ) ) :
@@ -1043,9 +1102,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
         'pz genres',
         static function ( $args, $assoc ) {
             if ( isset( $assoc['undo-all'] ) ) {
-                global $wpdb;
-                $ids = $wpdb->get_col( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_pz_genres_v'" );
-                WP_CLI::success( 'Vraćeno: ' . pzfilm_genres_rollback( $ids ) );
+                WP_CLI::success( 'Vraćeno: ' . pzfilm_genres_rollback_all() );
                 return;
             }
             if ( isset( $assoc['undo'] ) ) {

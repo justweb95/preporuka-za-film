@@ -255,7 +255,7 @@ function pzfilm_genres_counts() {
  *
  * @return array{rows: array, stopped: string, ids: int[]}
  */
-function pzfilm_genres_run( $limit, $write ) {
+function pzfilm_genres_run( $limit, $write, $remember = true ) {
     $limit = max( 1, min( 500, (int) $limit ) );
     $rows = array();
     $ids_written = array();
@@ -329,7 +329,7 @@ function pzfilm_genres_run( $limit, $write ) {
         usleep( 100000 );
     }
 
-    if ( $write && $ids_written ) {
+    if ( $write && $ids_written && $remember ) {
         update_option( 'pzfilm_genres_last_batch', $ids_written, false );
     }
     return array( 'rows' => $rows, 'stopped' => $stopped, 'ids' => $ids_written );
@@ -362,3 +362,109 @@ function pzfilm_genres_rollback( $ids = null ) {
     delete_option( 'pzfilm_genres_last_batch' );
     return $n;
 }
+
+/** Vraća SVE filmove koje je ovaj alat menjao. */
+function pzfilm_genres_rollback_all() {
+    global $wpdb;
+    pzfilm_genres_auto_stop( 'idle' );
+    delete_option( 'pzfilm_genres_log' );
+    return pzfilm_genres_rollback( $wpdb->get_col( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_pz_genres_v'" ) );
+}
+
+/* -------------------------------------------------------------------------
+ * Automatski prelaz u pozadini (Action Scheduler, kao „Dopuna filmova sa TMDB-a“):
+ * paket od PZFILM_GENRES_AUTO_BATCH filmova, pa sledeći za par sekundi, dok „čeka“ ne bude 0.
+ * Posle TMDB limita čeka minut i nastavlja. Promene glavnog žanra se beleže u `pzfilm_genres_log`.
+ * ---------------------------------------------------------------------- */
+
+const PZFILM_GENRES_AUTO_HOOK = 'pzfilm_genres_auto_batch';
+const PZFILM_GENRES_AUTO_BATCH = 100;
+
+function pzfilm_genres_auto_state() {
+    $s = get_option( 'pzfilm_genres_auto', array() );
+    return array_merge(
+        array( 'status' => 'idle', 'processed' => 0, 'errors' => 0, 'started' => 0, 'last_batch' => 0, 'finished' => 0, 'last_error' => '' ),
+        is_array( $s ) ? $s : array()
+    );
+}
+
+function pzfilm_genres_auto_save( $s ) {
+    update_option( 'pzfilm_genres_auto', $s, false );
+}
+
+function pzfilm_genres_auto_schedule( $delay ) {
+    if ( ! function_exists( 'as_schedule_single_action' ) ) {
+        return false;
+    }
+    $pending = as_get_scheduled_actions(
+        array( 'hook' => PZFILM_GENRES_AUTO_HOOK, 'group' => 'pzfilm', 'status' => ActionScheduler_Store::STATUS_PENDING, 'per_page' => 1 ),
+        'ids'
+    );
+    if ( empty( $pending ) ) {
+        as_schedule_single_action( time() + max( 1, (int) $delay ), PZFILM_GENRES_AUTO_HOOK, array(), 'pzfilm' );
+    }
+    return true;
+}
+
+function pzfilm_genres_auto_start() {
+    $s = pzfilm_genres_auto_state();
+    if ( 'running' !== $s['status'] ) {
+        $s = array_merge( $s, array( 'status' => 'running', 'started' => time(), 'finished' => 0, 'last_error' => '' ) );
+        pzfilm_genres_auto_save( $s );
+    }
+    return pzfilm_genres_auto_schedule( 1 );
+}
+
+function pzfilm_genres_auto_stop( $status = 'paused' ) {
+    $s = pzfilm_genres_auto_state();
+    $s['status'] = $status;
+    pzfilm_genres_auto_save( $s );
+    if ( function_exists( 'as_unschedule_all_actions' ) ) {
+        as_unschedule_all_actions( PZFILM_GENRES_AUTO_HOOK, array(), 'pzfilm' );
+    }
+}
+
+/** Jedan automatski paket. Vraća broj obrađenih filmova. */
+function pzfilm_genres_auto_batch( $schedule_next = true ) {
+    $s = pzfilm_genres_auto_state();
+    if ( 'running' !== $s['status'] ) {
+        return 0;
+    }
+    if ( ! pzfilm_genres_pending_ids( 1 ) ) {
+        $s['status'] = 'done';
+        $s['finished'] = time();
+        pzfilm_genres_auto_save( $s );
+        return 0;
+    }
+
+    if ( function_exists( 'set_time_limit' ) ) {
+        @set_time_limit( 300 ); // 100 TMDB poziva može da potraje duže od podrazumevanih 30 s
+    }
+    $res = pzfilm_genres_run( PZFILM_GENRES_AUTO_BATCH, true, false );
+    $log = (array) get_option( 'pzfilm_genres_log', array() );
+    foreach ( $res['rows'] as $r ) {
+        if ( 0 === strpos( $r['status'], 'GLAVNI' ) || 0 === strpos( $r['status'], 'TMDB' ) || 0 === strpos( $r['status'], 'nema' ) ) {
+            $log[] = $r;
+        }
+        if ( 0 === strpos( $r['status'], 'TMDB' ) ) {
+            $s['errors']++;
+            $s['last_error'] = '#' . $r['post_id'] . ': ' . $r['status'];
+        }
+    }
+    update_option( 'pzfilm_genres_log', array_slice( $log, -3000 ), false );
+
+    $s['processed'] += count( $res['rows'] );
+    $s['last_batch'] = time();
+    if ( $res['stopped'] ) {
+        $s['last_error'] = $res['stopped'];
+    }
+    pzfilm_genres_auto_save( $s );
+    if ( $schedule_next ) {
+        pzfilm_genres_auto_schedule( $res['stopped'] ? 65 : 3 );
+    }
+    return count( $res['rows'] );
+}
+add_action( PZFILM_GENRES_AUTO_HOOK, static function () {
+    pzfilm_genres_auto_batch();
+} );
+

@@ -686,6 +686,8 @@ bude javna (ili zameniti kreative verzijom bez bedza). Tada: commit → `yarn bu
 - Uvoz: `pzfilm_tmdb_movie_payload()` vraća `genres` (naziv glavnog) i `genre_ids`; `pzfilm_create_movie_from_tmdb()` zove `pzfilm_movie_set_genres()`.
 - Prelaz postojećih: `pzfilm_genres_run($n, $write)` (filmovi bez `_pz_genres_v`, po ID-ju), `pzfilm_genres_rollback()` (poslednji paket iz opcije
   `pzfilm_genres_last_batch`; stare vrednosti u `_pz_cats_before`, `_pz_genres_before`, `_pz_primary_before`). Admin: PZ SEO alati → 6.
+  Automatski: `pzfilm_genres_auto_start()` / `_stop()` / `_batch()` (Action Scheduler hook `pzfilm_genres_auto_batch`, 100 po paketu,
+  stanje `pzfilm_genres_auto`, dnevnik promena glavnog žanra `pzfilm_genres_log`), „Vrati sve“ = `pzfilm_genres_rollback_all()`.
   WP-CLI: `wp pz genres --limit=10 [--yes] [--undo] [--undo-all]`. `_pz_genres_v = skip` = nema TMDB ID-ja ili film nije na TMDB-u.
 - Lista kategorije se ne menja (film je u svim svojim žanrovima, sortiranje kao i ranije – kao liste po žanru na IMDb/TMDB).
 
