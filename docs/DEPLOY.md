@@ -1,8 +1,11 @@
-# Deploy – paket v4.15.3 (lista kategorije: glavni žanr prvi)
+# Deploy – paket v4.15.4 (lista kategorije: glavni žanr prvi; ručni glavni žanr u editoru)
 
-**Koristi se `preporuka-za-film.v4.15.3-full.zip`** (Desktop, 3.12.2026), tag `release-v4.15.3`. Extract + Overwrite, pa WP Rocket → Očisti keš
+**Koristi se `preporuka-za-film.v4.15.4-full.zip`** (Desktop, 3.12.2026), tag `release-v4.15.4` (= v4.15.3 + ručni glavni žanr se prenosi na kartice). Extract + Overwrite, pa WP Rocket → Očisti keš
 i LiteSpeed → Purge All. Provera: `/category/ljubavni/` ne počinje Forest Gampom i Modern Times-om (oni su niže, posle filmova kojima je
 ljubavni glavni žanr); `/category/akcioni/` počinje akcionim filmovima. Prelaz žanrova se ne ponavlja.
+
+Ručna ispravka glavnog žanra (npr. Forest Gamp → Drama): Filmovi → film → u kutiji „Kategorije“ pored „Drama“ klik na **„Make primary“**
+(Yoast; čekiran žanr) → Ažuriraj → očistiti keš te stranice. Ako žanr ne treba uopšte (npr. Ljubavni), odčekirati ga. Alat ga neće vratiti.
 
 # Deploy – paket v4.15.2 (lista kategorije kao TMDB; v4.15.1 se NE postavlja)
 

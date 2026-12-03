@@ -531,3 +531,30 @@ function pzfilm_primary_genre_meta_query( $term_id ) {
     );
 }
 
+/**
+ * v4.15.4: ručna izmena u editoru filma (Yoast „Primarna kategorija“ / čekiranje kategorija) → meta `genres` i `genres_all`
+ * prate izbor (kartice, profil, anketa ih čitaju). Npr. Forest Gamp: TMDB „Komedija, Drama, Ljubavni“, Pavle bira Drama.
+ * `save_post` 100: posle Yoast-a, koji primarnu kategoriju upisuje na `save_post` (10); `save_post_movie` je prerano.
+ */
+add_action(
+    'save_post',
+    static function ( $post_id, $post ) {
+        if ( 'movie' !== $post->post_type || wp_is_post_revision( $post_id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
+            return;
+        }
+        $terms = pzfilm_movie_genre_terms( $post_id );
+        if ( ! $terms ) {
+            return;
+        }
+        $names = array_map( 'pzfilm_genre_term_name', $terms );
+        if ( (string) get_post_meta( $post_id, 'genres', true ) !== $names[0] ) {
+            update_post_meta( $post_id, 'genres', $names[0] );
+        }
+        if ( (array) get_post_meta( $post_id, 'genres_all', true ) !== $names ) {
+            update_post_meta( $post_id, 'genres_all', $names );
+        }
+    },
+    100,
+    2
+);
+
