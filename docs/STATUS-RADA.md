@@ -60,9 +60,8 @@ v4.9, v4.10 i v4.10.1 nisu mereni (Pavle: rezultati su dobri, ne meri se više).
 
 - v4.15 žanrovi na live-u: prelaz završen 3.12.2026 19:30 (2560 filmova, 398 promena glavnog žanra, 2 filma nisu na TMDB-u, npr. #3141).
   Paket v4.15.1 se NE postavlja; sledeći je `preporuka-za-film.v4.15.4-full.zip` + keš. Zatim ručno: Forest Gamp → glavni Drama.
-- Žanrovi – 3.12.2026: film u svim svojim žanrovima (kao TMDB), a na listi kategorije prvo oni kojima je to glavni žanr (v4.15.3,
-  posle Pavlove primedbe: Forest Gamp 1. u „Ljubavni“). Opcija za kasnije: vizuelni razdelnik „Imaju i elemente žanra“ između grupa
-  (treba CSS za nepun red). Ako i dalje smeta: samo glavni žanr u listi (`pzfilm_primary_genre_meta_query()`, kao v4.15.1).
+- Žanrovi – ODLUČENO 3.12.2026 (Pavle): srednje rešenje (v4.15.3) – film u svim svojim žanrovima (kao TMDB), a na listi kategorije prvo
+  oni kojima je to glavni žanr, bez naslova/razdelnika između grupa (Pavle: razdelnik ne treba).
 - Žanrovi – TMDB API nema „glavni žanr“ (samo lista `genres`, redosled unosa); IMDb/OMDb/Wikidata takođe ne. Sporne filmove (npr. Forest
   Gamp: TMDB Komedija → IMDb Drama) ispravlja Pavle ručno: editor filma → Kategorije → „Make primary“ (Yoast) na željenom žanru → Ažuriraj.
 - Žanrovi – posle prelaza na live-u proći listu 398 promena glavnog žanra (PZ SEO alati → 6) i ručno ispraviti sporne (Yoast „Primarna
